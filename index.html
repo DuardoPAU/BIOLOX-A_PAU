@@ -28,15 +28,34 @@ small{color:var(--mu);display:block;margin-top:22px}
 input{font:inherit;width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin-bottom:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.chip{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:6px 14px}.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 [hidden]{display:none!important}
+
+:root{--h:155;--ac:hsl(var(--h) 55% 34%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ac:hsl(var(--h) 60% 60%)}}
+:root[data-theme="dark"]{--ac:hsl(var(--h) 60% 60%)}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(80px);opacity:.4;pointer-events:none;transition:background 1s}
+body::before{width:50vmax;height:50vmax;left:-14vmax;top:-14vmax;background:hsl(var(--h) 75% 55%)}
+body::after{width:44vmax;height:44vmax;right:-12vmax;bottom:-14vmax;background:hsl(calc(var(--h) + 140) 75% 62%)}
+.card{background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px rgba(0,0,0,.09);border-radius:18px}
+.hero{text-align:center;margin:6px 0 18px}.hero svg{width:100%;max-width:340px;height:auto;color:var(--ac);animation:fl 6s ease-in-out infinite}
+.hero svg .b{stroke:hsl(calc(var(--h) + 140) 70% 55%)}
+.hero h1{font-size:1.9rem;background:linear-gradient(90deg,var(--ac),hsl(calc(var(--h) + 140) 70% 50%));-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.tile i{font-style:normal;font-size:1.8rem}.tile b{display:block}.tile span{color:var(--mu);font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .tile{margin:0}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.bar i{background:linear-gradient(90deg,var(--ac),hsl(calc(var(--h) + 140) 70% 55%))}
+.opt{transition:all .15s}.opt:not(:disabled):hover{border-color:var(--ac);transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.hero svg{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>🧬 Bioloxía PAU · Reto exame</h1>
-<p class="s">Preguntas baseadas en exames CiUG 2016-2026 · contra o reloxo</p>
+<div class="hero" id="hero"></div>
+<div class="card" id="home"><strong>Escolle como xogar</strong><div id="hm" style="margin-top:12px"></div></div>
 
 <div class="card" id="menu">
-<strong>Niveis</strong>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong id="mtitle">Niveis</strong><button class="chip" id="back">← Portada</button></div>
 <div id="lvs" style="margin-top:12px"></div>
 <p id="best" class="s" style="margin:6px 0 10px"></p><button class="chip" id="rst">Reiniciar progreso</button>
 </div>
@@ -393,23 +412,38 @@ ai(0,"fpc",[[3,T,"fosfatidilcolina|lecitina|fosfolípido|fosfoglicérido|lípido
 ai(0,"cer",[[2,T,"cera|ceras|lípido|éster","Cera: éster dun ácido graxo e un alcohol de cadea longa. [Imaxe]"]]);
 let LVLS=[];
 function buildLevels(){LVLS=[];[1,2,3,4].forEach(t=>{const by=BK.map((_,b)=>[...Q.filter(q=>q[0]===t&&q.b===b),...GEN.filter(g=>g.l.includes(t)&&g.b===b).map(g=>({g,b}))]),flat=[];for(let k=0;by.some(a=>k<a.length);k++)by.forEach(a=>{if(k<a.length)flat.push(a[k])});const P=Math.max(1,Math.ceil(flat.length/30));for(let p=0;p<P;p++)LVLS.push({t,items:flat.filter((_,k)=>k%P===p)})})}
-buildLevels();
+buildLevels();const ALL=LVLS;
+const TN=[["Biomoléculas","🧪"],["Célula","🔬"],["Metabolismo","⚡"],["Xenética","🧬"],["Inmunoloxía","🛡️"],["Biotecnoloxía e microbios","🧫"]],HU=[150,20,48,265,350,195];
+const MET=/Krebs|glicólise|ATP|NAD|fotosíntese|fotólise|fase luminosa|Calvin|fermentación|respirat|enzim|Km|inhibidor|substrato|rubisco|piruvato|tilacoid|quimiosmótica|FADH|lanzadeira|catabol|anabol|Vmax|metabol|CO₂/i;
+const BIOT=/restrición|plásmid|PCR|CRISPR|clon|vector|ADNc|transxén|Taq|cebadores|insulina|recombinante|AAV|Cas9|biotecnolox|ADN complementario/i;
+const topic=q=>q.t!==undefined?q.t:(q.t=q.b===4?4:q.b===3?5:q.b===2?(BIOT.test(q[1])?5:3):q.b===1?(MET.test(q[1])?2:1):(/enzim|Km|inhibidor/i.test(q[1])?2:0));
+const TL=TN.map((_,t)=>{const it=Q.filter(q=>topic(q)===t).map(q=>({x:q,v:q[0]}));GEN.forEach(g=>{if((g.b===4?4:g.b===3?5:g.b===2?3:g.b===1?1:0)===t)it.push({x:{g,b:g.b},v:Math.min(...g.l)})});it.sort((a,b)=>a.v-b.v);const P=Math.max(1,Math.ceil(it.length/15)),n=Math.ceil(it.length/P),L=[];for(let k=0;k<P;k++){const c=it.slice(k*n,(k+1)*n);L.push({t:Math.max(1,Math.round(c.reduce((a,y)=>a+y.v,0)/c.length)),items:c.map(y=>y.x)})}return L});
+let course="all";const pk=()=>"v11"+course+"_";
+function setCourse(c){course=c;LVLS=c==="all"?ALL:TL[c];document.documentElement.style.setProperty("--h",c==="all"?155:HU[c])}
+function helix(){let a="",b="",r="";for(let x=0;x<=360;x+=6){const u=40+26*Math.sin(x/28),w=80-u;a+=(x?"L":"M")+x+" "+u;b+=(x?"L":"M")+x+" "+w;if(x%24===0)r+='<line x1="'+x+'" y1="'+u+'" x2="'+x+'" y2="'+w+'"/>'}return '<svg viewBox="0 0 360 80" fill="none" stroke-width="3" stroke-linecap="round"><path d="'+a+'" stroke="currentColor"/><path class="b" d="'+b+'"/><g stroke="currentColor" opacity=".35" stroke-width="2">'+r+'</g></svg>'}
+function tile(ic,n,d,fn){const b=document.createElement("button");b.className="tile";b.innerHTML="<i></i><div><b></b><span></span></div>";b.children[0].textContent=ic;b.children[1].children[0].textContent=n;b.children[1].children[1].textContent=d;b.onclick=fn;return b}
+function home(){clearInterval(iv);setCourse("all");const h=$("hm");h.innerHTML="";
+  h.appendChild(tile("🏆","Xogo completo","Todos os temas mesturados · "+ALL.length+" niveis de ata 30 preguntas",()=>{setCourse("all");menu()}));
+  const g=document.createElement("div");g.className="grid";g.style.marginTop="10px";
+  TN.forEach(([n,ic],k)=>{const ok=TL[k].filter((_,j)=>store.get("v11"+k+"_pass"+(j+1))==="1").length;g.appendChild(tile(ic,n,TL[k].length+" niveis · ata 15 preguntas"+(ok?" · "+ok+" superados":""),()=>{setCourse(k);menu()}))});
+  h.appendChild(g);show("home")}
+
 function pool(m){const L=LVLS[m-1];return sh(L.items.map(x=>{if(!x.g)return x;const q=x.g.f(L.t);q.b=x.b;q.c=x.g.c;return q}))}
-document.querySelector("small").textContent+=" Versión 10 · "+LVLS.length+" niveis de ata 30 preguntas. Banco actual: "+Q.length+" preguntas escritas e "+GEN.length+" xeradores de problemas. Obxectivo: 30 por bloque e nivel (en construción).";
+document.querySelector("small").textContent+=" Versión 11 · "+LVLS.length+" niveis de ata 30 preguntas. Banco actual: "+Q.length+" preguntas escritas e "+GEN.length+" xeradores de problemas. Obxectivo: 30 por bloque e nivel (en construción).";
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 function textQ(q){const i2=document.createElement("input");i2.placeholder="Escribe a resposta";i2.autocomplete="off";const g=document.createElement("button");g.className="go";g.textContent="Comprobar";const chk=()=>pick(null,norm(i2.value)!==""&&q[2].split("|").some(a=>{a=norm(a);const v=norm(i2.value);return v===a||(a.length>=5&&v.includes(a))}));g.onclick=chk;i2.onkeydown=e=>{if(e.key==="Enter")chk()};$("opts").append(i2,g);i2.focus();return 1}
 const $=id=>document.getElementById(id);
 const sh=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let mode,list,i,score,streak,wrong,left,iv,locked;
-function show(id){["menu","quiz","end"].forEach(x=>$(x).hidden=x!==id)}
+function show(id){["home","menu","quiz","end"].forEach(x=>$(x).hidden=x!==id)}
 function menu(){
-  clearInterval(iv);$("lvs").innerHTML="";
-  LVLS.forEach((L,k)=>{const m=k+1,n=LV[L.t-1],ok=m===1||store.get("v8pass"+(m-1))==="1",b=document.createElement("button");b.className="lv";b.disabled=!ok;
-    b.innerHTML="<b></b><span></span>";b.children[0].textContent=(ok?n.e:"🔒")+" Nivel "+m+" · "+n.n.split(" · ")[1]+(store.get("v8pass"+m)==="1"?" ✅":"");
-    b.children[1].textContent=ok?n.d+" · "+L.items.length+" preguntas"+(store.get("v8bp"+m)?" · Mellor: "+store.get("v8bp"+m)+" %":""):"Supera o nivel anterior cun 90 % para desbloquealo";
+  clearInterval(iv);$("mtitle").textContent=course==="all"?"🏆 Xogo completo":TN[course][1]+" "+TN[course][0];$("lvs").innerHTML="";
+  LVLS.forEach((L,k)=>{const m=k+1,n=LV[L.t-1],ok=m===1||store.get(pk()+"pass"+(m-1))==="1",b=document.createElement("button");b.className="lv";b.disabled=!ok;
+    b.innerHTML="<b></b><span></span>";b.children[0].textContent=(ok?n.e:"🔒")+" Nivel "+m+" · "+n.n.split(" · ")[1]+(store.get(pk()+"pass"+m)==="1"?" ✅":"");
+    b.children[1].textContent=ok?n.d+" · "+L.items.length+" preguntas"+(store.get(pk()+"bp"+m)?" · Mellor: "+store.get(pk()+"bp"+m)+" %":""):"Supera o nivel anterior cun 90 % para desbloquealo";
     b.onclick=()=>start(m);$("lvs").appendChild(b)});
-  $("best").textContent="Cada nivel ten como máximo 30 preguntas. Para pasar ao seguinte necesitas polo menos un 90 % de acertos.";
+  $("best").textContent=(course==="all"?"Ata 30":"Ata 15")+" preguntas por nivel. Para pasar ao seguinte necesitas polo menos un 90 % de acertos.";
   show("menu");
 }
 function start(m){
@@ -417,8 +451,8 @@ function start(m){
   i=0;score=0;streak=0;wrong=[];show("quiz");ask();
 }
 function ask(){
-  const q=list[i],t=LV[q[0]-1].t+(list[i].length===4?15:0);left=t;locked=false;$("cg").hidden=!q.c;{const im=$("qimg");im.hidden=!q.i;if(q.i)im.src=IM[q.i]}
-  $("lab").textContent="Nivel "+mode+" · "+BK[q.b]+" · "+(i+1)+"/"+list.length;$("pts").textContent="⭐ "+score+(streak>=3?" · 🔥 x"+streak:"");
+  const q=list[i],t=LV[q[0]-1].t+(list[i].length===4?15:0);left=t;locked=false;$("cg").hidden=!q.c;document.documentElement.style.setProperty("--h",HU[topic(q)]);{const im=$("qimg");im.hidden=!q.i;if(q.i)im.src=IM[q.i]}
+  $("lab").textContent="Nivel "+mode+" · "+TN[topic(q)][0]+" · "+(i+1)+"/"+list.length;$("pts").textContent="⭐ "+score+(streak>=3?" · 🔥 x"+streak:"");
   $("q").textContent=q[1];$("opts").innerHTML="";$("tm").style.width="100%";
   (q.length===4?textQ(q):0)||sh(q.length===5?[2,3]:[2,3,4,5]).forEach(k=>{const b=document.createElement("button");b.className="opt";b.textContent=q[k];b.onclick=()=>pick(b,k===2);$("opts").appendChild(b)});
   clearInterval(iv);let ms=t*1000;
@@ -436,8 +470,8 @@ function pick(btn,ok){
 function finish(){
   const tot=list.length,ok=tot-wrong.length,pct=Math.round(ok/tot*100),pass=pct>=90;
   $("sc").textContent=pct+" % · "+score+" pts";
-  if(pass)store.set("v8pass"+mode,"1");
-  if(pct>(+store.get("v8bp"+mode)||0))store.set("v8bp"+mode,String(pct));
+  if(pass)store.set(pk()+"pass"+mode,"1");
+  if(pct>(+store.get(pk()+"bp"+mode)||0))store.set(pk()+"bp"+mode,String(pct));
   $("msg").textContent=(pass?(mode<LVLS.length?"Aprobado! Desbloqueaches o nivel "+(mode+1)+".":"Completaches o xogo! 🏆"):"Non chegas ao 90 %: repite o nivel, as preguntas virán noutra orde")+" · "+ok+"/"+tot+" correctas";
   const bs=BK.map((n,b)=>{const t=list.filter(q=>q.b===b).length,w=wrong.filter(q=>q.b===b).length;return t?n+": "+(t-w)+"/"+t:""}).filter(Boolean).join(" · ");
   $("rev").innerHTML="";const h=document.createElement("p");h.className="s";h.textContent=bs;$("rev").appendChild(h);
@@ -446,7 +480,7 @@ function finish(){
     d.appendChild(document.createElement("br"));d.appendChild(document.createTextNode("Correcta: "+q[2].split("|").slice(0,3).join(" / ")+". "+(q.length===4?q[3]:q.length===5?q[4]:q[6])));$("rev").appendChild(d)});
   show("end");
 }
-$("gcimg").src=GC;$("again").onclick=menu;$("rs").onclick=()=>start(mode);$("mn").onclick=menu;$("rst").onclick=()=>{LVLS.forEach((_,k)=>{const m=k+1;store.set("v8pass"+m,"0");store.set("v8bp"+m,"")});menu()};menu();
+$("gcimg").src=GC;$("again").onclick=menu;$("rs").onclick=()=>start(mode);$("mn").onclick=menu;$("rst").onclick=()=>{LVLS.forEach((_,k)=>{const m=k+1;store.set(pk()+"pass"+m,"0");store.set(pk()+"bp"+m,"")});menu()};$("back").onclick=home;$("hero").innerHTML=helix()+"<h1>Bioloxía PAU</h1><p class=\"s\">Practica cos temas e exames da CiUG · contra o reloxo</p>";home();
 </script>
 </body>
 </html>
