@@ -3,64 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XOGO PAU</title>
+<title>XOGO PAU · Arquipélago de Mundos Biolóxicos</title>
 <style>
-:root{--bg:#f0f5f2;--card:#ffffff;--tx:#18261e;--mu:#52665a;--ac:#1b7a4c;--ac2:#2563eb;--acx:#fff;--ok:#15803d;--okb:#dcfce7;--ko:#b91c1c;--kob:#fee2e2;--bd:#cde0d5;--wa:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1612;--card:#15221c;--tx:#e6f0ea;--mu:#94ab9e;--ac:#34d399;--ac2:#60a5fa;--acx:#06140d;--ok:#4ade80;--okb:#143822;--ko:#f87171;--kob:#3f1818;--bd:#263b30;--wa:#fbbf24}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1612;--card:#15221c;--tx:#e6f0ea;--mu:#94ab9e;--ac:#34d399;--ac2:#60a5fa;--acx:#06140d;--ok:#4ade80;--okb:#143822;--ko:#f87171;--kob:#3f1818;--bd:#263b30;--wa:#fbbf24}
+:root{
+  --bg:#07131d;
+  --bg2:#0d2233;
+  --card:#0e2030;
+  --card2:#142d42;
+  --tx:#eef7ff;
+  --mu:#94b4cc;
+  --ac:#22d3ee;
+  --ac2:#34d399;
+  --gold:#fbbf24;
+  --acx:#04131c;
+  --ok:#4ade80;
+  --okb:rgba(34,197,94,.18);
+  --ko:#fb7185;
+  --kob:rgba(244,63,94,.18);
+  --bd:rgba(125,211,252,.22);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;min-height:100vh}
-#mol-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 50% 0%, #102a43 0%, #07131d 70%);
+  color:var(--tx);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+#mol-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45}
 #confetti-canvas{position:fixed;inset:0;z-index:999;pointer-events:none}
 
-/* Dudu sorpresa que asoma desde atrás al responder */
-#dudu-pop-overlay{
+/* ================= DUDU MASCOTA DE MISIONES (ESCONDITE) ================= */
+#dudu-hide-stage{
   position:fixed;
   inset:0;
-  z-index:120;
+  z-index:140;
   pointer-events:none;
-  display:flex;
-  align-items:flex-end;
-  justify-content:flex-end;
-  padding:0 16px 0 16px;
 }
 #dudu-peek-wrap{
-  position:relative;
+  position:absolute;
   pointer-events:auto;
   display:flex;
-  align-items:flex-end;
-  gap:8px;
-  transform:translateY(115%);
-  transition:transform .42s cubic-bezier(.22,1.28,.36,1);
+  align-items:center;
+  gap:10px;
+  opacity:0;
+  transform:scale(.72);
+  transition:opacity .28s ease, transform .42s cubic-bezier(.22,1.28,.36,1);
   cursor:pointer;
   user-select:none;
 }
-#dudu-peek-wrap.show{transform:translateY(0)}
-#dudu-peek-wrap.hop{animation:peekHop .48s cubic-bezier(.34,1.56,.64,1)}
+#dudu-peek-wrap.show{opacity:1;transform:scale(1)}
+#dudu-peek-wrap.side-right{flex-direction:row}
+#dudu-peek-wrap.side-left{flex-direction:row-reverse}
+#dudu-peek-wrap.side-top{flex-direction:column}
+#dudu-peek-wrap.side-bottom{flex-direction:column-reverse}
+#dudu-peek-wrap.hop{animation:peekHop .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes peekHop{
-  0%{transform:translateY(0) scale(1)}
-  45%{transform:translateY(-22px) scale(1.07) rotate(-3deg)}
-  100%{transform:translateY(0) scale(1) rotate(0deg)}
+  0%{transform:scale(1)}
+  45%{transform:scale(1.1) rotate(-3deg)}
+  100%{transform:scale(1) rotate(0deg)}
 }
 
 #dudu-speech-bubble{
-  position:relative;
   max-width:265px;
-  margin-bottom:28px;
-  background:var(--card);
+  background:rgba(10,25,38,.95);
   border:2px solid var(--ac);
-  border-radius:18px 18px 4px 18px;
-  padding:11px 14px;
-  box-shadow:0 12px 28px rgba(0,0,0,.22);
-  font-size:.86rem;
-  line-height:1.38;
+  border-radius:16px;
+  padding:10px 13px;
+  box-shadow:0 14px 32px rgba(0,0,0,.55);
+  font-size:.82rem;
+  line-height:1.35;
 }
 #dudu-speech-bubble.ko{border-color:var(--ko)}
 #dudu-speech-bubble b{
   display:block;
-  font-size:.76rem;
+  font-size:.7rem;
   text-transform:uppercase;
-  letter-spacing:.4px;
+  letter-spacing:.6px;
   color:var(--ac);
   margin-bottom:3px;
 }
@@ -68,105 +93,168 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
 #dudu-speech-bubble .exp-line{
   margin-top:6px;
   padding-top:6px;
-  border-top:1px dashed var(--bd);
-  font-size:.78rem;
-  color:var(--mu);
+  border-top:1px dashed rgba(148,180,204,.28);
+  font-size:.75rem;
+  color:#cbd5e1;
 }
 #dudu-speech-bubble .tap-hint{
   margin-top:5px;
-  font-size:.7rem;
+  font-size:.66rem;
   color:var(--mu);
-  opacity:.85;
 }
 
 #dudu-character{
-  width:96px;
-  height:118px;
+  width:90px;
+  height:110px;
   flex-shrink:0;
-  filter:drop-shadow(0 -4px 12px rgba(0,0,0,.2));
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));
 }
-
-.dudu-wobble{animation:duduWobble .9s ease-in-out infinite}
+.dudu-wobble{animation:duduWobble 1.1s ease-in-out infinite}
 @keyframes duduWobble{
   0%,100%{transform:rotate(-2deg) translateY(0)}
-  50%{transform:rotate(3deg) translateY(-5px)}
+  50%{transform:rotate(3deg) translateY(-4px)}
 }
-.dudu-arm-wave{transform-origin:72px 74px;animation:armGesture .65s ease-in-out infinite}
-@keyframes armGesture{
+.dudu-arm-wave{transform-origin:74px 74px;animation:armWave .7s ease-in-out infinite}
+@keyframes armWave{
   0%,100%{transform:rotate(0deg)}
-  50%{transform:rotate(-34deg)}
+  50%{transform:rotate(-32deg)}
 }
 
-main{position:relative;z-index:2;max-width:740px;margin:0 auto;padding:16px 14px 56px}
-.card{background:rgba(255,255,255,0.94);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
+/* ================= CONTENEDOR PRINCIPAL Y HUD RPG ================= */
+main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:10px 14px 44px}
 
-/* Top HUD */
-.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,0.95);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
-.rank-badge{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
-.rank-icon{font-size:1.55rem}
-.xp-wrap{flex:1;min-width:150px;max-width:250px}
-.xp-text{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mu);font-weight:600;margin-bottom:3px}
-.xp-bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden}
-.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s ease}
+.hud{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:9px 16px;
+  border-radius:16px;
+  background:linear-gradient(180deg, rgba(17,39,58,.92), rgba(9,22,34,.94));
+  border:1.5px solid rgba(56,189,248,.32);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.rank-badge{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.9rem}
+.rank-icon{
+  width:38px;height:38px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;
+  background:rgba(34,211,238,.14);
+  border:1px solid rgba(34,211,238,.35);
+}
+.xp-wrap{flex:1;min-width:160px;max-width:260px}
+.xp-text{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mu);font-weight:700;margin-bottom:4px}
+.xp-bar{height:8px;background:rgba(15,23,42,.85);border:1px solid rgba(148,180,204,.22);border-radius:99px;overflow:hidden}
+.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--gold));transition:width .45s ease}
 
-/* Hero */
-.hero{text-align:center;margin:6px 0 16px}
-.hero h1{font-size:2.1rem;font-weight:900;letter-spacing:1px;margin:0;color:var(--ac);background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.relic-strip{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(6,16,26,.65);
+  border:1px solid rgba(251,191,36,.28);
+  padding:5px 10px;border-radius:12px;
+  font-size:.76rem;font-weight:700;color:var(--gold);
+}
 
-/* Buttons & Tiles */
+.hero{text-align:center;margin:2px 0 10px}
+.hero h1{
+  margin:0;
+  font-size:1.75rem;
+  font-weight:950;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+  background:linear-gradient(90deg,#67e8f9,#34d399,#fde047);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.card{
+  background:linear-gradient(180deg, rgba(15,35,52,.92), rgba(9,21,32,.95));
+  border:1.5px solid var(--bd);
+  border-radius:20px;
+  padding:14px 16px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
+  margin-bottom:14px;
+}
+
 button{font:inherit;cursor:pointer;color:var(--tx)}
-.go{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:12px 22px;font-weight:700;transition:transform .12s}
-.go:active{transform:scale(.97)}
-.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,0.88);background:color-mix(in srgb,var(--card) 78%,transparent);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
-.tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ac)}
-.tile:disabled{opacity:.55;cursor:not-allowed}
-.tile i{font-style:normal;font-size:1.85rem}.tile b{display:block}.tile span{color:var(--mu);font-size:.85rem}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
-.chip{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:.88rem}
+.go{
+  background:linear-gradient(135deg,#06b6d4,#10b981);
+  color:#04131c;border:0;border-radius:12px;
+  padding:10px 18px;font-weight:800;letter-spacing:.3px;
+  box-shadow:0 6px 18px rgba(16,185,129,.32);
+  transition:transform .14s, filter .14s;
+}
+.go:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.go:active:not(:disabled){transform:scale(.97)}
+.go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
-/* ================= MAPA MUNDIAL ESTILO OVERWORLD ================= */
-.overworld-viewport{
+.tile{
+  display:flex;gap:14px;align-items:center;width:100%;text-align:left;
+  background:rgba(20,45,66,.78);
+  border:1.5px solid rgba(125,211,252,.2);
+  border-radius:15px;padding:13px 16px;margin-bottom:10px;
+  transition:transform .16s,border-color .16s,background .16s;
+}
+.tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ac);background:rgba(26,58,84,.92)}
+.tile i{font-style:normal;font-size:1.85rem}
+.tile b{display:block;font-size:1rem}
+.tile span{color:var(--mu);font-size:.83rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.chip{
+  border:1px solid rgba(125,211,252,.28);
+  background:rgba(13,31,46,.85);
+  border-radius:999px;padding:6px 13px;font-size:.83rem;font-weight:600;
+  transition:border-color .15s,background .15s;
+}
+.chip:hover{border-color:var(--ac);background:rgba(24,55,80,.95)}
+
+/* ================= MAPA DE CAMPAÑA ISOMÉTRICO EN UNA SOLA PANTALLA ================= */
+.map-header-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;
+}
+.map-legend{
+  display:flex;gap:12px;align-items:center;font-size:.73rem;color:var(--mu);flex-wrap:wrap;
+}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.dot-open{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.dot-done{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.dot-fog{width:9px;height:9px;border-radius:50%;background:#64748b}
+
+.overworld-fullscreen-box{
   position:relative;
   width:100%;
-  height:540px;
-  border-radius:16px;
-  border:3px solid #1e3a5f;
-  overflow:auto;
-  background:#2b82c9;
-  box-shadow:inset 0 0 30px rgba(8,36,68,.45);
-  scroll-behavior:smooth;
+  aspect-ratio: 1120 / 560;
+  min-height: 360px;
+  max-height: 70vh;
+  border-radius:18px;
+  border:2px solid rgba(56,189,248,.45);
+  overflow:hidden;
+  background:#041b2c;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.65), 0 12px 30px rgba(0,0,0,.5);
 }
 .overworld-stage{
   position:relative;
-  width:680px;
-  height:1420px;
-  margin:0 auto;
+  width:100%;
+  height:100%;
   background:
-    radial-gradient(circle at 20% 15%, rgba(255,255,255,.16) 0 2px, transparent 3px),
-    radial-gradient(circle at 75% 42%, rgba(255,255,255,.14) 0 2px, transparent 3px),
-    radial-gradient(circle at 40% 78%, rgba(255,255,255,.16) 0 2px, transparent 3px),
-    linear-gradient(180deg, #1b4f8c 0%, #246eb9 28%, #2e8bc0 65%, #38a3d1 100%);
-  background-size: 90px 90px, 110px 110px, 80px 80px, 100% 100%;
-  animation:seaShimmer 6s linear infinite;
+    radial-gradient(circle at 22% 18%, rgba(34,211,238,.18), transparent 36%),
+    radial-gradient(circle at 82% 24%, rgba(168,85,247,.18), transparent 42%),
+    linear-gradient(180deg, #062138 0%, #093557 45%, #0c4a6e 100%);
 }
-@keyframes seaShimmer{
-  0%{background-position:0 0, 0 0, 0 0, 0 0}
-  100%{background-position:90px 0, -110px 0, 80px 0, 0 0}
-}
-
 #overworld-svg{
   position:absolute;
   inset:0;
-  width:680px;
-  height:1420px;
+  width:100%;
+  height:100%;
   display:block;
 }
 
-/* Nodos interactivos sobre las islas */
+/* Nodos interactivos sobre cada mundo */
 .island-node{
   position:absolute;
-  transform:translate(-50%,-50%);
-  width:124px;
+  transform:translate(-50%,-56%);
+  width:118px;
   background:transparent;
   border:0;
   padding:0;
@@ -174,126 +262,184 @@ button{font:inherit;cursor:pointer;color:var(--tx)}
   flex-direction:column;
   align-items:center;
   cursor:pointer;
-  z-index:10;
+  z-index:15;
   transition:transform .18s ease;
 }
 .island-node:hover:not(:disabled){
-  transform:translate(-50%,-54%) scale(1.06);
+  transform:translate(-50%,-62%) scale(1.07);
 }
 .island-node:disabled{
   cursor:not-allowed;
 }
-.node-fig{
-  width:62px;
-  height:62px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));
-  transition:filter .2s;
+
+.node-portal{
+  display:inline-flex;align-items:center;gap:3px;
+  background:rgba(4,19,28,.88);
+  border:1px solid rgba(125,211,252,.4);
+  color:#bae6fd;
+  font-size:.58rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  padding:1px 6px;border-radius:999px;
+  margin-bottom:2px;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
 }
-.island-node.locked .node-fig{
-  filter:grayscale(1) brightness(.55) drop-shadow(0 4px 4px rgba(0,0,0,.4));
+.island-node.completed .node-portal{
+  border-color:#fbbf24;color:#fef08a;background:rgba(69,39,4,.9);
 }
-.island-node.current .node-fig{
-  animation:figFloat 1.8s ease-in-out infinite;
+.island-node.current .node-portal{
+  border-color:#34d399;color:#a7f3d0;background:rgba(6,58,43,.92);
+  animation:portalPulse 1.6s ease-in-out infinite;
 }
-@keyframes figFloat{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-6px)}
+.island-node.locked .node-portal{
+  border-color:rgba(148,163,184,.3);color:#94a3b8;background:rgba(15,23,42,.82);
+}
+@keyframes portalPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}
+  50%{box-shadow:0 0 10px 2px rgba(52,211,153,.55)}
 }
 
 .node-banner{
   margin-top:2px;
-  background:rgba(15,23,42,.88);
-  color:#f8fafc;
-  border:1.5px solid #94a3b8;
+  background:rgba(7,21,34,.92);
+  color:#f1f5f9;
+  border:1.5px solid rgba(148,163,184,.45);
   border-radius:8px;
-  padding:3px 7px;
-  font-size:.7rem;
+  padding:2px 7px;
+  font-size:.64rem;
   font-weight:800;
   line-height:1.15;
   text-align:center;
-  box-shadow:0 3px 8px rgba(0,0,0,.35);
+  box-shadow:0 4px 10px rgba(0,0,0,.5);
   white-space:nowrap;
 }
-.island-node.unlocked .node-banner{
-  border-color:#4ade80;
-  background:rgba(12,36,24,.92);
-}
 .island-node.current .node-banner{
-  border-color:#facc15;
-  background:#713f12;
-  color:#fef08a;
+  border-color:#34d399;
+  background:rgba(6,54,40,.94);
+  color:#ecfdf5;
 }
-.node-stars{
-  font-size:.66rem;
-  letter-spacing:1px;
+.island-node.completed .node-banner{
+  border-color:#fbbf24;
+  background:rgba(62,36,6,.94);
+  color:#fef9c3;
+}
+.island-node.locked .node-banner{
+  opacity:.72;
+}
+.node-relics{
   margin-top:1px;
+  font-size:.62rem;
+  line-height:1.1;
+  letter-spacing:.6px;
 }
 
-/* Sprite caminante de Dudu sobre el mapa */
+/* Dudu explorador caminante en el mapa */
 #map-dudu-walker{
   position:absolute;
-  width:52px;
-  height:64px;
+  width:46px;
+  height:56px;
   transform:translate(-50%,-88%);
-  z-index:25;
+  z-index:30;
   pointer-events:none;
-  filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));
-  transition:left .12s linear, top .12s linear;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.65));
+  transition:left .07s linear, top .07s linear;
 }
-#map-dudu-walker.walking .dudu-sprite-body{
-  animation:duduWalkStep .28s ease-in-out infinite alternate;
-}
-#map-dudu-walker:not(.walking) .dudu-sprite-body{
-  animation:duduIdleMap 1.4s ease-in-out infinite;
-}
-@keyframes duduWalkStep{
-  0%{transform:translateY(0) rotate(-6deg) scale(1.04)}
-  100%{transform:translateY(-9px) rotate(6deg) scale(1.04)}
-}
-@keyframes duduIdleMap{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-4px)}
-}
+#map-dudu-walker.walking .dudu-sprite-body{animation:walkBob .24s ease-in-out infinite alternate}
+#map-dudu-walker:not(.walking) .dudu-sprite-body{animation:idleFloat 1.5s ease-in-out infinite}
+@keyframes walkBob{0%{transform:translateY(0) rotate(-7deg)}100%{transform:translateY(-8px) rotate(7deg)}}
+@keyframes idleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
-.map-hud-bar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
+/* Animación de entrada al abrir puerta de un mundo */
+#portal-warp-overlay{
+  position:fixed;inset:0;z-index:250;
+  background:radial-gradient(circle, rgba(34,211,238,.28) 0%, rgba(4,19,28,.96) 75%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+#portal-warp-overlay.active{opacity:1;pointer-events:auto}
+.warp-ring{
+  width:96px;height:96px;border-radius:50%;
+  border:4px solid var(--ac);
+  border-top-color:var(--gold);
+  animation:spinWarp .75s linear infinite;
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+}
+@keyframes spinWarp{to{transform:rotate(360deg)}}
+
+/* Panel inferior de misión de la isla seleccionada */
+.mission-dock{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   margin-top:10px;
-  flex-wrap:wrap;
-  background:var(--bg);
-  border:1px solid var(--bd);
-  border-radius:12px;
-  padding:10px 14px;
+  background:rgba(8,22,35,.85);
+  border:1.5px solid rgba(125,211,252,.25);
+  border-radius:14px;padding:10px 14px;
+}
+.mission-badge-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:rgba(34,211,238,.14);color:#67e8f9;border:1px solid rgba(34,211,238,.35);
 }
 
-/* Quiz UI */
-.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
-.hearts{font-size:1.25rem;letter-spacing:2px;user-select:none}
-.heart-lost{filter:grayscale(1);opacity:.35;display:inline-block;transform:scale(.85);transition:.3s}
-.streak-badge{padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--bg);border:1px solid var(--bd);transition:.2s}
-.streak-fire1{background:#fef3c7;color:#b45309;border-color:#f59e0b;animation:pulse 1.2s infinite}
-.streak-fire2{background:#fee2e2;color:#b91c1c;border-color:#ef4444;animation:pulse .7s infinite}
-@keyframes pulse{50%{transform:scale(1.06)}}
+/* ================= PANTALLA DE PREGUNTAS (ESTILO MISIÓN RPG) ================= */
+#quiz.card{
+  max-width:720px;margin:0 auto;
+  border:2px solid rgba(56,189,248,.38);
+  background:linear-gradient(180deg, rgba(13,32,49,.96), rgba(7,17,27,.98));
+}
+.mission-banner{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(125,211,252,.18);
+  margin-bottom:10px;
+}
+.mission-tag{font-size:.78rem;font-weight:800;color:#67e8f9;display:flex;align-items:center;gap:6px}
+.hearts{font-size:1.2rem;letter-spacing:2px;user-select:none}
+.heart-lost{filter:grayscale(1);opacity:.3;display:inline-block;transform:scale(.82);transition:.3s}
+.streak-badge{
+  padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;
+  background:rgba(15,23,42,.8);border:1px solid rgba(148,180,204,.3);
+}
+.streak-fire1{background:rgba(245,158,11,.2);color:#fcd34d;border-color:#f59e0b}
+.streak-fire2{background:rgba(239,68,68,.24);color:#fca5a5;border-color:#ef4444}
 
-.bar{height:8px;background:var(--bd);border-radius:8px;margin-bottom:14px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:100%}
-h2{font-size:1.12rem;margin:0 0 14px;line-height:1.4}
-.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:12px 14px;margin-bottom:9px;transition:all .15s}
-.opt:not(:disabled):hover{border-color:var(--ac);transform:translateX(3px)}
-.opt.ok{background:var(--okb);border-color:var(--ok);font-weight:600}
+.bar{height:9px;background:rgba(15,23,42,.9);border:1px solid rgba(125,211,252,.2);border-radius:99px;margin-bottom:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399,#fbbf24);width:100%;transition:width .1s linear}
+
+.q-prompt-box{
+  background:rgba(20,46,68,.55);
+  border-left:4px solid var(--ac);
+  border-radius:0 12px 12px 0;
+  padding:12px 14px;
+  margin-bottom:14px;
+}
+.q-sub{font-size:.69rem;text-transform:uppercase;letter-spacing:.9px;color:var(--mu);font-weight:800;margin-bottom:4px}
+h2{font-size:1.08rem;margin:0;line-height:1.42;color:#f8fafc}
+
+.opt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:rgba(14,33,49,.85);
+  border:1.5px solid rgba(125,211,252,.2);
+  border-radius:12px;padding:11px 14px;margin-bottom:9px;
+  transition:transform .14s,border-color .14s,background .14s;
+}
+.opt:not(:disabled):hover{border-color:var(--ac);transform:translateX(4px);background:rgba(22,52,77,.95)}
+.opt.ok{background:var(--okb);border-color:var(--ok);font-weight:700}
 .opt.ko{background:var(--kob);border-color:var(--ko)}
-input{font:inherit;width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin-bottom:10px}
+.opt-key{
+  width:24px;height:24px;border-radius:7px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.74rem;font-weight:800;background:rgba(255,255,255,.08);color:var(--ac);
+}
 
+input{
+  font:inherit;width:100%;padding:11px 14px;
+  border:1.5px solid rgba(125,211,252,.3);border-radius:11px;
+  background:rgba(6,17,28,.9);color:var(--tx);margin-bottom:10px;
+}
 .shake{animation:shake .35s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.big{font-size:2.1rem;font-weight:800;margin:4px 0}
-.rev{border-top:1px solid var(--bd);padding:10px 0;font-size:.92rem}
-small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
+
+.big{font-size:2.1rem;font-weight:900;margin:4px 0;color:var(--gold)}
+.rev{border-top:1px solid rgba(125,211,252,.16);padding:10px 0;font-size:.9rem}
+small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -301,116 +447,145 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 <canvas id="mol-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
 
-<!-- Dudu oculto en el fondo durante el quiz: solo aparece al responder -->
-<div id="dudu-pop-overlay">
-  <div id="dudu-peek-wrap" title="Toca a Dudu para outro chiste biolóxico!">
+<!-- Animación de transición al cruzar la puerta de una isla -->
+<div id="portal-warp-overlay">
+  <div class="warp-ring" id="warp-icon">🧬</div>
+  <div style="font-weight:900;font-size:1.1rem;letter-spacing:.8px;color:#67e8f9" id="warp-title">ABRINDO PORTAL...</div>
+  <div style="font-size:.82rem;color:var(--mu)" id="warp-sub">Preparando misión biolóxica</div>
+</div>
+
+<!-- Dudu jugando al escondite alrededor de la tarjeta de preguntas -->
+<div id="dudu-hide-stage">
+  <div id="dudu-peek-wrap" title="Toca a Dudu para outro comentario!">
     <div id="dudu-speech-bubble">
       <b id="dudu-b-title">Dudu</b>
       <div id="dudu-b-msg"></div>
       <div class="exp-line" id="dudu-b-exp"></div>
-      <div class="tap-hint">👆 Toca en Dudu para facelo saltar e falar</div>
+      <div class="tap-hint">👆 Toca en Dudu para que cambie de chiste</div>
     </div>
     <div id="dudu-character"></div>
   </div>
 </div>
 
 <main>
-<!-- HUD Superior con Insignias de XP -->
-<div class="hud">
-  <div class="rank-badge">
-    <span class="rank-icon" id="hud-icon">⚛️</span>
-    <div>
-      <div id="hud-rank">Insignia: Átomo</div>
-      <div style="font-size:.74rem;color:var(--mu);font-weight:500" id="hud-sub">Illa 1 de 11 desbloqueada</div>
+  <!-- HUD SUPERIOR RPG -->
+  <div class="hud">
+    <div class="rank-badge">
+      <div class="rank-icon" id="hud-icon">⚛️</div>
+      <div>
+        <div id="hud-rank">Insignia: Átomo</div>
+        <div style="font-size:.72rem;color:var(--mu);font-weight:600" id="hud-sub">Mundo 1/11 activo</div>
+      </div>
+    </div>
+
+    <div class="xp-wrap">
+      <div class="xp-text"><span id="hud-xp">0 XP</span><span id="hud-next">Seguinte: 150 XP</span></div>
+      <div class="xp-bar"><i id="hud-bar" style="width:0%"></i></div>
+    </div>
+
+    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/11</div>
+  </div>
+
+  <div class="hero">
+    <h1>XOGO PAU</h1>
+  </div>
+
+  <!-- PORTADA -->
+  <div class="card" id="home" style="max-width:760px;margin:0 auto 14px">
+    <strong style="font-size:1rem;color:#bae6fd">Selecciona a túa expedición</strong>
+    <div id="hm" style="margin-top:12px"></div>
+  </div>
+
+  <!-- MAPA DE CAMPAÑA CON 11 MUNDOS 3D ISOMÉTRICOS -->
+  <div class="card" id="campaign-map" hidden>
+    <div class="map-header-bar">
+      <div>
+        <strong style="font-size:1rem;color:#67e8f9">🗺️ Arquipélago de 11 Mundos Biolóxicos</strong>
+        <span style="font-size:.76rem;color:var(--mu);margin-left:8px">Cruza pontes, rompe a néboa e colecciona reliquias</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="map-legend">
+          <span><i class="dot-open"></i> Desbloqueado</span>
+          <span><i class="dot-done"></i> Completado + Reliquia</span>
+          <span><i class="dot-fog"></i> Néboa</span>
+        </div>
+        <button class="chip" id="back-home">← Portada</button>
+      </div>
+    </div>
+
+    <div class="overworld-fullscreen-box" id="map-viewport">
+      <div class="overworld-stage" id="map-stage">
+        <svg id="overworld-svg" viewBox="0 0 1120 560" preserveAspectRatio="none"></svg>
+        <div id="map-nodes-layer"></div>
+        <div id="map-dudu-walker"></div>
+      </div>
+    </div>
+
+    <div class="mission-dock">
+      <div style="flex:1;min-width:240px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:900;font-size:.96rem" id="selected-island-title">Mundo 1 · Illa do ADN</span>
+          <span class="mission-badge-pill" id="selected-island-relic">🏅 Reliquia: Dobre Hélice Áurea</span>
+        </div>
+        <div style="font-size:.78rem;color:var(--mu);margin-top:3px" id="selected-island-desc">
+          Dobre hélice xigante, moléculas e laboratorios · 15 preguntas · ❤️❤️❤️ 3 vidas
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="chip" id="rst" title="Reiniciar aventura">↻ Reiniciar</button>
+        <button class="go" id="enter-island-btn">Cruzar porta da illa ▶</button>
+      </div>
     </div>
   </div>
-  <div class="xp-wrap">
-    <div class="xp-text"><span id="hud-xp">0 XP</span><span id="hud-next">Seguinte: 150 XP</span></div>
-    <div class="xp-bar"><i id="hud-bar" style="width:0%"></i></div>
-  </div>
-</div>
 
-<div class="hero">
-  <h1>XOGO PAU</h1>
-</div>
-
-<!-- VISTA PORTADA -->
-<div class="card" id="home">
-  <strong>Escolle o modo de xogo</strong>
-  <div id="hm" style="margin-top:12px"></div>
-</div>
-
-<!-- VISTA MAPA DE ILLAS NO MAR -->
-<div class="card" id="campaign-map" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-    <strong>🗺️ Arquipélago da Bioloxía · 11 Illas</strong>
-    <button class="chip" id="back-home">← Portada</button>
-  </div>
-  <p style="font-size:.83rem;color:var(--mu);margin:0 0 10px">Toca unha illa desbloqueada (ou preme no botón de entrar). Ao superar a illa, Dudu camiñará polas pontes ata a seguinte!</p>
-
-  <div class="overworld-viewport" id="map-viewport">
-    <div class="overworld-stage" id="map-stage">
-      <svg id="overworld-svg" viewBox="0 0 680 1420"></svg>
-      <div id="map-nodes-layer"></div>
-      <div id="map-dudu-walker"></div>
+  <!-- MENÚ DIFICULTADE -->
+  <div class="card" id="menu" hidden style="max-width:760px;margin:0 auto 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <strong id="mtitle" style="font-size:1.05rem;color:#67e8f9">Dificultade</strong>
+      <button class="chip" id="back">← Portada</button>
     </div>
+    <p style="font-size:.84rem;color:var(--mu);margin:6px 0 12px">15 preguntas · ❤️❤️❤️ 3 vidas · Suma XP e insignias.</p>
+    <div id="lvs"></div>
   </div>
 
-  <div class="map-hud-bar">
-    <div>
-      <div style="font-weight:800;font-size:.92rem" id="selected-island-title">Illa 1 · Estatua do ADN</div>
-      <div style="font-size:.78rem;color:var(--mu)" id="selected-island-desc">10⁻⁹ m · Molecular · 15 preguntas · ❤️❤️❤️ 3 vidas</div>
+  <!-- PANTALLA DE PREGUNTAS (MISIÓN) -->
+  <div class="card" id="quiz" hidden>
+    <div class="mission-banner">
+      <span class="mission-tag" id="lab"></span>
+      <div class="hearts" id="hearts">❤️❤️❤️</div>
+      <span class="streak-badge" id="streak">Racha: 0</span>
     </div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="chip" id="rst" title="Reiniciar progreso">↻ Reiniciar</button>
-      <button class="go" id="enter-island-btn">Entrar na illa ▶</button>
+    <div class="bar"><i id="tm"></i></div>
+
+    <div class="q-prompt-box">
+      <div class="q-sub" id="q-sub-label">OBXECTIVO DE MISIÓN</div>
+      <h2 id="q"></h2>
     </div>
-  </div>
-</div>
 
-<!-- VISTA SELECCIÓN DIFICULTAD -->
-<div class="card" id="menu" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <strong id="mtitle">Dificultade</strong>
-    <button class="chip" id="back">← Portada</button>
-  </div>
-  <p style="font-size:.85rem;color:var(--mu);margin:6px 0 12px">15 preguntas · ❤️❤️❤️ 3 vidas · Suma XP para desbloquear insignias.</p>
-  <div id="lvs"></div>
-</div>
+    <div id="opts"></div>
 
-<!-- VISTA QUIZ -->
-<div class="card" id="quiz" hidden>
-  <div class="quiz-top">
-    <span id="lab" style="font-size:.85rem;font-weight:700;color:var(--ac)"></span>
-    <div class="hearts" id="hearts">❤️❤️❤️</div>
-    <span class="streak-badge" id="streak">Racha: 0</span>
-  </div>
-  <div class="bar"><i id="tm"></i></div>
-  <h2 id="q"></h2>
-  <div id="opts"></div>
+    <div id="next-wrap" style="margin-top:16px;text-align:right" hidden>
+      <button class="go" id="next-btn">Seguinte obxectivo →</button>
+    </div>
 
-  <div id="next-wrap" style="margin-top:16px;text-align:right" hidden>
-    <button class="go" id="next-btn">Seguinte pregunta →</button>
+    <p style="margin:16px 0 0;border-top:1px solid rgba(125,211,252,.16);padding-top:10px">
+      <button class="chip" id="rs">↻ Reiniciar misión</button>
+      <button class="chip" id="mn">☰ Abandonar misión</button>
+    </p>
   </div>
 
-  <p style="margin:16px 0 0;border-top:1px solid var(--bd);padding-top:10px">
-    <button class="chip" id="rs">↻ Reiniciar nivel</button> 
-    <button class="chip" id="mn">☰ Saír</button>
-  </p>
-</div>
+  <!-- FIN DE PARTIDA -->
+  <div class="card" id="end" hidden style="max-width:760px;margin:0 auto 14px">
+    <div class="big" id="sc"></div>
+    <p id="msg" style="margin:4px 0 12px;font-weight:600"></p>
+    <div id="xp-summary" style="background:rgba(7,21,34,.8);padding:12px 14px;border-radius:12px;border:1px solid rgba(125,211,252,.22);margin-bottom:14px;font-size:.9rem"></div>
+    <div id="rev"></div>
+    <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="go" id="again">Continuar</button>
+    </p>
+  </div>
 
-<!-- VISTA FIN DE PARTIDA -->
-<div class="card" id="end" hidden>
-  <div class="big" id="sc"></div>
-  <p id="msg" style="margin:4px 0 12px;font-weight:500"></p>
-  <div id="xp-summary" style="background:var(--bg);padding:12px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px;font-size:.92rem"></div>
-  <div id="rev"></div>
-  <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-    <button class="go" id="again">Continuar</button>
-  </p>
-</div>
-
-<small>Preguntas adaptadas dos exames de Bioloxía da CiUG (2016-2026) e temario oficial.</small>
+  <small>Preguntas adaptadas dos exames de Bioloxía da CiUG (2016-2026) e temario oficial.</small>
 </main>
 
 <script>
@@ -420,8 +595,8 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
   var w,h,pts=[];
   var resize=function(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;};
   window.addEventListener("resize",resize);resize();
-  var cols=["#1b7a4c","#2563eb","#10b981","#06b6d4"];
-  for(var i=0;i<34;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:3+Math.random()*5,col:cols[i%4],t:i%3});
+  var cols=["#22d3ee","#34d399","#fbbf24","#a78bfa"];
+  for(var i=0;i<32;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:2.5+Math.random()*4.5,col:cols[i%4]});
   function loop(){
     ctx.clearRect(0,0,w,h);
     for(var i=0;i<pts.length;i++){
@@ -429,13 +604,10 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
       if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
       for(var j=i+1;j<pts.length;j++){
         var q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<115){ctx.strokeStyle="rgba(37,150,110,"+((1-d/115)*.28)+")";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+        if(d<115){ctx.strokeStyle="rgba(56,189,248,"+((1-d/115)*.18)+")";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
       }
       ctx.fillStyle=p.col;ctx.globalAlpha=.45;
-      ctx.beginPath();
-      if(p.t===0){ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
-      else if(p.t===1){for(var k=0;k<6;k++){var a=k*Math.PI/3;ctx.lineTo(p.x+p.r*1.5*Math.cos(a),p.y+p.r*1.5*Math.sin(a));}ctx.closePath();ctx.stroke();}
-      else{ctx.arc(p.x,p.y,p.r*.7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+6,p.y+4,p.r*.5,0,Math.PI*2);ctx.fill();}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
       ctx.globalAlpha=1;
     }
     requestAnimationFrame(loop);
@@ -443,17 +615,17 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
   loop();
 })();
 
-// ================= CONFETI CELEBRACIÓN =================
+// ================= CONFETI =================
 function fireConfetti(){
   var c=document.getElementById("confetti-canvas"),ctx=c.getContext("2d");
   c.width=window.innerWidth;c.height=window.innerHeight;
-  var cols=["#10b981","#3b82f6","#f59e0b","#ef4444","#8b5cf6","#ec4899"];
+  var cols=["#22d3ee","#34d399","#fbbf24","#fb7185","#a78bfa"];
   var pieces=[];
   for(var i=0;i<110;i++){
     pieces.push({
       x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
       vx:(Math.random()-.5)*6,vy:3+Math.random()*5,
-      size:6+Math.random()*6,col:cols[Math.floor(Math.random()*6)],
+      size:6+Math.random()*6,col:cols[Math.floor(Math.random()*5)],
       rot:Math.random()*360,vr:(Math.random()-.5)*10
     });
   }
@@ -475,15 +647,15 @@ function fireConfetti(){
 // ================= MASCOTA DUDU =================
 function getDuduSVG(mood,forMap){
   mood = mood || "happy";
-  var mouth = mood==="happy" 
+  var mouth = mood==="happy"
     ? '<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
     : '<path d="M43 59 Q50 52 57 59" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   var sweat = mood==="sad" ? '<path d="M68 34 Q71 41 68 44 Q65 41 68 34" fill="#38bdf8"/>' : "";
-  var brows = mood==="sad" 
+  var brows = mood==="sad"
     ? '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>'
     : '<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
   var cls = forMap ? "dudu-sprite-body" : "dudu-wobble";
-  var legs = forMap ? '<rect x="34" y="114" width="11" height="10" rx="3" fill="#1e293b"/><rect x="55" y="114" width="11" height="10" rx="3" fill="#1e293b"/>' : '';
+  var legs = forMap ? '<rect x="34" y="114" width="11" height="10" rx="3" fill="#0f172a"/><rect x="55" y="114" width="11" height="10" rx="3" fill="#0f172a"/>' : '';
 
   return '<svg viewBox="0 0 100 126" width="100%" height="100%">' +
     '<g class="'+cls+'">' +
@@ -498,7 +670,7 @@ function getDuduSVG(mood,forMap){
       '</g>' +
       '<path d="M22 116 L28 71 Q50 65 72 71 L78 116 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>' +
       '<path d="M50 71 L50 116 M37 71 L50 88 L63 71" stroke="#94a3b8" stroke-width="1.8" fill="none"/>' +
-      '<path d="M40 70 L50 84 L60 70 Z" fill="#1b7a4c"/>' +
+      '<path d="M40 70 L50 84 L60 70 Z" fill="#0891b2"/>' +
       '<rect x="54" y="86" width="17" height="9" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>' +
       '<text x="62.5" y="92.5" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="sans-serif">Dudu</text>' +
       '<rect x="44" y="59" width="12" height="13" rx="4" fill="#d8a278"/>' +
@@ -516,36 +688,64 @@ function getDuduSVG(mood,forMap){
 }
 
 var HUMOR_OK=[
-  "¡Brutal! Tes máis enerxía ca unha mitocondria facendo fosforilación oxidativa.",
-  "¡Exacto! Nin a ADN polimerase III comete tan poucos erros coma ti.",
+  "¡Cucu! Aquí estou. Tes máis enerxía ca unha mitocondria facendo fosforilación oxidativa.",
+  "¡A que non me víches! Nin a ADN polimerase III comete tan poucos erros coma ti.",
   "¡Iso é! Ata Gregor Mendel estaría orgulloso dese cruzamento mental.",
   "¡Crac! A túa neurona fixo sinapse á velocidade da luz.",
   "¡Xenial! Tes o código xenético mellor aprendido ca un ribosoma.",
-  "¡Boom! Os teus linfocitos T celebran esta resposta por todo o alto.",
-  "¡Impecable! Nin a Rubisco fixa o CO₂ con tanta precisión."
+  "¡Boom! Os teus linfocitos T celebran esta resposta por todo o alto."
 ];
 var HUMOR_KO=[
-  "¡Ui! Iso doeu máis ca unha mutación sen sentido no codón 1.",
+  "¡Cucu! Por aquí andaba... Iso doeu máis ca unha mutación sen sentido no codón 1.",
   "¡Coidado! Esa resposta sufriu unha desnaturalización por exceso de calor.",
   "¡Ups! Parece que un inhibidor competitivo bloqueou o teu centro activo.",
   "¡Ai! Perdiches un corazón... rápido, que os macrófagos non dan abasto!",
   "¡Case! Pero esa idea quedou atrapada nos intróns e non chegou a traducirse.",
-  "¡Ollo! Esa resposta ten menos futuro ca un glóbulo vermello en auga destilada.",
-  "¡Non pasa nada! Ata os virus mutan de vez en cando para aprender."
+  "¡Ollo! Esa resposta ten menos futuro ca un glóbulo vermello en auga destilada."
 ];
 
 var $=function(id){return document.getElementById(id);};
-var lastMood="happy";
+var lastMood="happy", lastSide="";
+
+function positionDuduAroundQuiz(){
+  var wrap=$("dudu-peek-wrap"), card=$("quiz");
+  var vw=window.innerWidth, vh=window.innerHeight, r=card.getBoundingClientRect();
+  var sides=["right","left","top","bottom"].filter(function(s){return s!==lastSide;});
+  var side=sides[Math.floor(Math.random()*sides.length)];
+  lastSide=side;
+  wrap.classList.remove("side-right","side-left","side-top","side-bottom");
+  wrap.classList.add("side-"+side);
+
+  var wrapW=(side==="left"||side==="right")?335:290;
+  var wrapH=(side==="top"||side==="bottom")?195:125;
+  var left=20, top=20;
+
+  if(side==="right" && vw-r.right>125){
+    left=Math.min(vw-wrapW-10, r.right-24);
+    top=Math.max(14, Math.min(vh-wrapH-14, r.top+r.height*.32));
+  }else if(side==="left" && r.left>125){
+    left=Math.max(10, r.left-wrapW+24);
+    top=Math.max(14, Math.min(vh-wrapH-14, r.top+r.height*.32));
+  }else if(side==="top" && r.top>135){
+    left=Math.max(14, Math.min(vw-wrapW-14, r.left+r.width*.5-wrapW*.5));
+    top=Math.max(10, r.top-wrapH+26);
+  }else{
+    left=Math.max(14, Math.min(vw-wrapW-14, r.left+r.width*.5-wrapW*.5));
+    top=Math.min(vh-wrapH-10, Math.max(14, r.bottom-16));
+  }
+  wrap.style.left=left+"px";
+  wrap.style.top=top+"px";
+}
 
 function showDuduReaction(isOk,titleText,msgText,expHtml){
   lastMood = isOk ? "happy" : "sad";
-  var wrap=$("dudu-peek-wrap");
-  var bubble=$("dudu-speech-bubble");
+  var wrap=$("dudu-peek-wrap"), bubble=$("dudu-speech-bubble");
   $("dudu-character").innerHTML=getDuduSVG(lastMood,false);
   bubble.className = isOk ? "" : "ko";
   $("dudu-b-title").textContent = titleText;
   $("dudu-b-msg").textContent = msgText;
   $("dudu-b-exp").innerHTML = expHtml;
+  positionDuduAroundQuiz();
   wrap.classList.remove("show","hop");
   void wrap.offsetWidth;
   wrap.classList.add("show","hop");
@@ -553,9 +753,7 @@ function showDuduReaction(isOk,titleText,msgText,expHtml){
 function hideDuduReaction(){ $("dudu-peek-wrap").classList.remove("show"); }
 $("dudu-peek-wrap").onclick=function(){
   var wrap=$("dudu-peek-wrap");
-  wrap.classList.remove("hop");
-  void wrap.offsetWidth;
-  wrap.classList.add("hop");
+  wrap.classList.remove("hop"); void wrap.offsetWidth; wrap.classList.add("hop");
   var pool = lastMood==="happy" ? HUMOR_OK : HUMOR_KO;
   $("dudu-b-msg").textContent = pool[Math.floor(Math.random()*pool.length)];
 };
@@ -572,112 +770,237 @@ var RANKS=[
   {n:"Premio Nobel",e:"🏅",xp:4800,needFinalIsland:true}
 ];
 
-// ================= 11 ILLAS NO MAR CON COORDENADAS E FIGURAS =================
+// ================= 11 MUNDOS DIFERENTES EN UNA SOLA PANTALLA (1120x560) =================
+// Cada mundo tiene su propio escenario tridimensional, entorno, elementos animados y reliquia
 var ISLANDS=[
-  {id:1,diff:1,t:30,x:145,y:1310,rx:86,ry:50,theme:"grass",scale:"10⁻⁹ m · Molecular",name:"Illa do ADN",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><rect x="24" y="82" width="48" height="8" rx="4" fill="#64748b"/><path d="M32 14 C64 26, 64 38, 32 50 C64 62, 64 72, 32 80" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M64 14 C32 26, 32 38, 64 50 C32 62, 32 72, 64 80" stroke="#3b82f6" stroke-width="6" fill="none" stroke-linecap="round"/><line x1="39" y1="22" x2="57" y2="22" stroke="#facc15" stroke-width="3.5"/><line x1="39" y1="44" x2="57" y2="44" stroke="#f87171" stroke-width="3.5"/><line x1="39" y1="66" x2="57" y2="66" stroke="#34d399" stroke-width="3.5"/></svg>'},
-  {id:2,diff:1,t:30,x:365,y:1230,rx:84,ry:48,theme:"grass",scale:"10⁻⁶ m · Orgánulo",name:"Illa Mitocondria",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><ellipse cx="48" cy="48" rx="40" ry="23" transform="rotate(-22 48 48)" fill="#fb923c" stroke="#fff7ed" stroke-width="3"/><ellipse cx="48" cy="48" rx="33" ry="16" transform="rotate(-22 48 48)" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><path d="M22 57 Q32 42 38 52 T52 40 T68 36" stroke="#ea580c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'},
-  {id:3,diff:1,t:28,x:540,y:1110,rx:82,ry:48,theme:"grass",scale:"10⁻⁴ m · Celular",name:"Illa Neurona",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M26 24 L14 14 M22 34 L10 38 M32 18 L28 7 M38 24 L48 14 M36 38 L78 78 M70 78 L84 74 M76 72 L82 86" stroke="#f3e8ff" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="30" r="14" fill="#c084fc" stroke="#ffffff" stroke-width="2.5"/><circle cx="30" cy="30" r="5" fill="#4c1d95"/></svg>'},
-  {id:4,diff:2,t:28,x:340,y:995,rx:88,ry:50,theme:"forest",scale:"10⁻¹ m · Órgano",name:"Illa Cerebro",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M28 68 C16 68 12 48 22 38 C20 22 38 16 48 22 C58 16 76 22 74 38 C84 48 80 68 68 68 C62 76 34 76 28 68 Z" fill="#f9a8d4" stroke="#ffffff" stroke-width="2.5"/><path d="M48 22 L48 72 M28 40 Q38 45 44 37 M68 40 Q58 45 52 37 M26 55 Q37 58 44 52 M70 55 Q59 58 52 52" stroke="#9d174d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'},
-  {id:5,diff:2,t:26,x:145,y:880,rx:84,ry:48,theme:"forest",scale:"1,75 m · Individuo",name:"Illa Einstein",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M18 48 C10 26 30 14 48 20 C66 14 86 26 78 48" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/><ellipse cx="48" cy="48" rx="21" ry="23" fill="#fed7aa" stroke="#d97706" stroke-width="2"/><circle cx="40" cy="45" r="2.8" fill="#1e293b"/><circle cx="56" cy="45" r="2.8" fill="#1e293b"/><path d="M36 56 Q48 51 60 56" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M26 84 Q48 70 70 84" fill="#334155"/></svg>'},
-  {id:6,diff:2,t:26,x:355,y:765,rx:88,ry:50,theme:"sand",scale:"10⁴ m · Poboación",name:"Illa do Grove",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/><path d="M22 28 Q42 16 58 30 Q68 46 52 58 Q38 62 32 52 Q16 46 22 28 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><path d="M52 58 L74 76 L82 70" stroke="#fde047" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>'},
-  {id:7,diff:3,t:25,x:535,y:645,rx:86,ry:48,theme:"sand",scale:"10⁶ m · País",name:"Illa España",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#e0f2fe" stroke="#fff" stroke-width="2.5"/><path d="M18 24 L66 22 L78 34 L62 62 L38 72 L20 64 L24 38 Z" fill="#facc15" stroke="#a16207" stroke-width="2.5"/><circle cx="80" cy="50" r="3.5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><circle cx="18" cy="80" r="3" fill="#facc15" stroke="#a16207" stroke-width="1.5"/></svg>'},
-  {id:8,diff:3,t:25,x:320,y:530,rx:88,ry:50,theme:"rock",scale:"10⁷ m · Global",name:"Illa Terra",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/><path d="M28 26 Q42 20 50 32 Q44 46 32 42 Z M54 48 Q70 44 66 64 Q50 70 48 58 Z" fill="#22c55e"/><path d="M24 62 Q34 60 36 72 Z" fill="#4ade80"/></svg>'},
-  {id:9,diff:3,t:25,x:145,y:405,rx:86,ry:48,theme:"rock",scale:"10¹³ m · Estelar",name:"Illa Sistema Solar",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#0f172a" stroke="#fff" stroke-width="2.5"/><circle cx="48" cy="48" r="13" fill="#f59e0b"/><ellipse cx="48" cy="48" rx="25" ry="16" stroke="#94a3b8" stroke-width="1.4" fill="none"/><ellipse cx="48" cy="48" rx="37" ry="24" stroke="#94a3b8" stroke-width="1.4" fill="none"/><circle cx="72" cy="42" r="4" fill="#38bdf8"/><circle cx="16" cy="58" r="4.5" fill="#f87171"/></svg>'},
-  {id:10,diff:4,t:28,x:370,y:270,rx:90,ry:50,theme:"cosmic",scale:"10²¹ m · Galáctico",name:"Illa Vía Láctea",
-   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#090d16" stroke="#c084fc" stroke-width="2.5"/><path d="M48 48 C54 38, 70 42, 66 56 C60 74, 30 74, 24 54 C18 30, 48 14, 72 30" stroke="#c084fc" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M48 48 C42 58, 26 54, 30 40 C36 22, 66 22, 72 42" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="48" cy="48" r="6" fill="#fef08a"/></svg>'},
-  {id:11,diff:4,t:30,x:340,y:115,rx:112,ry:58,theme:"castle",scale:"10²⁶ m · Universo",name:"Illa do Universo",
-   svg:'<svg viewBox="0 0 96 96" width="64" height="64"><circle cx="48" cy="48" r="40" fill="#020617" stroke="#facc15" stroke-width="3"/><circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="72" cy="22" r="2.2" fill="#38bdf8"/><circle cx="32" cy="72" r="2.5" fill="#f472b6"/><circle cx="74" cy="68" r="3.5" fill="#facc15"/><path d="M24 26 L48 48 L72 22 M32 72 L48 48 L74 68 M48 48 L66 78" stroke="#818cf8" stroke-width="1.8"/><circle cx="48" cy="48" r="9" fill="#8b5cf6"/><circle cx="48" cy="48" r="4.5" fill="#ffffff"/></svg>'}
+  {
+    id:1, diff:1, t:30, x:105, y:455, rx:72, ry:31,
+    name:"Illa do ADN", icon:"🧬", relic:"Dobre Hélice Áurea",
+    desc:"Dobre hélice xigante, bases nitroxenadas e laboratorios moleculares"
+  },
+  {
+    id:2, diff:1, t:30, x:275, y:475, rx:72, ry:31,
+    name:"Illa Mitocondria", icon:"🔥", relic:"Crista Enerxética",
+    desc:"Escenario mitocondrial con membrana externa, cristas pregadas e ATP"
+  },
+  {
+    id:3, diff:1, t:28, x:455, y:435, rx:72, ry:31,
+    name:"Illa Neurona", icon:"⚡", relic:"Sinapse Lumínica",
+    desc:"Rede de axóns, dendritas, impulsos eléctricos e vesículas sinápticas"
+  },
+  {
+    id:4, diff:2, t:28, x:645, y:470, rx:74, ry:32,
+    name:"Illa Cerebro", icon:"🧠", relic:"Córtex Sabio",
+    desc:"Hemisferios cerebrais como relevo con lóbulos, circunvolucións e luz"
+  },
+  {
+    id:5, diff:2, t:26, x:840, y:430, rx:74, ry:32,
+    name:"Illa Einstein", icon:"🧪", relic:"Matraz da Relatividade",
+    desc:"Laboratorio científico e experimento xenético cun volcán activo"
+  },
+  {
+    id:6, diff:2, t:26, x:965, y:285, rx:72, ry:31,
+    name:"Illa do Grove", icon:"🐚", relic:"Cuncha das Rías",
+    desc:"Poboación costeira galega con bateas, ondas e fauna mariña"
+  },
+  {
+    id:7, diff:3, t:25, x:775, y:275, rx:74, ry:32,
+    name:"Illa España", icon:"🏛️", relic:"Mapa Ibérico",
+    desc:"Relevo peninsular con mesetas, cordilleiras, ríos e faros costeiros"
+  },
+  {
+    id:8, diff:3, t:25, x:565, y:295, rx:76, ry:33,
+    name:"Illa Terra", icon:"🌍", relic:"Esfera Biosfera",
+    desc:"Continentes verdes, océanos azuis, nubes e atmosfera viva"
+  },
+  {
+    id:9, diff:3, t:25, x:345, y:265, rx:74, ry:32,
+    name:"Illa Sistema Solar", icon:"🪐", relic:"Anel Estelar",
+    desc:"Órbitas planetarias, aneis de po, lúas e cráteres iluminados"
+  },
+  {
+    id:10, diff:4, t:28, x:155, y:145, rx:76, ry:33,
+    name:"Illa Vía Láctea", icon:"🌌", relic:"Núcleo Galáctico",
+    desc:"Brazos espirais de estrelas, nebulosas e cúmulos brillantes"
+  },
+  {
+    id:11, diff:4, t:30, x:585, y:120, rx:90, ry:37,
+    name:"Illa do Universo", icon:"✨", relic:"Coroa Cósmica",
+    desc:"Cume cósmico con constelacións, supernovas e horizonte estelar"
+  }
 ];
 
-// ================= CONSTRUCIÓN DO MAPA OVERWORLD =================
+function drawPalm(px,py,sc,flip){
+  sc=sc||1; var d=flip?-1:1;
+  var tx=px+d*5*sc, ty=py-24*sc;
+  return '<g>'+
+    '<path d="M'+px+' '+py+' Q'+(px+d*3*sc)+' '+(py-12*sc)+' '+tx+' '+ty+'" stroke="#78350f" stroke-width="'+(4*sc)+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="M'+tx+' '+ty+' Q'+(tx-12*sc)+' '+(ty-7*sc)+' '+(tx-16*sc)+' '+(ty+3*sc)+'" stroke="#16a34a" stroke-width="'+(3*sc)+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="M'+tx+' '+ty+' Q'+(tx+12*sc)+' '+(ty-7*sc)+' '+(tx+16*sc)+' '+(ty+3*sc)+'" stroke="#22c55e" stroke-width="'+(3*sc)+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="M'+tx+' '+ty+' Q'+(tx-7*sc)+' '+(ty-13*sc)+' '+(tx-2*sc)+' '+(ty-14*sc)+'" stroke="#4ade80" stroke-width="'+(2.8*sc)+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="M'+tx+' '+ty+' Q'+(tx+8*sc)+' '+(ty-13*sc)+' '+(tx+5*sc)+' '+(ty-13*sc)+'" stroke="#86efac" stroke-width="'+(2.8*sc)+'" fill="none" stroke-linecap="round"/>'+
+  '</g>';
+}
+
+// Dibuja el escenario tridimensional único de cada uno de los 11 mundos
+function drawWorldScenery(isl, unlocked, completed){
+  var x=isl.x, y=isl.y, rx=isl.rx, ry=isl.ry;
+  var out='';
+
+  // 1. Sombra y pedestal 3D de la isla
+  var baseTop = unlocked ? "#38bdf8" : "#475569";
+  var cliffCol = unlocked ? "#0f4c5c" : "#1e293b";
+  var rimCol = completed ? "#fbbf24" : (unlocked ? "#67e8f9" : "#64748b");
+
+  // Anillo de agua / energía alrededor
+  out+='<ellipse cx="'+x+'" cy="'+(y+6)+'" rx="'+(rx+15)+'" ry="'+(ry+9)+'" fill="rgba(34,211,238,'+(unlocked?'.22':'.06')+')" stroke="'+rimCol+'" stroke-width="1.4" stroke-dasharray="'+(unlocked?'none':'4 4')+'"/>';
+  // Extrusión 3D inferior
+  out+='<path d="M'+(x-rx)+' '+y+' L'+(x-rx+4)+' '+(y+17)+' A'+(rx-4)+' '+(ry*.72)+' 0 0 0 '+(x+rx-4)+' '+(y+17)+' L'+(x+rx)+' '+y+' Z" fill="'+cliffCol+'" stroke="#04131c" stroke-width="1.8"/>';
+  // Superficie base del mundo
+  out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+baseTop+'" stroke="'+rimCol+'" stroke-width="2.2"/>';
+
+  // 2. Escenario temático propio de cada isla
+  if(isl.id===1){
+    // ISLA 1: ADN — Arena tropical + laboratorio + doble hélice gigante central
+    out+='<ellipse cx="'+x+'" cy="'+(y+1)+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#fde68a"/>';
+    out+=drawPalm(x-42,y-2,.75,false)+drawPalm(x+44,y-1,.72,true);
+    // Pequeño laboratorio a la izquierda
+    out+='<rect x="'+(x-34)+'" y="'+(y-11)+'" width="15" height="10" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.3"/>';
+    out+='<polygon points="'+(x-36)+','+(y-11)+' '+(x-26.5)+','+(y-17)+' '+(x-17)+','+(y-11)+'" fill="#0284c7"/>';
+    // Doble hélice gigante central + bases nitrogenadas
+    out+='<path d="M'+(x-7)+' '+(y-28)+' C'+(x+14)+' '+(y-20)+', '+(x-14)+' '+(y-12)+', '+(x+7)+' '+(y-3)+'" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    out+='<path d="M'+(x+7)+' '+(y-28)+' C'+(x-14)+' '+(y-20)+', '+(x+14)+' '+(y-12)+', '+(x-7)+' '+(y-3)+'" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    out+='<line x1="'+(x-4)+'" y1="'+(y-22)+'" x2="'+(x+4)+'" y2="'+(y-22)+'" stroke="#facc15" stroke-width="2.2"/>';
+    out+='<line x1="'+(x-4)+'" y1="'+(y-12)+'" x2="'+(x+4)+'" y2="'+(y-12)+'" stroke="#f43f5e" stroke-width="2.2"/>';
+  }
+  else if(isl.id===2){
+    // ISLA 2: MITOCONDRIA — La isla es la propia mitocondria con membrana externa, interna y crestas
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.78)+'" fill="#f97316" stroke="#fed7aa" stroke-width="2"/>';
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.68)+'" ry="'+(ry*.56)+'" fill="#ffedd5" stroke="#c2410c" stroke-width="1.6"/>';
+    out+='<path d="M'+(x-34)+' '+(y+2)+' Q'+(x-22)+' '+(y-10)+' '+(x-14)+' '+(y+4)+' T'+(x+4)+' '+(y-9)+' T'+(x+22)+' '+(y+3)+' T'+(x+34)+' '+(y-5)+'" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    // Destellos de ATP animados
+    out+='<circle cx="'+(x-18)+'" cy="'+(y-18)+'" r="3.5" fill="#fde047"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" repeatCount="indefinite"/></circle>';
+    out+='<circle cx="'+(x+24)+'" cy="'+(y-16)+'" r="3" fill="#4ade80"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>';
+  }
+  else if(isl.id===3){
+    // ISLA 3: NEURONA — Mundo de conexiones neuronales e impulsos eléctricos sinápticos
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#311042" stroke="#c084fc" stroke-width="1.8"/>';
+    out+='<path d="M'+(x-40)+' '+(y-6)+' Q'+(x-12)+' '+(y-18)+' '+x+' '+y+' T'+(x+42)+' '+(y+4)+'" stroke="#e879f9" stroke-width="3.5" fill="none"/>';
+    out+='<path d="M'+(x-28)+' '+(y+10)+' Q'+(x-5)+' '+(y+12)+' '+x+' '+y+' L'+(x+26)+' '+(y-14)+'" stroke="#38bdf8" stroke-width="2.5" fill="none"/>';
+    out+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#a855f7" stroke="#ffffff" stroke-width="2"/>';
+    out+='<circle cx="'+(x+24)+'" cy="'+(y-14)+'" r="4" fill="#fde047"><animate attributeName="r" values="2.5;5.5;2.5" dur="1.1s" repeatCount="indefinite"/></circle>';
+  }
+  else if(isl.id===4){
+    // ISLA 4: CEREBRO — Cerebro gigantesco como paisaje con zonas y circunvoluciones
+    out+='<path d="M'+(x-46)+' '+(y+4)+' C'+(x-54)+' '+(y-12)+' '+(x-28)+' '+(y-28)+' '+(x+2)+' '+(y-24)+' C'+(x+32)+' '+(y-28)+' '+(x+54)+' '+(y-12)+' '+(x+44)+' '+(y+6)+' C'+(x+32)+' '+(y+18)+' '+(x-30)+' '+(y+18)+' '+(x-46)+' '+(y+4)+' Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/>';
+    out+='<path d="M'+(x-2)+' '+(y-23)+' L'+(x+2)+' '+(y+14)+' M'+(x-28)+' '+(y-8)+' Q'+(x-14)+' '+(y-2)+' '+(x-4)+' '+(y-10)+' M'+(x+28)+' '+(y-8)+' Q'+(x+14)+' '+(y-2)+' '+(x+4)+' '+(y-10)+'" stroke="#831843" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  }
+  else if(isl.id===5){
+    // ISLA 5: EINSTEIN — Laboratorio científico + volcán humeante + ráfaga científica
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#86efac"/>';
+    // Volcán con humo animado
+    out+='<polygon points="'+(x-42)+','+(y+4)+' '+(x-28)+','+(y-18)+' '+(x-14)+','+(y+4)+'" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>';
+    out+='<circle cx="'+(x-28)+'" cy="'+(y-24)+'" r="4" fill="rgba(241,245,249,.7)"><animate attributeName="cy" values="'+(y-20)+';'+(y-36)+'" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/></circle>';
+    // Busto/silueta de Einstein con pelo blanco
+    out+='<circle cx="'+(x+14)+'" cy="'+(y-10)+'" r="11" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>';
+    out+='<path d="M'+(x+1)+' '+(y-12)+' C'+(x-2)+' '+(y-24)+' '+(x+28)+' '+(y-24)+' '+(x+27)+' '+(y-12)+'" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+  }
+  else if(isl.id===6){
+    // ISLA 6: O GROVE — Costa galega con ondas, bateas e cuncha
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#fde68a"/>';
+    out+='<path d="M'+(x-38)+' '+(y+4)+' Q'+(x-10)+' '+(y-14)+' '+(x+22)+' '+(y-2)+' Q'+(x+38)+' '+(y+6)+' '+(x+12)+' '+(y+13)+' Q'+(x-22)+' '+(y+15)+' '+(x-38)+' '+(y+4)+' Z" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>';
+    // Batea flotante
+    out+='<rect x="'+(x+26)+'" y="'+(y-14)+'" width="18" height="4" rx="1.5" fill="#92400e"/>';
+    out+='<line x1="'+(x+30)+'" y1="'+(y-10)+'" x2="'+(x+30)+'" y2="'+(y-3)+'" stroke="#334155" stroke-width="1.2"/>';
+    out+='<line x1="'+(x+40)+'" y1="'+(y-10)+'" x2="'+(x+40)+'" y2="'+(y-3)+'" stroke="#334155" stroke-width="1.2"/>';
+  }
+  else if(isl.id===7){
+    // ISLA 7: ESPAÑA — Península en relevo con montañas e ríos
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#fef08a"/>';
+    out+='<polygon points="'+(x-34)+','+(y-12)+' '+(x+22)+','+(y-14)+' '+(x+34)+','+(y-2)+' '+(x+14)+' '+(y+12)+' '+(x-24)+' '+(y+10)+'" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>';
+    out+='<polyline points="'+(x-26)+','+(y-8)+' '+(x-10)+','+(y-14)+' '+(x+8)+','+(y-9)+' '+(x+22)+','+(y-12)+'" stroke="#78350f" stroke-width="2.4" fill="none"/>';
+  }
+  else if(isl.id===8){
+    // ISLA 8: TERRA — Planeta azul con continentes verdes e nubes
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>';
+    out+='<path d="M'+(x-28)+' '+(y-10)+' Q'+(x-12)+' '+(y-16)+' '+(x-6)+' '+(y-4)+' Q'+(x-18)+' '+(y+4)+' '+(x-28)+' '+(y-10)+' Z M'+(x+8)+' '+(y-2)+' Q'+(x+26)+' '+(y-6)+' '+(x+22)+' '+(y+10)+' Q'+(x+6)+' '+(y+12)+' '+(x+8)+' '+(y-2)+' Z" fill="#22c55e"/>';
+    out+='<ellipse cx="'+(x+12)+'" cy="'+(y-12)+'" rx="12" ry="3" fill="rgba(255,255,255,.65)"/>';
+  }
+  else if(isl.id===9){
+    // ISLA 9: SISTEMA SOLAR — Sol brillante, órbitas e planeta con aneis
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>';
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.62)+'" ry="'+(ry*.52)+'" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>';
+    out+='<circle cx="'+(x-14)+'" cy="'+y+'" r="8" fill="#fbbf24"/>';
+    out+='<circle cx="'+(x+24)+'" cy="'+(y-4)+'" r="6" fill="#38bdf8"/>';
+    out+='<ellipse cx="'+(x+24)+'" cy="'+(y-4)+'" rx="12" ry="3.5" transform="rotate(-18 '+(x+24)+' '+(y-4)+')" stroke="#fde68a" stroke-width="1.6" fill="none"/>';
+  }
+  else if(isl.id===10){
+    // ISLA 10: VÍA LÁCTEA — Espiral galáctica con estrelas centeleantes
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#090d16" stroke="#c084fc" stroke-width="2"/>';
+    out+='<path d="M'+x+' '+y+' C'+(x+20)+' '+(y-12)+', '+(x+32)+' '+(y+6)+', '+(x+10)+' '+(y+13)+' C'+(x-24)+' '+(y+16)+', '+(x-36)+' '+(y-6)+', '+(x-8)+' '+(y-14)+'" stroke="#e879f9" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    out+='<circle cx="'+(x-28)+'" cy="'+(y-14)+'" r="2" fill="#fff"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/></circle>';
+    out+='<circle cx="'+(x+32)+'" cy="'+(y-10)+'" r="2.2" fill="#67e8f9"><animate attributeName="opacity" values="1;0.2;1" dur="1.7s" repeatCount="indefinite"/></circle>';
+  }
+  else{
+    // ISLA 11: UNIVERSO — Cume cósmico dourado con constelacións
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.88)+'" ry="'+(ry*.78)+'" fill="#020617" stroke="#facc15" stroke-width="2.5"/>';
+    out+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#a855f7" stroke="#fef08a" stroke-width="2"/>';
+    out+='<polyline points="'+(x-38)+','+(y-12)+' '+(x-18)+','+(y-20)+' '+(x+18)+','+(y-20)+' '+(x+38)+','+(y-10)+'" stroke="#818cf8" stroke-width="1.5" fill="none"/>';
+    out+='<circle cx="'+(x-38)+'" cy="'+(y-12)+'" r="2.5" fill="#fde047"/>';
+    out+='<circle cx="'+(x+38)+'" cy="'+(y-10)+'" r="2.5" fill="#fde047"/>';
+  }
+
+  // 3. Néboa / oscurecemento nas illas aínda bloqueadas
+  if(!unlocked){
+    out+='<ellipse cx="'+x+'" cy="'+(y-2)+'" rx="'+(rx+6)+'" ry="'+(ry+5)+'" fill="rgba(15,23,42,.56)"/>';
+    out+='<path d="M'+(x-45)+' '+(y-4)+' Q'+(x-15)+' '+(y-18)+' '+(x+12)+' '+(y-6)+' Q'+(x+38)+' '+(y-15)+' '+(x+48)+' '+(y-2)+' Q'+(x+10)+' '+(y+12)+' '+(x-45)+' '+(y-4)+' Z" fill="rgba(203,213,225,.26)"/>';
+  }
+
+  return out;
+}
+
 function buildOverworldSVG(){
   var svg=$("overworld-svg");
-  var themes={
-    grass:{top:"#4ade80",edge:"#16a34a",cliff:"#b45309",cliffDark:"#78350f"},
-    forest:{top:"#22c55e",edge:"#15803d",cliff:"#92400e",cliffDark:"#652b09"},
-    sand:{top:"#fde047",edge:"#eab308",cliff:"#b45309",cliffDark:"#78350f"},
-    rock:{top:"#cbd5e1",edge:"#94a3b8",cliff:"#64748b",cliffDark:"#334155"},
-    cosmic:{top:"#a855f7",edge:"#7e22ce",cliff:"#4c1d95",cliffDark:"#2e1065"},
-    castle:{top:"#facc15",edge:"#ca8a04",cliff:"#991b1b",cliffDark:"#450a0a"}
-  };
+  var out="";
 
-  var out='';
-  // Ondas decorativas no mar
-  for(var wy=70;wy<1400;wy+=95){
-    for(var wx=40;wx<640;wx+=130){
-      var ox = wx + ((wy/95)%2)*55;
-      out+='<path d="M'+ox+' '+wy+' Q'+(ox+14)+' '+(wy-5)+' '+(ox+28)+' '+wy+'" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  // Estrelas e ondas de fondo
+  for(var s=0;s<36;s++){
+    var sx=(s*97)%1100+10, sy=(s*53)%220+12;
+    out+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(1+(s%2))+'" fill="#e0f2fe" opacity=".45"/>';
+  }
+  for(var wy=265;wy<545;wy+=55){
+    for(var wx=40;wx<1080;wx+=150){
+      var ox=wx+((wy/55)%2)*65;
+      out+='<path d="M'+ox+' '+wy+' Q'+(ox+18)+' '+(wy-4)+' '+(ox+36)+' '+wy+'" stroke="rgba(125,211,252,.22)" stroke-width="2" fill="none" stroke-linecap="round"/>';
     }
   }
 
-  // Caminos / Pontes entre islas
+  // Pontes / camiños entre mundos (abertos ou pechados segundo progresión)
   for(var i=0;i<ISLANDS.length-1;i++){
     var a=ISLANDS[i], b=ISLANDS[i+1];
-    var lit = (b.id <= ST.unlockedIsland);
-    var mx = (a.x+b.x)/2, my = (a.y+b.y)/2 - 14;
-    // Sombra de puente en el agua
-    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="rgba(15,23,42,0.4)" stroke-width="18" fill="none" stroke-linecap="round"/>';
-    // Tablero del puente / camino
-    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(lit?'#f59e0b':'#64748b')+'" stroke-width="12" fill="none" stroke-linecap="round"/>';
-    // Traviesas de madera del puente
-    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(lit?'#fef3c7':'#94a3b8')+'" stroke-width="10" stroke-dasharray="4 8" fill="none"/>';
+    var opened = (b.id <= ST.unlockedIsland);
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2 - 14;
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="rgba(2,12,22,.5)" stroke-width="14" fill="none" stroke-linecap="round"/>';
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(opened?'#f59e0b':'#475569')+'" stroke-width="9" fill="none" stroke-linecap="round"/>';
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(opened?'#fef08a':'#94a3b8')+'" stroke-width="7" stroke-dasharray="3 7" fill="none"/>';
   }
 
-  // Cada isla con espuma de mar, acantilado 3D y superficie
+  // Debuxar os 11 mundos diferenciados
   ISLANDS.forEach(function(isl){
-    var th=themes[isl.theme];
     var unlocked = isl.id <= ST.unlockedIsland;
-    // Espuma blanca alrededor de la isla
-    out+='<ellipse cx="'+isl.x+'" cy="'+(isl.y+12)+'" rx="'+(isl.rx+12)+'" ry="'+(isl.ry+9)+'" fill="rgba(255,255,255,0.28)"/>';
-    // Base del acantilado 3D
-    out+='<path d="M'+(isl.x-isl.rx)+' '+isl.y+' L'+(isl.x-isl.rx+6)+' '+(isl.y+26)+' A'+(isl.rx-6)+' '+isl.ry+' 0 0 0 '+(isl.x+isl.rx-6)+' '+(isl.y+26)+' L'+(isl.x+isl.rx)+' '+isl.y+' Z" fill="'+th.cliff+'" stroke="'+th.cliffDark+'" stroke-width="2.5"/>';
-    // Líneas verticales de roca en el acantilado
-    for(var k=-2;k<=2;k++){
-      var lx=isl.x + k*(isl.rx*0.32);
-      out+='<line x1="'+lx+'" y1="'+(isl.y+isl.ry*0.65)+'" x2="'+lx+'" y2="'+(isl.y+isl.ry*0.65+18)+'" stroke="'+th.cliffDark+'" stroke-width="2" opacity="0.65"/>';
-    }
-    // Superficie superior de la isla
-    out+='<ellipse cx="'+isl.x+'" cy="'+isl.y+'" rx="'+isl.rx+'" ry="'+isl.ry+'" fill="'+th.top+'" stroke="'+th.edge+'" stroke-width="3.5"/>';
-    // Punto / baldosa donde se posa la figura
-    out+='<ellipse cx="'+isl.x+'" cy="'+(isl.y+4)+'" rx="26" ry="13" fill="'+(unlocked?'#fef08a':'#475569')+'" stroke="'+(unlocked?'#ca8a04':'#1e293b')+'" stroke-width="2.5"/>';
-
-    // Detalles decorativos de cada isla (arbolitos, rocas, castillo final)
-    if(isl.theme==="grass"||isl.theme==="forest"){
-      out+='<circle cx="'+(isl.x-isl.rx*0.58)+'" cy="'+(isl.y-8)+'" r="10" fill="#15803d"/><circle cx="'+(isl.x-isl.rx*0.58)+'" cy="'+(isl.y-12)+'" r="8" fill="#22c55e"/>';
-      out+='<circle cx="'+(isl.x+isl.rx*0.58)+'" cy="'+(isl.y-4)+'" r="9" fill="#15803d"/><circle cx="'+(isl.x+isl.rx*0.58)+'" cy="'+(isl.y-8)+'" r="7" fill="#4ade80"/>';
-    }else if(isl.theme==="rock"||isl.theme==="sand"){
-      out+='<polygon points="'+(isl.x-isl.rx*0.58)+','+(isl.y+2)+' '+(isl.x-isl.rx*0.48)+','+(isl.y-16)+' '+(isl.x-isl.rx*0.38)+','+(isl.y+2)+'" fill="#78716c" stroke="#44403c" stroke-width="1.5"/>';
-      out+='<polygon points="'+(isl.x+isl.rx*0.42)+','+(isl.y+4)+' '+(isl.x+isl.rx*0.52)+','+(isl.y-14)+' '+(isl.x+isl.rx*0.62)+','+(isl.y+4)+'" fill="#78716c" stroke="#44403c" stroke-width="1.5"/>';
-    }else if(isl.theme==="castle"){
-      // Torres finales
-      out+='<rect x="'+(isl.x-72)+'" y="'+(isl.y-28)+'" width="18" height="26" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>';
-      out+='<polygon points="'+(isl.x-75)+','+(isl.y-28)+' '+(isl.x-63)+','+(isl.y-42)+' '+(isl.x-51)+','+(isl.y-28)+'" fill="#facc15"/>';
-      out+='<rect x="'+(isl.x+54)+'" y="'+(isl.y-28)+'" width="18" height="26" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>';
-      out+='<polygon points="'+(isl.x+51)+','+(isl.y-28)+' '+(isl.x+63)+','+(isl.y-42)+' '+(isl.x+75)+','+(isl.y-28)+'" fill="#facc15"/>';
-    }
+    var completed = !!ST.islandRelics[isl.id];
+    out += drawWorldScenery(isl, unlocked, completed);
   });
 
   svg.innerHTML=out;
 }
 
-var selectedIslandIdx=0;
-var duduMapPos={x:ISLANDS[0].x,y:ISLANDS[0].y};
-var walkAnimId=null;
+var selectedIslandIdx=0, walkAnimId=null;
 
 function placeDuduOnIsland(idx,animateFromIdx){
   var walker=$("map-dudu-walker");
   walker.innerHTML=getDuduSVG("happy",true);
   var target=ISLANDS[idx];
-  var vp=$("map-viewport");
 
   if(animateFromIdx!==undefined && animateFromIdx!==idx){
     var start=ISLANDS[animateFromIdx];
@@ -686,36 +1009,33 @@ function placeDuduOnIsland(idx,animateFromIdx){
     walker.classList.add("walking");
     if(walkAnimId) cancelAnimationFrame(walkAnimId);
     function step(){
-      t+=0.018;
-      if(t>=1){
-        t=1;
-        walker.classList.remove("walking");
-      }
-      // Curva cuadrática siguiendo exactamente el puente
+      t+=0.022;
+      if(t>=1){t=1;walker.classList.remove("walking");}
       var u=1-t;
-      var cx = u*u*start.x + 2*u*t*mx + t*t*target.x;
-      var cy = u*u*start.y + 2*u*t*my + t*t*target.y;
-      walker.style.left=cx+"px";
-      walker.style.top=cy+"px";
-      vp.scrollTop = cy - vp.clientHeight*0.55;
+      var cx=u*u*start.x + 2*u*t*mx + t*t*target.x;
+      var cy=u*u*start.y + 2*u*t*my + t*t*target.y;
+      walker.style.left=(cx/1120*100)+"%";
+      walker.style.top=(cy/560*100)+"%";
       if(t<1) walkAnimId=requestAnimationFrame(step);
     }
     step();
   }else{
     walker.classList.remove("walking");
-    walker.style.left=target.x+"px";
-    walker.style.top=target.y+"px";
-    setTimeout(function(){
-      vp.scrollTop = target.y - vp.clientHeight*0.55;
-    },30);
+    walker.style.left=(target.x/1120*100)+"%";
+    walker.style.top=(target.y/560*100)+"%";
   }
 }
 
 function selectIslandOnMap(idx,walkFromIdx){
   selectedIslandIdx=idx;
   var isl=ISLANDS[idx];
-  $("selected-island-title").textContent="Illa "+isl.id+" · "+isl.name;
-  $("selected-island-desc").textContent=isl.scale+" · 15 preguntas · ❤️❤️❤️ 3 vidas · "+ST.xp+" XP";
+  var unlocked=isl.id<=ST.unlockedIsland;
+  var hasRelic=!!ST.islandRelics[isl.id];
+  $("selected-island-title").textContent="Mundo "+isl.id+" · "+isl.name;
+  $("selected-island-relic").textContent=(hasRelic?"🏅 Reliquia obtida: ":"🔒 Reliquia: ")+isl.relic;
+  $("selected-island-desc").textContent=isl.desc+" · 15 preguntas · ❤️❤️❤️ 3 vidas";
+  $("enter-island-btn").disabled=!unlocked;
+  $("enter-island-btn").textContent=unlocked ? "Cruzar porta da illa ▶" : "🔒 Bloqueada pola néboa";
   placeDuduOnIsland(idx,walkFromIdx);
 }
 
@@ -727,26 +1047,27 @@ function openCampaignMap(walkFromIdx){
 
   ISLANDS.forEach(function(isl,idx){
     var unlocked = isl.id <= ST.unlockedIsland;
-    var isCurrent = isl.id === ST.unlockedIsland;
-    var stars = ST.islandStars[isl.id] || 0;
+    var completed = !!ST.islandRelics[isl.id];
+    var isCurrent = (isl.id === ST.unlockedIsland && !completed);
 
     var btn=document.createElement("button");
-    btn.className="island-node "+(unlocked?"unlocked":"locked")+(isCurrent?" current":"");
+    btn.className="island-node "+(completed?"completed":(unlocked?"unlocked":"locked"))+(isCurrent?" current":"");
     btn.disabled=!unlocked;
-    btn.style.left=isl.x+"px";
-    btn.style.top=(isl.y-12)+"px";
+    btn.style.left=(isl.x/1120*100)+"%";
+    btn.style.top=((isl.y-10)/560*100)+"%";
 
-    var starStr = "";
-    for(var s=0;s<3;s++) starStr += s<stars ? "⭐" : "☆";
+    var gateText = !unlocked ? "🔒 Néboa" : (completed ? "🏅 Reliquia" : "🚪 Porta");
+    var starsCount = ST.islandStars[isl.id] || 0;
+    var starLine = !unlocked ? "" : ("⭐".repeat(starsCount)+"☆".repeat(3-starsCount));
 
     btn.innerHTML=
-      '<div class="node-fig">'+isl.svg+'</div>'+
+      '<div class="node-portal">'+gateText+'</div>'+
       '<div class="node-banner">'+isl.id+'. '+isl.name.replace("Illa ","")+'</div>'+
-      '<div class="node-stars">'+(unlocked?starStr:'🔒')+'</div>';
+      '<div class="node-relics">'+starLine+'</div>';
 
     btn.onclick=function(){
       if(selectedIslandIdx===idx){
-        startIsland(idx);
+        enterIslandWithPortal(idx);
       }else{
         var prev=selectedIslandIdx;
         selectIslandOnMap(idx,prev);
@@ -756,15 +1077,28 @@ function openCampaignMap(walkFromIdx){
   });
 
   showView("campaign-map");
-  var targetIdx = Math.min(ST.unlockedIsland-1, ISLANDS.length-1);
+  var targetIdx=Math.min(ST.unlockedIsland-1, ISLANDS.length-1);
   selectIslandOnMap(targetIdx, walkFromIdx);
 }
 
-$("enter-island-btn").onclick=function(){ startIsland(selectedIslandIdx); };
+function enterIslandWithPortal(idx){
+  var isl=ISLANDS[idx];
+  var ov=$("portal-warp-overlay");
+  $("warp-icon").textContent=isl.icon;
+  $("warp-title").textContent="PORTA DE "+isl.name.toUpperCase();
+  $("warp-sub").textContent="Obxectivo: acadar a reliquia «"+isl.relic+"»";
+  ov.classList.add("active");
+  setTimeout(function(){
+    ov.classList.remove("active");
+    startIsland(idx);
+  }, 560);
+}
+
+$("enter-island-btn").onclick=function(){ enterIslandWithPortal(selectedIslandIdx); };
 $("back-home").onclick=function(){ showView("home"); };
 $("rst").onclick=function(){
-  if(confirm("Seguro que queres reiniciar todo o progreso das illas e a XP?")){
-    ST={xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+  if(confirm("Seguro que queres reiniciar toda a aventura, reliquias e XP?")){
+    ST={xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
     save(ST);updateHUD();openCampaignMap();
   }
 };
@@ -959,27 +1293,18 @@ add(4,[
 function R(a){return a[Math.floor(Math.random()*a.length)];}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 function opts(l,q,ok,w,e){
-  ok=String(ok);
-  var u=[];
-  w.forEach(function(item){
-    var s=String(item);
-    if(s!==ok && u.indexOf(s)===-1) u.push(s);
-  });
+  ok=String(ok); var u=[];
+  w.forEach(function(item){var s=String(item); if(s!==ok && u.indexOf(s)===-1) u.push(s);});
   var fb=["Ningunha das anteriores","Non se pode saber","Outra secuencia","Todas son válidas"];
-  while(u.length<3){
-    var cand=fb.find(function(x){return u.indexOf(x)===-1 && x!==ok;});
-    u.push(cand);
-  }
+  while(u.length<3){var cand=fb.find(function(x){return u.indexOf(x)===-1 && x!==ok;}); u.push(cand);}
   return [l,q,ok,u[0],u[1],u[2],e];
 }
 var CT=(function(){
   var a="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
   var n={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"};
-  var o={},i=0;
-  var bases=["U","C","A","G"];
+  var o={},i=0,bases=["U","C","A","G"];
   for(var ix=0;ix<4;ix++)for(var iy=0;iy<4;iy++)for(var iz=0;iz<4;iz++){
-    var c=a[i++];
-    if(c!=="*")o[bases[ix]+bases[iy]+bases[iz]]=n[c];
+    var c=a[i++]; if(c!=="*")o[bases[ix]+bases[iy]+bases[iz]]=n[c];
   }
   return o;
 })();
@@ -987,14 +1312,9 @@ var CT=(function(){
 var GEN=[
 {b:2,l:[1,2,3,4],f:function(l){
   var s,arr;
-  do{
-    arr=[];
-    for(var k=0;k<3+l*2;k++)arr.push(R(["A","C","G","T"]));
-    s=arr.join("");
-  }while(new Set(arr).size<3);
+  do{arr=[]; for(var k=0;k<3+l*2;k++)arr.push(R(["A","C","G","T"])); s=arr.join("");}while(new Set(arr).size<3);
   var mapM={A:"U",T:"A",G:"C",C:"G"},mapD={A:"T",T:"A",G:"C",C:"G"};
-  var m=arr.map(function(x){return mapM[x];}).join("");
-  var d=arr.map(function(x){return mapD[x];}).join("");
+  var m=arr.map(function(x){return mapM[x];}).join(""),d=arr.map(function(x){return mapD[x];}).join("");
   return opts(l,"A febra molde de ADN é 3′-"+s+"-5′. Cal é o ARNm que se transcribe (5′→3′)?","5′-"+m+"-3′",["5′-"+d+"-3′","5′-"+m.split("").reverse().join("")+"-3′","5′-"+s.replace(/T/g,"U")+"-3′"],"O ARNm é complementario á molde e leva U no lugar de T.");
 }},
 {b:1,l:[2,3,4],f:function(l){
@@ -1023,19 +1343,21 @@ var GEN=[
 ];
 
 // ================= ESTADO E PERSISTENCIA =================
-var K="xogopau_v4";
+var K="xogopau_v6_worlds";
 function load(){
   try{
     var raw=localStorage.getItem(K);
-    return raw ? JSON.parse(raw) : {xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+    return raw ? JSON.parse(raw) : {xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
   }catch(e){
-    return {xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+    return {xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
   }
 }
-function save(s){
-  try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}
-}
+function save(s){try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}
 var ST=load();
+
+function getRelicCount(){
+  return Object.keys(ST.islandRelics || {}).filter(function(k){return !!ST.islandRelics[k];}).length;
+}
 
 function getRankInfo(){
   var cur=RANKS[0],next=RANKS[1];
@@ -1050,10 +1372,11 @@ function updateHUD(){
   var info=getRankInfo(),cur=info.cur,next=info.next;
   $("hud-icon").textContent=cur.e;
   $("hud-rank").textContent="Insignia: "+cur.n;
-  $("hud-sub").textContent="Illa "+ST.unlockedIsland+" de "+ISLANDS.length+" desbloqueada";
+  $("hud-sub").textContent="Mundo "+ST.unlockedIsland+"/"+ISLANDS.length+" activo";
   $("hud-xp").textContent=ST.xp+" XP";
+  $("hud-relics").textContent="🏅 Reliquias: "+getRelicCount()+"/"+ISLANDS.length;
   if(next){
-    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Illa 11" : "";
+    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Mundo 11" : "";
     $("hud-next").textContent="Seguinte ("+next.n+"): "+next.xp+" XP"+reqNote;
     var prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
     $("hud-bar").style.width=pct+"%";
@@ -1072,9 +1395,9 @@ function showView(id){
 function renderHome(){
   var hm=$("hm");hm.innerHTML="";
   var items=[
-    ["🗺️","Modo Campaña (Arquipélago de 11 Illas)","Percorre o mapa do mar con Dudu desde a Illa do ADN ata o Universo",function(){openCampaignMap();}],
-    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP",function(){openDiffMenu(99,"Proba Rápida");}],
-    ["📚","Repaso por Bloques","Escolle un tema específico",function(){
+    ["🗺️","Modo Campaña (11 Mundos Biolóxicos)","Cruza portas, disipa a néboa, obtén reliquias e viaxa do ADN ao Universo",function(){openCampaignMap();}],
+    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP e insignias",function(){openDiffMenu(99,"Proba Rápida");}],
+    ["📚","Repaso por Bloques","Escolle un bloque temático de Bioloxía",function(){
       hm.innerHTML='<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>';
       $("bback").onclick=renderHome;
       var bks=$("bks");
@@ -1098,9 +1421,9 @@ function openDiffMenu(mode,title){
   var lvs=$("lvs");lvs.innerHTML="";
   DIFF_LV.forEach(function(v,idx){
     var b=document.createElement("button");b.className="tile";
-    var bestScore = ST.best[mode+"_"+idx];
-    var badge = bestScore!==undefined ? "⭐ Mellor: "+bestScore+"/15" : "Xogar";
-    b.innerHTML='<i>'+v.e+'</i><div style="flex:1"><b>'+v.n+'</b><span>'+v.d+'</span></div><span style="font-size:.82rem;font-weight:700;color:var(--ac)">'+badge+'</span>';
+    var bestScore=ST.best[mode+"_"+idx];
+    var badge=bestScore!==undefined?"⭐ Mellor: "+bestScore+"/15":"Iniciar";
+    b.innerHTML='<i>'+v.e+'</i><div style="flex:1"><b>'+v.n+'</b><span>'+v.d+'</span></div><span style="font-size:.82rem;font-weight:800;color:var(--ac)">'+badge+'</span>';
     b.onclick=function(){startFreeQuiz(idx);};
     lvs.appendChild(b);
   });
@@ -1108,31 +1431,28 @@ function openDiffMenu(mode,title){
 }
 $("back").onclick=function(){showView("home");};
 
-// ================= LÓXICA DO XOGO =================
-var list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="";
-function norm(s){
-  return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-}
+// ================= LÓXICA DE MISIÓN / QUIZ =================
+var list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="",quizIcon="🧬";
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
 
 function buildPool(diff,blockFilter){
   var pool=Q.filter(function(q){return q[0]===diff && (blockFilter<0 || blockFilter===99 || q.b===blockFilter);});
   if(pool.length<15) pool=pool.concat(Q.filter(function(q){return Math.abs(q[0]-diff)<=1 && (blockFilter<0 || blockFilter===99 || q.b===blockFilter);}));
   var genPool=GEN.filter(function(g){return g.l.indexOf(diff)!==-1 && (blockFilter<0 || blockFilter===99 || g.b===blockFilter);}).map(function(g){return g.f(diff);});
-  var all=pool.concat(genPool).sort(function(){return Math.random()-.5;});
-  return all.slice(0,15);
+  return pool.concat(genPool).sort(function(){return Math.random()-.5;}).slice(0,15);
 }
 
 function startIsland(idx){
   curMode=-1;curIslandIdx=idx;
   var isl=ISLANDS[idx];
-  activeDiff=isl.diff;timeLimit=isl.t;quizTitle=isl.name;
+  activeDiff=isl.diff;timeLimit=isl.t;quizTitle=isl.name;quizIcon=isl.icon;
   list=buildPool(activeDiff,-1);
   initQuizState();
 }
 
 function startFreeQuiz(diffIdx){
   curDiffIdx=diffIdx;
-  activeDiff=diffIdx+1;timeLimit=DIFF_LV[diffIdx].t;quizTitle=DIFF_LV[diffIdx].n;
+  activeDiff=diffIdx+1;timeLimit=DIFF_LV[diffIdx].t;quizTitle=DIFF_LV[diffIdx].n;quizIcon=DIFF_LV[diffIdx].e;
   list=buildPool(activeDiff,curMode);
   initQuizState();
 }
@@ -1163,13 +1483,14 @@ function renderQuestion(){
   hideDuduReaction();
   $("next-wrap").hidden=true;
   var q=list[qi];
-  $("lab").textContent=quizTitle+" · "+(qi+1)+"/15";
+  $("lab").textContent=quizIcon+" "+quizTitle+" · Obxectivo "+(qi+1)+"/15";
+  $("q-sub-label").textContent = q.length===4 ? "MISIÓN DE RESPOSTA LIBRE" : "MISIÓN TÁCTICA · ESCOLLE OPCIÓN";
   $("q").textContent=q[1];
-  
+
   var o=$("opts");o.innerHTML="";
   if(q.length===4){
-    var inp=document.createElement("input");inp.placeholder="Escribe a resposta aquí...";
-    var btn=document.createElement("button");btn.className="go";btn.textContent="Comprobar";
+    var inp=document.createElement("input");inp.placeholder="Escribe aquí a túa resposta...";
+    var btn=document.createElement("button");btn.className="go";btn.textContent="Validar resposta";
     var check=function(){answerText(inp.value,inp,btn);};
     inp.onkeydown=function(e){if(e.key==="Enter")check();};
     btn.onclick=check;
@@ -1177,13 +1498,15 @@ function renderQuestion(){
   }else{
     var correctAns=q[2];
     var choices=[q[2],q[3],q[4],q[5]].sort(function(){return Math.random()-.5;});
-    choices.forEach(function(txt){
-      var b=document.createElement("button");b.className="opt";b.textContent=txt;
-      b.onclick=function(){answerChoice(txt===correctAns,b,correctAns);};
+    var keys=["A","B","C","D"];
+    choices.forEach(function(txt,idx){
+      var b=document.createElement("button");b.className="opt";
+      b.innerHTML='<span class="opt-key">'+keys[idx]+'</span><span>'+txt+'</span>';
+      b.onclick=function(){answerChoice(txt===correctAns,b,correctAns,txt);};
       o.appendChild(b);
     });
   }
-  
+
   var left=timeLimit*10;
   $("tm").style.width="100%";
   ti=setInterval(function(){
@@ -1195,21 +1518,22 @@ function renderQuestion(){
 function handleTimeout(){
   if(answered)return;
   var q=list[qi];
-  var right = q.length===4 ? q[2].split("|")[0] : q[2];
+  var right=q.length===4?q[2].split("|")[0]:q[2];
   var els=$("opts").querySelectorAll("button,input");
   for(var i=0;i<els.length;i++)els[i].disabled=true;
   processResult(false,"Tempo esgotado!",right);
 }
 
-function answerChoice(isOk,btn,right){
+function answerChoice(isOk,btn,right,chosenText){
   if(answered)return;clearInterval(ti);
   var bs=$("opts").querySelectorAll(".opt");
   for(var i=0;i<bs.length;i++){
     bs[i].disabled=true;
-    if(bs[i].textContent===right)bs[i].classList.add("ok");
+    var sp=bs[i].querySelectorAll("span")[1];
+    if(sp && sp.textContent===right)bs[i].classList.add("ok");
   }
   if(!isOk)btn.classList.add("ko");
-  processResult(isOk,btn.textContent,right);
+  processResult(isOk,chosenText,right);
 }
 
 function answerText(val,inp,btn){
@@ -1224,86 +1548,67 @@ function answerText(val,inp,btn){
 
 function processResult(isOk,userAns,rightAns){
   answered=true;
-  var q=list[qi];
-  var exp=q[q.length-1];
-  var gainedXP=0;
+  var q=list[qi], exp=q[q.length-1], gainedXP=0;
 
   if(isOk){
-    correctCount++;
-    streak++;
+    correctCount++; streak++;
     if(streak>maxStreak)maxStreak=streak;
     var base=20+(activeDiff*5);
-    var mult = streak>=10 ? 2 : (streak>=5 ? 1.5 : 1);
+    var mult=streak>=10?2:(streak>=5?1.5:1);
     gainedXP=Math.round(base*mult);
-    sessionXP+=gainedXP;
-    ST.xp+=gainedXP;
+    sessionXP+=gainedXP; ST.xp+=gainedXP;
     save(ST);updateHUD();
   }else{
-    streak=0;
-    hearts--;
+    streak=0; hearts--;
     if("vibrate" in navigator)navigator.vibrate([140,60,140]);
-    $("quiz").classList.remove("shake");
-    void $("quiz").offsetWidth;
-    $("quiz").classList.add("shake");
+    $("quiz").classList.remove("shake"); void $("quiz").offsetWidth; $("quiz").classList.add("shake");
   }
 
-  updateHeartsUI();
-  updateStreakUI();
+  updateHeartsUI();updateStreakUI();
   log.push({q:q[1],ok:isOk,you:userAns,right:rightAns,exp:exp});
 
-  var bonusTxt = isOk ? " (+"+gainedXP+" XP"+(streak>=10?" 🔥🔥 x2":streak>=5?" 🔥 +50%":"")+")" : " (-1 ❤️)";
-  var titleTxt = isOk ? "Dudu celebra"+bonusTxt : "Dudu lamenta"+bonusTxt;
-  var msgTxt = isOk ? HUMOR_OK[Math.floor(Math.random()*HUMOR_OK.length)] : HUMOR_KO[Math.floor(Math.random()*HUMOR_KO.length)];
-  var expTxt = (isOk?"":"<b>Resposta correcta:</b> "+rightAns+" · ")+"<i>"+exp+"</i>";
+  var bonusTxt=isOk?" (+"+gainedXP+" XP"+(streak>=10?" 🔥🔥 x2":streak>=5?" 🔥 +50%":"")+")":" (-1 ❤️)";
+  var titleTxt=isOk?"Dudu celebra"+bonusTxt:"Dudu lamenta"+bonusTxt;
+  var msgTxt=isOk?HUMOR_OK[Math.floor(Math.random()*HUMOR_OK.length)]:HUMOR_KO[Math.floor(Math.random()*HUMOR_KO.length)];
+  var expTxt=(isOk?"":"<b>Resposta correcta:</b> "+rightAns+" · ")+"<i>"+exp+"</i>";
   showDuduReaction(isOk,titleTxt,msgTxt,expTxt);
 
   $("next-wrap").hidden=false;
-  if(hearts<=0){
-    $("next-btn").textContent="Ver resultado (0 corazóns) →";
-  }else if(qi===14){
-    $("next-btn").textContent="Finalizar illa 🎉";
-  }else{
-    $("next-btn").textContent="Seguinte pregunta →";
-  }
+  if(hearts<=0) $("next-btn").textContent="Ver balance da misión (0 ❤️) →";
+  else if(qi===14) $("next-btn").textContent=" Reclamar reliquia 🎉";
+  else $("next-btn").textContent="Seguinte obxectivo →";
 }
 
 $("next-btn").onclick=function(){
   hideDuduReaction();
-  if(hearts<=0 || qi>=14){
-    finishQuiz();
-  }else{
-    qi++;
-    renderQuestion();
-  }
+  if(hearts<=0 || qi>=14) finishQuiz();
+  else {qi++; renderQuestion();}
 };
 
-var justUnlockedFromIdx = undefined;
+var justUnlockedFromIdx=undefined;
 
 function finishQuiz(){
-  clearInterval(ti);
-  hideDuduReaction();
-  var passed = (hearts>0 && qi===14);
-  var levelBonusXP=0;
-  var unlockedMsg="";
-  justUnlockedFromIdx = undefined;
+  clearInterval(ti); hideDuduReaction();
+  var passed=(hearts>0 && qi===14);
+  var levelBonusXP=0, unlockedMsg="";
+  justUnlockedFromIdx=undefined;
 
   if(passed){
-    levelBonusXP = sessionXP * 2;
-    ST.xp += levelBonusXP;
+    levelBonusXP=sessionXP*2;
+    ST.xp+=levelBonusXP;
     fireConfetti();
 
     if(curMode===-1){
       var isl=ISLANDS[curIslandIdx];
-      var prevStars = ST.islandStars[isl.id] || 0;
-      if(hearts > prevStars) ST.islandStars[isl.id] = hearts;
-      if(isl.id >= ST.unlockedIsland && ST.unlockedIsland < ISLANDS.length){
-        ST.unlockedIsland = isl.id + 1;
-        justUnlockedFromIdx = curIslandIdx;
-        unlockedMsg = "🔓 Desbloqueaches a "+ISLANDS[curIslandIdx+1].name+"! Mira como Dudu camiña ata ela no mapa.";
+      ST.islandRelics[isl.id]=isl.relic;
+      var prevStars=ST.islandStars[isl.id]||0;
+      if(hearts>prevStars) ST.islandStars[isl.id]=hearts;
+      if(isl.id>=ST.unlockedIsland && ST.unlockedIsland<ISLANDS.length){
+        ST.unlockedIsland=isl.id+1;
+        justUnlockedFromIdx=curIslandIdx;
+        unlockedMsg="🔓 Obtiveches a reliquia «"+isl.relic+"» e abriuse o camiño cara a "+ISLANDS[curIslandIdx+1].name+"!";
       }
-      if(isl.id === ISLANDS.length){
-        ST.finalBeat = true;
-      }
+      if(isl.id===ISLANDS.length) ST.finalBeat=true;
     }else{
       var prevBest=ST.best[curMode+"_"+curDiffIdx]||0;
       if(correctCount>prevBest) ST.best[curMode+"_"+curDiffIdx]=correctCount;
@@ -1311,19 +1616,18 @@ function finishQuiz(){
   }
 
   save(ST);updateHUD();
-
   showView("end");
-  $("sc").textContent=correctCount+" / 15 acertos";
-  $("msg").textContent = passed 
-    ? "Superaches a "+quizTitle+" conservando "+hearts+" ❤️! "+unlockedMsg
-    : "Perdiches os 3 corazóns na pregunta "+(qi+1)+". Volve intentalo!";
+  $("sc").textContent=correctCount+" / 15 obxectivos";
+  $("msg").textContent=passed
+    ? "Misión cumprida en "+quizTitle+" con "+hearts+" ❤️! "+unlockedMsg
+    : "Caíches sen corazóns no obxectivo "+(qi+1)+". Reagrupa e téntao de novo!";
 
   $("xp-summary").innerHTML=
-    '<div>⚡ <b>XP base + rachas:</b> +'+sessionXP+' XP (Racha máxima: '+maxStreak+')</div>'+
-    (passed ? '<div style="color:var(--ok);font-weight:700;margin-top:4px">🏆 Bonificación x3 por completar as 15 preguntas: +'+levelBonusXP+' XP!</div>' : '')+
-    '<div style="margin-top:4px">✨ <b>Total acumulado:</b> '+ST.xp+' XP</div>';
+    '<div>⚡ <b>XP de misión + rachas:</b> +'+sessionXP+' XP (Racha máxima: '+maxStreak+')</div>'+
+    (passed?'<div style="color:var(--ok);font-weight:800;margin-top:4px">🏅 Bonificación x3 por completar os 15 obxectivos: +'+levelBonusXP+' XP!</div>':'')+
+    '<div style="margin-top:4px">✨ <b>XP total:</b> '+ST.xp+' XP · <b>Reliquias:</b> '+getRelicCount()+'/'+ISLANDS.length+'</div>';
 
-  var rv=$("rev");rv.innerHTML="<strong>Resumo da partida:</strong>";
+  var rv=$("rev");rv.innerHTML="<strong>Rexistro da misión:</strong>";
   log.forEach(function(x,i){
     var d=document.createElement("div");d.className="rev";
     d.innerHTML='<b>'+(i+1)+'. '+x.q+'</b><br><span style="color:'+(x.ok?"var(--ok)":"var(--ko)")+'">'+(x.ok?"✓":"✗")+' '+x.you+'</span>'+(x.ok?"":' → <b>'+x.right+'</b>');
@@ -1331,13 +1635,11 @@ function finishQuiz(){
   });
 }
 
-$("rs").onclick=function(){ curMode===-1 ? startIsland(curIslandIdx) : startFreeQuiz(curDiffIdx); };
-$("mn").onclick=function(){clearInterval(ti); curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);};
+$("rs").onclick=function(){curMode===-1?startIsland(curIslandIdx):startFreeQuiz(curDiffIdx);};
+$("mn").onclick=function(){clearInterval(ti);curMode===-1?openCampaignMap():openDiffMenu(curMode,$("mtitle").textContent);};
 $("again").onclick=function(){
   if(curMode===-1){
-    var from=justUnlockedFromIdx;
-    justUnlockedFromIdx=undefined;
-    openCampaignMap(from);
+    var from=justUnlockedFromIdx; justUnlockedFromIdx=undefined; openCampaignMap(from);
   }else{
     openDiffMenu(curMode,$("mtitle").textContent);
   }
