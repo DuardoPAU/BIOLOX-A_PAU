@@ -105,10 +105,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
 }
 
 main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:16px 14px 56px}
-.card{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
+.card{background:rgba(255,255,255,0.92);background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
 
 /* Top HUD (Insignias por XP) */
-.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,0.94);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
 .rank-badge{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
 .rank-icon{font-size:1.55rem}
 .xp-wrap{flex:1;min-width:150px;max-width:250px}
@@ -118,13 +118,13 @@ main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:16px 14px
 
 /* Hero */
 .hero{text-align:center;margin:6px 0 16px}
-.hero h1{font-size:2.1rem;font-weight:900;letter-spacing:1px;margin:0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1{font-size:2.1rem;font-weight:900;letter-spacing:1px;margin:0;color:var(--ac);background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
 /* Buttons & Tiles */
 button{font:inherit;cursor:pointer;color:var(--tx)}
 .go{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:12px 22px;font-weight:700;transition:transform .12s}
 .go:active{transform:scale(.97)}
-.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,0.85);background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
 .tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ac)}
 .tile:disabled{opacity:.55;cursor:not-allowed}
 .tile i{font-style:normal;font-size:1.85rem}.tile b{display:block}.tile span{color:var(--mu);font-size:.85rem}
@@ -357,26 +357,26 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 
 <script>
 // ================= FONDO ANIMADO MOLECULAR =================
-(()=>{
-  const c=document.getElementById("mol-canvas"),ctx=c.getContext("2d");
-  let w,h,pts=[];
-  const resize=()=>{w=c.width=innerWidth;h=c.height=innerHeight};
-  addEventListener("resize",resize);resize();
-  const cols=["#1b7a4c","#2563eb","#10b981","#06b6d4"];
-  for(let i=0;i<34;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:3+Math.random()*5,col:cols[i%4],t:i%3});
+(function(){
+  var c=document.getElementById("mol-canvas"),ctx=c.getContext("2d");
+  var w,h,pts=[];
+  var resize=function(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;};
+  window.addEventListener("resize",resize);resize();
+  var cols=["#1b7a4c","#2563eb","#10b981","#06b6d4"];
+  for(var i=0;i<34;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:3+Math.random()*5,col:cols[i%4],t:i%3});
   function loop(){
     ctx.clearRect(0,0,w,h);
-    for(let i=0;i<pts.length;i++){
-      let p=pts[i];p.x+=p.vx;p.y+=p.vy;
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];p.x+=p.vx;p.y+=p.vy;
       if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
-      for(let j=i+1;j<pts.length;j++){
-        let q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<115){ctx.strokeStyle=`rgba(37,150,110,${(1-d/115)*.28})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+      for(var j=i+1;j<pts.length;j++){
+        var q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<115){ctx.strokeStyle="rgba(37,150,110,"+((1-d/115)*.28)+")";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
       }
       ctx.fillStyle=p.col;ctx.globalAlpha=.45;
       ctx.beginPath();
       if(p.t===0){ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
-      else if(p.t===1){for(let k=0;k<6;k++){let a=k*Math.PI/3;ctx.lineTo(p.x+p.r*1.5*Math.cos(a),p.y+p.r*1.5*Math.sin(a));}ctx.closePath();ctx.stroke();}
+      else if(p.t===1){for(var k=0;k<6;k++){var a=k*Math.PI/3;ctx.lineTo(p.x+p.r*1.5*Math.cos(a),p.y+p.r*1.5*Math.sin(a));}ctx.closePath();ctx.stroke();}
       else{ctx.arc(p.x,p.y,p.r*.7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+6,p.y+4,p.r*.5,0,Math.PI*2);ctx.fill();}
       ctx.globalAlpha=1;
     }
@@ -387,18 +387,22 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 
 // ================= CONFETI CELEBRACIÓN =================
 function fireConfetti(){
-  const c=document.getElementById("confetti-canvas"),ctx=c.getContext("2d");
-  c.width=innerWidth;c.height=innerHeight;
-  let pieces=Array.from({length:110},()=>({
-    x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
-    vx:(Math.random()-.5)*6,vy:3+Math.random()*5,
-    size:6+Math.random()*6,col:["#10b981","#3b82f6","#f59e0b","#ef4444","#8b5cf6","#ec4899"][Math.floor(Math.random()*6)],
-    rot:Math.random()*360,vr:(Math.random()-.5)*10
-  }));
-  let frames=0;
+  var c=document.getElementById("confetti-canvas"),ctx=c.getContext("2d");
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  var cols=["#10b981","#3b82f6","#f59e0b","#ef4444","#8b5cf6","#ec4899"];
+  var pieces=[];
+  for(var i=0;i<110;i++){
+    pieces.push({
+      x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
+      vx:(Math.random()-.5)*6,vy:3+Math.random()*5,
+      size:6+Math.random()*6,col:cols[Math.floor(Math.random()*6)],
+      rot:Math.random()*360,vr:(Math.random()-.5)*10
+    });
+  }
+  var frames=0;
   function anim(){
     ctx.clearRect(0,0,c.width,c.height);
-    pieces.forEach(p=>{
+    pieces.forEach(function(p){
       p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
       ctx.fillStyle=p.col;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);
@@ -411,54 +415,46 @@ function fireConfetti(){
 }
 
 // ================= MASCOTA DUDU (APARECE SOLO AL RESPONDER) =================
-function getDuduSVG(mood="happy"){
-  const mouth = mood==="happy" 
-    ? `<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-    : `<path d="M43 59 Q50 52 57 59" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  const sweat = mood==="sad" ? `<path d="M68 34 Q71 41 68 44 Q65 41 68 34" fill="#38bdf8"/>` : "";
-  const brows = mood==="sad" 
-    ? `<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>`
-    : `<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+function getDuduSVG(mood){
+  mood = mood || "happy";
+  var mouth = mood==="happy" 
+    ? '<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    : '<path d="M43 59 Q50 52 57 59" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  var sweat = mood==="sad" ? '<path d="M68 34 Q71 41 68 44 Q65 41 68 34" fill="#38bdf8"/>' : "";
+  var brows = mood==="sad" 
+    ? '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>'
+    : '<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
 
-  return `<svg viewBox="0 0 100 120" width="100%" height="100%">
-    <g class="dudu-wobble">
-      <!-- Brazo izquierdo -->
-      <path d="M25 76 Q12 86 16 98" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-      <path d="M25 76 Q12 86 16 98" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
-      <circle cx="16" cy="99" r="4.5" fill="#e0ab82"/>
-      <!-- Brazo derecho gesticulando -->
-      <g class="dudu-arm-wave">
-        <path d="M74 74 Q89 58 84 44" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-        <path d="M74 74 Q89 58 84 44" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
-        <circle cx="84" cy="43" r="4.8" fill="#e0ab82"/>
-      </g>
-      <!-- Bata blanca -->
-      <path d="M22 118 L28 71 Q50 65 72 71 L78 118 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-      <path d="M50 71 L50 118 M37 71 L50 88 L63 71" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
-      <path d="M40 70 L50 84 L60 70 Z" fill="#1b7a4c"/>
-      <rect x="54" y="86" width="17" height="9" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-      <text x="62.5" y="92.5" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="sans-serif">Dudu</text>
-      <!-- Cuello y Cara (piel branca algo morena) -->
-      <rect x="44" y="59" width="12" height="13" rx="4" fill="#d8a278"/>
-      <ellipse cx="50" cy="43" rx="19" ry="21" fill="#e0ab82" stroke="#c08558" stroke-width="1.5"/>
-      <!-- Pelo moreno -->
-      <path d="M30 40 C28 21 42 13 53 16 C63 13 73 22 70 40 C68 29 60 25 50 26 C40 25 33 30 30 40 Z" fill="#231712"/>
-      <path d="M44 16 Q49 9 55 15 Q61 10 64 18" fill="#231712"/>
-      <!-- Gafas -->
-      <rect x="34" y="41" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>
-      <rect x="53" y="41" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>
-      <line x1="47" y1="45" x2="53" y2="45" stroke="#1e293b" stroke-width="2.2"/>
-      <!-- Ojos -->
-      <circle cx="40.5" cy="46" r="2.2" fill="#1e1b18"/>
-      <circle cx="59.5" cy="46" r="2.2" fill="#1e1b18"/>
-      ${brows}
-      ${mouth}
-      ${sweat}
-    </g>
-  </svg>`;
+  return '<svg viewBox="0 0 100 120" width="100%" height="100%">' +
+    '<g class="dudu-wobble">' +
+      '<path d="M25 76 Q12 86 16 98" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
+      '<path d="M25 76 Q12 86 16 98" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>' +
+      '<circle cx="16" cy="99" r="4.5" fill="#e0ab82"/>' +
+      '<g class="dudu-arm-wave">' +
+        '<path d="M74 74 Q89 58 84 44" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M74 74 Q89 58 84 44" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>' +
+        '<circle cx="84" cy="43" r="4.8" fill="#e0ab82"/>' +
+      '</g>' +
+      '<path d="M22 118 L28 71 Q50 65 72 71 L78 118 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>' +
+      '<path d="M50 71 L50 118 M37 71 L50 88 L63 71" stroke="#94a3b8" stroke-width="1.8" fill="none"/>' +
+      '<path d="M40 70 L50 84 L60 70 Z" fill="#1b7a4c"/>' +
+      '<rect x="54" y="86" width="17" height="9" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>' +
+      '<text x="62.5" y="92.5" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="sans-serif">Dudu</text>' +
+      '<rect x="44" y="59" width="12" height="13" rx="4" fill="#d8a278"/>' +
+      '<ellipse cx="50" cy="43" rx="19" ry="21" fill="#e0ab82" stroke="#c08558" stroke-width="1.5"/>' +
+      '<path d="M30 40 C28 21 42 13 53 16 C63 13 73 22 70 40 C68 29 60 25 50 26 C40 25 33 30 30 40 Z" fill="#231712"/>' +
+      '<path d="M44 16 Q49 9 55 15 Q61 10 64 18" fill="#231712"/>' +
+      '<rect x="34" y="41" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>' +
+      '<rect x="53" y="41" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>' +
+      '<line x1="47" y1="45" x2="53" y2="45" stroke="#1e293b" stroke-width="2.2"/>' +
+      '<circle cx="40.5" cy="46" r="2.2" fill="#1e1b18"/>' +
+      '<circle cx="59.5" cy="46" r="2.2" fill="#1e1b18"/>' +
+      brows + mouth + sweat +
+    '</g>' +
+  '</svg>';
 }
 
-const HUMOR_OK=[
+var HUMOR_OK=[
   "¡Brutal! Tes máis enerxía ca unha mitocondria facendo fosforilación oxidativa.",
   "¡Exacto! Nin a ADN polimerase III comete tan poucos erros coma ti.",
   "¡Iso é! Ata Gregor Mendel estaría orgulloso dese cruzamento mental.",
@@ -467,7 +463,7 @@ const HUMOR_OK=[
   "¡Boom! Os teus linfocitos T celebran esta resposta por todo o alto.",
   "¡Impecable! Nin a Rubisco fixa o CO₂ con tanta precisión."
 ];
-const HUMOR_KO=[
+var HUMOR_KO=[
   "¡Ui! Iso doeu máis ca unha mutación sen sentido no codón 1.",
   "¡Coidado! Esa resposta sufriu unha desnaturalización por exceso de calor.",
   "¡Ups! Parece que un inhibidor competitivo bloqueou o teu centro activo.",
@@ -477,11 +473,13 @@ const HUMOR_KO=[
   "¡Non pasa nada! Ata os virus mutan de vez en cando para aprender."
 ];
 
-let lastMood="happy";
+var $=function(id){return document.getElementById(id);};
+var lastMood="happy";
+
 function showDuduReaction(isOk,titleText,msgText,expHtml){
   lastMood = isOk ? "happy" : "sad";
-  const wrap=$("dudu-peek-wrap");
-  const bubble=$("dudu-speech-bubble");
+  var wrap=$("dudu-peek-wrap");
+  var bubble=$("dudu-speech-bubble");
   $("dudu-character").innerHTML=getDuduSVG(lastMood);
   bubble.className = isOk ? "" : "ko";
   $("dudu-b-title").textContent = titleText;
@@ -496,18 +494,17 @@ function hideDuduReaction(){
   $("dudu-peek-wrap").classList.remove("show");
 }
 
-// Al tocar a Dudu cuando aparece, salta y suelta otro chiste
-$("dudu-peek-wrap").onclick=()=>{
-  const wrap=$("dudu-peek-wrap");
+$("dudu-peek-wrap").onclick=function(){
+  var wrap=$("dudu-peek-wrap");
   wrap.classList.remove("hop");
   void wrap.offsetWidth;
   wrap.classList.add("hop");
-  const pool = lastMood==="happy" ? HUMOR_OK : HUMOR_KO;
+  var pool = lastMood==="happy" ? HUMOR_OK : HUMOR_KO;
   $("dudu-b-msg").textContent = pool[Math.floor(Math.random()*pool.length)];
 };
 
 // ================= INSIGNIAS DE EXPERIENCIA (XP) =================
-const RANKS=[
+var RANKS=[
   {n:"Átomo",e:"⚛️",xp:0},
   {n:"Bacteria",e:"🦠",xp:150},
   {n:"Neurona",e:"⚡",xp:400},
@@ -519,83 +516,32 @@ const RANKS=[
 ];
 
 // ================= 11 ESCULTURAS / FORMAS DE CAMPAÑA =================
-const ISLANDS=[
+var ISLANDS=[
   {id:1,diff:1,t:30,scale:"10⁻⁹ m · Molecular",name:"Estatua do ADN",desc:"Dobre hélice con bases nitroxenadas e pedestal.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <rect x="24" y="82" width="48" height="8" rx="4" fill="#64748b"/>
-     <path d="M32 14 C64 26, 64 38, 32 50 C64 62, 64 72, 32 80" stroke="#1b7a4c" stroke-width="5" fill="none" stroke-linecap="round"/>
-     <path d="M64 14 C32 26, 32 38, 64 50 C32 62, 32 72, 64 80" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round"/>
-     <line x1="39" y1="22" x2="57" y2="22" stroke="#f59e0b" stroke-width="3"/><line x1="39" y1="44" x2="57" y2="44" stroke="#ef4444" stroke-width="3"/><line x1="39" y1="66" x2="57" y2="66" stroke="#10b981" stroke-width="3"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><rect x="24" y="82" width="48" height="8" rx="4" fill="#64748b"/><path d="M32 14 C64 26, 64 38, 32 50 C64 62, 64 72, 32 80" stroke="#1b7a4c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 14 C32 26, 32 38, 64 50 C32 62, 32 72, 64 80" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="39" y1="22" x2="57" y2="22" stroke="#f59e0b" stroke-width="3"/><line x1="39" y1="44" x2="57" y2="44" stroke="#ef4444" stroke-width="3"/><line x1="39" y1="66" x2="57" y2="66" stroke="#10b981" stroke-width="3"/></svg>'},
   {id:2,diff:1,t:30,scale:"10⁻⁶ m · Orgánulo",name:"Mitocondria",desc:"Forma ovalada con dobre membrana e cristas internas.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <ellipse cx="48" cy="48" rx="40" ry="23" transform="rotate(-22 48 48)" fill="#fdba74" stroke="#ea580c" stroke-width="3.5"/>
-     <ellipse cx="48" cy="48" rx="34" ry="17" transform="rotate(-22 48 48)" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
-     <path d="M22 57 Q32 42 38 52 T52 40 T68 36" stroke="#ea580c" stroke-width="3" fill="none" stroke-linecap="round"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><ellipse cx="48" cy="48" rx="40" ry="23" transform="rotate(-22 48 48)" fill="#fdba74" stroke="#ea580c" stroke-width="3.5"/><ellipse cx="48" cy="48" rx="34" ry="17" transform="rotate(-22 48 48)" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><path d="M22 57 Q32 42 38 52 T52 40 T68 36" stroke="#ea580c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
   {id:3,diff:1,t:28,scale:"10⁻⁴ m · Celular",name:"Neurona",desc:"Soma estrellado, axón longo e ramificacións dendríticas.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <path d="M26 24 L14 14 M22 34 L10 38 M32 18 L28 7 M38 24 L48 14 M36 38 L78 78 M70 78 L84 74 M76 72 L82 86" stroke="#7e22ce" stroke-width="3.2" stroke-linecap="round"/>
-     <circle cx="30" cy="30" r="13" fill="#c084fc" stroke="#6b21a8" stroke-width="2.5"/>
-     <circle cx="30" cy="30" r="5" fill="#4c1d95"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M26 24 L14 14 M22 34 L10 38 M32 18 L28 7 M38 24 L48 14 M36 38 L78 78 M70 78 L84 74 M76 72 L82 86" stroke="#7e22ce" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="30" r="13" fill="#c084fc" stroke="#6b21a8" stroke-width="2.5"/><circle cx="30" cy="30" r="5" fill="#4c1d95"/></svg>'},
   {id:4,diff:2,t:28,scale:"10⁻¹ m · Órgano",name:"Cerebro",desc:"Hemisferios e circunvolucións corticais.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <path d="M28 68 C16 68 12 48 22 38 C20 22 38 16 48 22 C58 16 76 22 74 38 C84 48 80 68 68 68 C62 76 34 76 28 68 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="3"/>
-     <path d="M48 22 L48 72 M28 40 Q38 45 44 37 M68 40 Q58 45 52 37 M26 55 Q37 58 44 52 M70 55 Q59 58 52 52" stroke="#9d174d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M28 68 C16 68 12 48 22 38 C20 22 38 16 48 22 C58 16 76 22 74 38 C84 48 80 68 68 68 C62 76 34 76 28 68 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="3"/><path d="M48 22 L48 72 M28 40 Q38 45 44 37 M68 40 Q58 45 52 37 M26 55 Q37 58 44 52 M70 55 Q59 58 52 52" stroke="#9d174d" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'},
   {id:5,diff:2,t:26,scale:"1,75 m · Individuo",name:"Individuo (Einstein)",desc:"Retrato icónico co seu cabelo e bigote característicos.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <path d="M18 48 C10 26 30 14 48 20 C66 14 86 26 78 48" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
-     <ellipse cx="48" cy="48" rx="21" ry="23" fill="#fed7aa" stroke="#d97706" stroke-width="2"/>
-     <circle cx="40" cy="45" r="2.8" fill="#1e293b"/><circle cx="56" cy="45" r="2.8" fill="#1e293b"/>
-     <path d="M36 56 Q48 51 60 56" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-     <path d="M26 84 Q48 70 70 84" fill="#334155"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M18 48 C10 26 30 14 48 20 C66 14 86 26 78 48" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><ellipse cx="48" cy="48" rx="21" ry="23" fill="#fed7aa" stroke="#d97706" stroke-width="2"/><circle cx="40" cy="45" r="2.8" fill="#1e293b"/><circle cx="56" cy="45" r="2.8" fill="#1e293b"/><path d="M36 56 Q48 51 60 56" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M26 84 Q48 70 70 84" fill="#334155"/></svg>'},
   {id:6,diff:2,t:26,scale:"10⁴ m · Poboación",name:"Península do Grove",desc:"A silueta da península e a ponte da Toxa sobre o mar.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="42" fill="#7dd3fc"/>
-     <path d="M22 28 Q42 16 58 30 Q68 46 52 58 Q38 62 32 52 Q16 46 22 28 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>
-     <path d="M52 58 L74 76 L82 70" stroke="#fde047" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#7dd3fc"/><path d="M22 28 Q42 16 58 30 Q68 46 52 58 Q38 62 32 52 Q16 46 22 28 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><path d="M52 58 L74 76 L82 70" stroke="#fde047" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>'},
   {id:7,diff:3,t:25,scale:"10⁶ m · País",name:"España",desc:"A Península Ibérica, Baleares e Canarias.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="42" fill="#e0f2fe"/>
-     <path d="M18 24 L66 22 L78 34 L62 62 L38 72 L20 64 L24 38 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
-     <circle cx="80" cy="50" r="3.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
-     <circle cx="18" cy="80" r="3" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#e0f2fe"/><path d="M18 24 L66 22 L78 34 L62 62 L38 72 L20 64 L24 38 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><circle cx="80" cy="50" r="3.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="18" cy="80" r="3" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/></svg>'},
   {id:8,diff:3,t:25,scale:"10⁷ m · Global",name:"Planeta Terra",desc:"O globo terráqueo coas masas continentais e océanos.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="38" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
-     <path d="M28 26 Q42 20 50 32 Q44 46 32 42 Z M54 48 Q70 44 66 64 Q50 70 48 58 Z" fill="#22c55e"/>
-     <path d="M24 62 Q34 60 36 72 Z" fill="#4ade80"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="38" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><path d="M28 26 Q42 20 50 32 Q44 46 32 42 Z M54 48 Q70 44 66 64 Q50 70 48 58 Z" fill="#22c55e"/><path d="M24 62 Q34 60 36 72 Z" fill="#4ade80"/></svg>'},
   {id:9,diff:3,t:25,scale:"10¹³ m · Estelar",name:"Sistema Solar",desc:"O Sol central e as órbitas planetarias.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="42" fill="#0f172a"/>
-     <circle cx="48" cy="48" r="13" fill="#f59e0b"/>
-     <ellipse cx="48" cy="48" rx="25" ry="16" stroke="#64748b" stroke-width="1.3" fill="none"/>
-     <ellipse cx="48" cy="48" rx="37" ry="24" stroke="#64748b" stroke-width="1.3" fill="none"/>
-     <circle cx="72" cy="42" r="4" fill="#38bdf8"/><circle cx="16" cy="58" r="4.5" fill="#f87171"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#0f172a"/><circle cx="48" cy="48" r="13" fill="#f59e0b"/><ellipse cx="48" cy="48" rx="25" ry="16" stroke="#64748b" stroke-width="1.3" fill="none"/><ellipse cx="48" cy="48" rx="37" ry="24" stroke="#64748b" stroke-width="1.3" fill="none"/><circle cx="72" cy="42" r="4" fill="#38bdf8"/><circle cx="16" cy="58" r="4.5" fill="#f87171"/></svg>'},
   {id:10,diff:4,t:28,scale:"10²¹ m · Galáctico",name:"Vía Láctea",desc:"Galaxia espiral con núcleo brillante e brazos estelares.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="42" fill="#090d16"/>
-     <path d="M48 48 C54 38, 70 42, 66 56 C60 74, 30 74, 24 54 C18 30, 48 14, 72 30" stroke="#a855f7" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-     <path d="M48 48 C42 58, 26 54, 30 40 C36 22, 66 22, 72 42" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-     <circle cx="48" cy="48" r="6" fill="#fef08a"/>
-   </svg>`},
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#090d16"/><path d="M48 48 C54 38, 70 42, 66 56 C60 74, 30 74, 24 54 C18 30, 48 14, 72 30" stroke="#a855f7" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M48 48 C42 58, 26 54, 30 40 C36 22, 66 22, 72 42" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="48" cy="48" r="6" fill="#fef08a"/></svg>'},
   {id:11,diff:4,t:30,scale:"10²⁶ m · Universo",name:"O Universo",desc:"Rede cósmica e estrelas luminosas no confín do espazo.",
-   svg:`<svg viewBox="0 0 96 96" width="90" height="90">
-     <circle cx="48" cy="48" r="42" fill="#020617"/>
-     <circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="72" cy="22" r="2.2" fill="#38bdf8"/><circle cx="32" cy="72" r="2.5" fill="#f472b6"/><circle cx="74" cy="68" r="3.5" fill="#facc15"/>
-     <path d="M24 26 L48 48 L72 22 M32 72 L48 48 L74 68 M48 48 L66 78" stroke="#818cf8" stroke-width="1.6" opacity=".8"/>
-     <circle cx="48" cy="48" r="9" fill="url(#ug2)"/><defs><radialGradient id="ug2"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#8b5cf6"/></radialGradient></defs>
-   </svg>`}
+   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#020617"/><circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="72" cy="22" r="2.2" fill="#38bdf8"/><circle cx="32" cy="72" r="2.5" fill="#f472b6"/><circle cx="74" cy="68" r="3.5" fill="#facc15"/><path d="M24 26 L48 48 L72 22 M32 72 L48 48 L74 68 M48 48 L66 78" stroke="#818cf8" stroke-width="1.6" opacity=".8"/><circle cx="48" cy="48" r="9" fill="#8b5cf6"/><circle cx="48" cy="48" r="4.5" fill="#ffffff"/></svg>'}
 ];
 
-const DIFF_LV=[
+var DIFF_LV=[
   {n:"Nivel 1 · Básico",e:"🌱",d:"Conceptos clave da célula e biomoléculas",t:30},
   {n:"Nivel 2 · Medio",e:"🔬",d:"Relacionar procesos metabólicos e xenéticos",t:25},
   {n:"Nivel 3 · Difícil",e:"🧠",d:"Preguntas concretas e detalles de exame",t:25},
@@ -603,7 +549,7 @@ const DIFF_LV=[
 ];
 
 // ================= BANCO DE PREGUNTAS =================
-const Q=[
+var Q=[
 [1,"Segundo a teoría celular, toda célula orixínase a partir de…","outra célula preexistente","materia inerte","un virus","unha cápsida","Terceiro postulado da teoría celular. [CiUG 2023]"],
 [1,"Que par de estruturas aparece en células vexetais e non en animais?","Parede celular e cloroplastos","Parede celular e mitocondrias","Núcleo e ribosomas","Membrana e ribosomas","[CiUG 2023]"],
 [1,"Escribe o nome do enlace que une dous aminoácidos.","peptidico|enlace peptidico","Únense o carboxilo dun aminoácido e o amino do seguinte, con perda de auga. [CiUG 2024]"],
@@ -633,9 +579,9 @@ const Q=[
 [3,"O VIH destrúe os linfocitos T cooperadores (CD4+). Que resposta se debilita?","A humoral e a celular","Só a humoral","Só a celular","Só a inespecífica","Os T cooperadores activan os B e os T citotóxicos. [CiUG 2025]"],
 [3,"Contra un virus moi virulento como o Ébola, que inmunización actúa máis rápido?","Pasiva (soroterapia)","Activa artificial (vacina)","Activa natural","Ningunha","Dá anticorpos feitos, sen agardar pola resposta primaria. [CiUG 2026]"]
 ];
-const BK=["Biomoléculas","Célula","Metabolismo e Xenética","Microbioloxía","Inmunoloxía"];
-[1,1,0,2,1,1,2,4,0,3,1,0,2,1,2,2,1,1,4,2,0,1,1,0,4,1,4,4].forEach((b,k)=>Q[k].b=b);
-const add=(b,a)=>a.forEach(q=>{q.b=b;Q.push(q)});
+var BK=["Biomoléculas","Célula","Metabolismo e Xenética","Microbioloxía","Inmunoloxía"];
+[1,1,0,2,1,1,2,4,0,3,1,0,2,1,2,2,1,1,4,2,0,1,1,0,4,1,4,4].forEach(function(b,k){Q[k].b=b;});
+function add(b,a){a.forEach(function(q){q.b=b;Q.push(q);});}
 add(0,[
 [1,"Os ácidos graxos son anfipáticos porque teñen…","cabeza polar (carboxilo) e cola apolar","dúas cabezas polares","só unha cadea apolar","un grupo amino e un fosfato","[CiUG 2023]"],
 [2,"O colesterol é un lípido…","insaponificable (esteroide)","saponificable","un glícido","un fosfolípido","Non contén ácidos graxos. [CiUG 2023]"],
@@ -782,44 +728,106 @@ add(4,[
 ]);
 
 // Preguntas xeradas dinámicamente
-const R=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const opts=(l,q,ok,w,e)=>{ok=String(ok);let u=[...new Set(w.map(String))].filter(x=>x!==ok);const fb=["Ningunha das anteriores","Non se pode saber","Outra secuencia","Todas son válidas"];while(u.length<3)u.push(fb.find(x=>!u.includes(x)&&x!==ok));return[l,q,ok,...u.slice(0,3),e]};
-const CT=(()=>{const a="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",n={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"},o={};let i=0;for(const x of "UCAG")for(const y of "UCAG")for(const z of "UCAG"){const c=a[i++];if(c!=="*")o[x+y+z]=n[c]}return o})();
-const GEN=[
-{b:2,l:[1,2,3,4],f:l=>{let s;do{s=Array.from({length:3+l*2},()=>R("ACGT")).join("")}while(new Set(s).size<3);const m=[...s].map(x=>({A:"U",T:"A",G:"C",C:"G"}[x])).join(""),d=[...s].map(x=>({A:"T",T:"A",G:"C",C:"G"}[x])).join("");return opts(l,"A febra molde de ADN é 3′-"+s+"-5′. Cal é o ARNm que se transcribe (5′→3′)?","5′-"+m+"-3′",["5′-"+d+"-3′","5′-"+[...m].reverse().join("")+"-3′","5′-"+s.replace(/T/g,"U")+"-3′"],"O ARNm é complementario á molde e leva U no lugar de T.")}},
-{b:1,l:[2,3,4],f:l=>{const n=2*ri(2,7),s=R([["G1",n],["G2",2*n],["metafase mitótica",2*n],["un gameto",n/2]]);return opts(l,"Unha especie con 2n = "+n+": cantas moléculas de ADN ten unha célula en "+s[0]+"?",s[1],[s[1]*2,n*3,s[1]+1],"G1: unha molécula por cromosoma; despois da fase S, o dobre; o gameto é haploide.")}},
-{b:0,l:[2,3,4],f:l=>{const A=R([18,20,22,24,26,28,30,32]);return opts(l,"Nun ADN bicatenario o "+A+" % das bases é adenina. Que % é guanina?",50-A,[A,100-2*A,100-A],"A = T e G = C, polo que G = (100 − 2A)/2.")}},
-{b:0,l:[1,2],f:l=>{const n=ri(5,40);return opts(l,"Cantos enlaces peptídicos ten un péptido lineal de "+n+" aminoácidos?",n-1,[n,n+1,n-2],"Hai un enlace menos que aminoácidos.")}},
-{b:2,l:[2,3,4],f:l=>{const n=ri(40,300);return opts(l,"Un xene sen intróns codifica unha proteína de "+n+" aminoácidos. Cantos nucleótidos ten a secuencia codificante, sen contar o codón de parada?",3*n,[n,2*n,3*n+3],"Cada aminoácido corresponde a un triplete.")}},
-{b:2,l:[1,2,3],f:l=>{const k=Object.keys(CT).filter(x=>x!=="AUG"),c=[R(k),R(k),R(k)],m=R(["GC","CGC","UC","CCGU","GGC"])+"AUG"+c.join(""),f=R([0,1]);return opts(l,"No ARNm 5′-"+m+"-3′, cal é "+(f?"o primeiro":"o segundo")+" aminoácido da proteína?",f?"Met":CT[c[0]],c.map(x=>CT[x]).concat(["Met","Gly","Ala","Ser"]),"A tradución empeza no primeiro AUG (Met).")}}
+function R(a){return a[Math.floor(Math.random()*a.length)];}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function opts(l,q,ok,w,e){
+  ok=String(ok);
+  var u=[];
+  w.forEach(function(item){
+    var s=String(item);
+    if(s!==ok && u.indexOf(s)===-1) u.push(s);
+  });
+  var fb=["Ningunha das anteriores","Non se pode saber","Outra secuencia","Todas son válidas"];
+  while(u.length<3){
+    var cand=fb.find(function(x){return u.indexOf(x)===-1 && x!==ok;});
+    u.push(cand);
+  }
+  return [l,q,ok,u[0],u[1],u[2],e];
+}
+var CT=(function(){
+  var a="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+  var n={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"};
+  var o={},i=0;
+  var bases=["U","C","A","G"];
+  for(var ix=0;ix<4;ix++)for(var iy=0;iy<4;iy++)for(var iz=0;iz<4;iz++){
+    var c=a[i++];
+    if(c!=="*")o[bases[ix]+bases[iy]+bases[iz]]=n[c];
+  }
+  return o;
+})();
+
+var GEN=[
+{b:2,l:[1,2,3,4],f:function(l){
+  var s,arr;
+  do{
+    arr=[];
+    for(var k=0;k<3+l*2;k++)arr.push(R(["A","C","G","T"]));
+    s=arr.join("");
+  }while(new Set(arr).size<3);
+  var mapM={A:"U",T:"A",G:"C",C:"G"},mapD={A:"T",T:"A",G:"C",C:"G"};
+  var m=arr.map(function(x){return mapM[x];}).join("");
+  var d=arr.map(function(x){return mapD[x];}).join("");
+  return opts(l,"A febra molde de ADN é 3′-"+s+"-5′. Cal é o ARNm que se transcribe (5′→3′)?","5′-"+m+"-3′",["5′-"+d+"-3′","5′-"+m.split("").reverse().join("")+"-3′","5′-"+s.replace(/T/g,"U")+"-3′"],"O ARNm é complementario á molde e leva U no lugar de T.");
+}},
+{b:1,l:[2,3,4],f:function(l){
+  var n=2*ri(2,7),s=R([["G1",n],["G2",2*n],["metafase mitótica",2*n],["un gameto",n/2]]);
+  return opts(l,"Unha especie con 2n = "+n+": cantas moléculas de ADN ten unha célula en "+s[0]+"?",s[1],[s[1]*2,n*3,s[1]+1],"G1: unha molécula por cromosoma; despois da fase S, o dobre; o gameto é haploide.");
+}},
+{b:0,l:[2,3,4],f:function(l){
+  var A=R([18,20,22,24,26,28,30,32]);
+  return opts(l,"Nun ADN bicatenario o "+A+" % das bases é adenina. Que % é guanina?",50-A,[A,100-2*A,100-A],"A = T e G = C, polo que G = (100 − 2A)/2.");
+}},
+{b:0,l:[1,2],f:function(l){
+  var n=ri(5,40);
+  return opts(l,"Cantos enlaces peptídicos ten un péptido lineal de "+n+" aminoácidos?",n-1,[n,n+1,n-2],"Hai un enlace menos que aminoácidos.");
+}},
+{b:2,l:[2,3,4],f:function(l){
+  var n=ri(40,300);
+  return opts(l,"Un xene sen intróns codifica unha proteína de "+n+" aminoácidos. Cantos nucleótidos ten a secuencia codificante, sen contar o codón de parada?",3*n,[n,2*n,3*n+3],"Cada aminoácido corresponde a un triplete.");
+}},
+{b:2,l:[1,2,3],f:function(l){
+  var k=Object.keys(CT).filter(function(x){return x!=="AUG";});
+  var c=[R(k),R(k),R(k)];
+  var m=R(["GC","CGC","UC","CCGU","GGC"])+"AUG"+c.join("");
+  var f=R([0,1]);
+  return opts(l,"No ARNm 5′-"+m+"-3′, cal é "+(f?"o primeiro":"o segundo")+" aminoácido da proteína?",f?"Met":CT[c[0]],c.map(function(x){return CT[x];}).concat(["Met","Gly","Ala","Ser"]),"A tradución empeza no primeiro AUG (Met).");
+}}
 ];
 
 // ================= ESTADO E PERSISTENCIA =================
-const $=id=>document.getElementById(id);
-const K="xogopau_v3";
-const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false}}catch{return{xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false}}};
-const save=s=>localStorage.setItem(K,JSON.stringify(s));
-let ST=load();
+var K="xogopau_v3";
+function load(){
+  try{
+    var raw=localStorage.getItem(K);
+    return raw ? JSON.parse(raw) : {xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+  }catch(e){
+    return {xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+  }
+}
+function save(s){
+  try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}
+}
+var ST=load();
 
 function getRankInfo(){
-  let cur=RANKS[0],next=RANKS[1];
-  for(let i=0;i<RANKS.length;i++){
+  var cur=RANKS[0],next=RANKS[1];
+  for(var i=0;i<RANKS.length;i++){
     if(RANKS[i].needFinalIsland && !ST.finalBeat) break;
     if(ST.xp>=RANKS[i].xp){cur=RANKS[i];next=RANKS[i+1]||null;}
   }
-  return {cur,next};
+  return {cur:cur,next:next};
 }
 
 function updateHUD(){
-  const {cur,next}=getRankInfo();
+  var info=getRankInfo(),cur=info.cur,next=info.next;
   $("hud-icon").textContent=cur.e;
-  $("hud-rank").textContent=`Insignia: ${cur.n}`;
-  $("hud-sub").textContent=`Escala ${ST.unlockedIsland} de ${ISLANDS.length} desbloqueada`;
-  $("hud-xp").textContent=`${ST.xp} XP`;
+  $("hud-rank").textContent="Insignia: "+cur.n;
+  $("hud-sub").textContent="Escala "+ST.unlockedIsland+" de "+ISLANDS.length+" desbloqueada";
+  $("hud-xp").textContent=ST.xp+" XP";
   if(next){
-    let reqNote = next.needFinalIsland && !ST.finalBeat ? " + Escala 11" : "";
-    $("hud-next").textContent=`Seguinte (${next.n}): ${next.xp} XP${reqNote}`;
-    let prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
+    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Escala 11" : "";
+    $("hud-next").textContent="Seguinte ("+next.n+"): "+next.xp+" XP"+reqNote;
+    var prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
     $("hud-bar").style.width=pct+"%";
   }else{
     $("hud-next").textContent="Insignia Máxima Alcanzada!";
@@ -830,68 +838,69 @@ function updateHUD(){
 // ================= NAVEGACIÓN & PORTADA =================
 function showView(id){
   hideDuduReaction();
-  ["home","campaign-map","menu","quiz","end"].forEach(v=>$(v).hidden=(v!==id));
+  ["home","campaign-map","menu","quiz","end"].forEach(function(v){$(v).hidden=(v!==id);});
 }
 
 function renderHome(){
-  const hm=$("hm");hm.innerHTML="";
-  [
-    ["🧬","Modo Campaña (11 Escalas)","Do ADN e a mitocondria ata a Terra e o Universo",()=>openCampaignMap()],
-    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP",()=>openDiffMenu(99,"Proba Rápida")],
-    ["📚","Repaso por Bloques","Escolle un tema específico",()=>{
-      hm.innerHTML=`<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>`;
+  var hm=$("hm");hm.innerHTML="";
+  var items=[
+    ["🧬","Modo Campaña (11 Escalas)","Do ADN e a mitocondria ata a Terra e o Universo",function(){openCampaignMap();}],
+    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP",function(){openDiffMenu(99,"Proba Rápida");}],
+    ["📚","Repaso por Bloques","Escolle un tema específico",function(){
+      hm.innerHTML='<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>';
       $("bback").onclick=renderHome;
-      const bks=$("bks");
-      BK.forEach((n,i)=>{
-        const b=document.createElement("button");b.className="chip";b.textContent=n;
-        b.onclick=()=>openDiffMenu(i,n);bks.appendChild(b);
+      var bks=$("bks");
+      BK.forEach(function(n,i){
+        var b=document.createElement("button");b.className="chip";b.textContent=n;
+        b.onclick=function(){openDiffMenu(i,n);};bks.appendChild(b);
       });
     }]
-  ].forEach(x=>{
-    const b=document.createElement("button");b.className="tile";
-    b.innerHTML=`<i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div>`;
+  ];
+  items.forEach(function(x){
+    var b=document.createElement("button");b.className="tile";
+    b.innerHTML='<i>'+x[0]+'</i><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>';
     b.onclick=x[3];hm.appendChild(b);
   });
 }
 
-// ================= CAMPAÑA (ESCULTURAS SIN CAJAS DE BLOQUE) =================
-let curMode=-1, curIslandIdx=0, curDiffIdx=0;
+// ================= CAMPAÑA =================
+var curMode=-1, curIslandIdx=0, curDiffIdx=0;
 
 function openCampaignMap(){
   curMode=-1;
-  const listEl=$("islands-list");listEl.innerHTML="";
-  ISLANDS.forEach((isl,idx)=>{
-    const unlocked = isl.id <= ST.unlockedIsland;
-    const isCurrent = isl.id === ST.unlockedIsland;
-    const stars = ST.islandStars[isl.id] || 0;
+  var listEl=$("islands-list");listEl.innerHTML="";
+  ISLANDS.forEach(function(isl,idx){
+    var unlocked = isl.id <= ST.unlockedIsland;
+    var isCurrent = isl.id === ST.unlockedIsland;
+    var stars = ST.islandStars[isl.id] || 0;
 
     if(idx>0){
-      const conn=document.createElement("div");
+      var conn=document.createElement("div");
       conn.className="trail-connector"+(unlocked?" lit":"");
       listEl.appendChild(conn);
     }
 
-    const stop=document.createElement("button");
+    var stop=document.createElement("button");
     stop.className="figure-stop "+(unlocked?"unlocked":"locked")+(isCurrent?" current":"");
     stop.disabled=!unlocked;
-    const statusTxt = stars>0 ? "⭐".repeat(stars) + ` (${stars}/3 vidas)` : (unlocked ? "▶ Xogar esta escala" : "🔒 Supera a anterior");
-    stop.innerHTML=`
-      <div class="sculpture">${unlocked ? isl.svg : '<span style="font-size:2rem">🔒</span>'}</div>
-      <div class="figure-meta">
-        <span class="figure-scale">${isl.scale}</span>
-        <span class="figure-title">${isl.name}</span>
-        <span class="figure-desc">${isl.desc}</span>
-        <span class="figure-status">${statusTxt}</span>
-      </div>`;
-    stop.onclick=()=>startIsland(idx);
+    var statusTxt = stars>0 ? "⭐".repeat(stars) + " ("+stars+"/3 vidas)" : (unlocked ? "▶ Xogar esta escala" : "🔒 Supera a anterior");
+    stop.innerHTML=
+      '<div class="sculpture">'+(unlocked ? isl.svg : '<span style="font-size:2rem">🔒</span>')+'</div>'+
+      '<div class="figure-meta">'+
+        '<span class="figure-scale">'+isl.scale+'</span>'+
+        '<span class="figure-title">'+isl.name+'</span>'+
+        '<span class="figure-desc">'+isl.desc+'</span>'+
+        '<span class="figure-status">'+statusTxt+'</span>'+
+      '</div>';
+    stop.onclick=function(){startIsland(idx);};
     listEl.appendChild(stop);
   });
-  $("camp-stats").textContent=`Progreso: ${ST.unlockedIsland}/${ISLANDS.length} escalas · ${ST.xp} XP`;
+  $("camp-stats").textContent="Progreso: "+ST.unlockedIsland+"/"+ISLANDS.length+" escalas · "+ST.xp+" XP";
   showView("campaign-map");
 }
 
-$("back-home").onclick=()=>showView("home");
-$("rst").onclick=()=>{
+$("back-home").onclick=function(){showView("home");};
+$("rst").onclick=function(){
   if(confirm("Seguro que queres reiniciar todo o progreso das escalas e a XP?")){
     ST={xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
     save(ST);updateHUD();openCampaignMap();
@@ -901,34 +910,36 @@ $("rst").onclick=()=>{
 function openDiffMenu(mode,title){
   curMode=mode;
   $("mtitle").textContent=title;
-  const lvs=$("lvs");lvs.innerHTML="";
-  DIFF_LV.forEach((v,idx)=>{
-    const b=document.createElement("button");b.className="tile";
-    const bestScore = ST.best[`${mode}_${idx}`];
-    const badge = bestScore!==undefined ? `⭐ Mellor: ${bestScore}/15` : "Xogar";
-    b.innerHTML=`<i>${v.e}</i><div style="flex:1"><b>${v.n}</b><span>${v.d}</span></div><span style="font-size:.82rem;font-weight:700;color:var(--ac)">${badge}</span>`;
-    b.onclick=()=>startFreeQuiz(idx);
+  var lvs=$("lvs");lvs.innerHTML="";
+  DIFF_LV.forEach(function(v,idx){
+    var b=document.createElement("button");b.className="tile";
+    var bestScore = ST.best[mode+"_"+idx];
+    var badge = bestScore!==undefined ? "⭐ Mellor: "+bestScore+"/15" : "Xogar";
+    b.innerHTML='<i>'+v.e+'</i><div style="flex:1"><b>'+v.n+'</b><span>'+v.d+'</span></div><span style="font-size:.82rem;font-weight:700;color:var(--ac)">'+badge+'</span>';
+    b.onclick=function(){startFreeQuiz(idx);};
     lvs.appendChild(b);
   });
   showView("menu");
 }
-$("back").onclick=()=>showView("home");
+$("back").onclick=function(){showView("home");};
 
 // ================= LÓXICA DO XOGO =================
-let list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="";
-const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+var list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="";
+function norm(s){
+  return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+}
 
 function buildPool(diff,blockFilter){
-  let pool=Q.filter(q=>q[0]===diff && (blockFilter<0 || blockFilter===99 || q.b===blockFilter));
-  if(pool.length<15) pool=pool.concat(Q.filter(q=>Math.abs(q[0]-diff)<=1 && (blockFilter<0 || blockFilter===99 || q.b===blockFilter)));
-  let genPool=GEN.filter(g=>g.l.includes(diff) && (blockFilter<0 || blockFilter===99 || g.b===blockFilter)).map(g=>g.f(diff));
-  let all=[...pool,...genPool].sort(()=>Math.random()-.5);
+  var pool=Q.filter(function(q){return q[0]===diff && (blockFilter<0 || blockFilter===99 || q.b===blockFilter);});
+  if(pool.length<15) pool=pool.concat(Q.filter(function(q){return Math.abs(q[0]-diff)<=1 && (blockFilter<0 || blockFilter===99 || q.b===blockFilter);}));
+  var genPool=GEN.filter(function(g){return g.l.indexOf(diff)!==-1 && (blockFilter<0 || blockFilter===99 || g.b===blockFilter);}).map(function(g){return g.f(diff);});
+  var all=pool.concat(genPool).sort(function(){return Math.random()-.5;});
   return all.slice(0,15);
 }
 
 function startIsland(idx){
   curMode=-1;curIslandIdx=idx;
-  const isl=ISLANDS[idx];
+  var isl=ISLANDS[idx];
   activeDiff=isl.diff;timeLimit=isl.t;quizTitle=isl.name;
   list=buildPool(activeDiff,-1);
   initQuizState();
@@ -949,48 +960,48 @@ function initQuizState(){
 }
 
 function updateHeartsUI(){
-  let h="";
-  for(let i=0;i<3;i++) h+= i<hearts ? "❤️" : `<span class="heart-lost">🖤</span>`;
+  var h="";
+  for(var i=0;i<3;i++) h+= i<hearts ? "❤️" : '<span class="heart-lost">🖤</span>';
   $("hearts").innerHTML=h;
 }
 
 function updateStreakUI(){
-  const sb=$("streak");
+  var sb=$("streak");
   sb.className="streak-badge";
-  if(streak>=10){sb.textContent=`🔥🔥 Racha: ${streak} (x2 XP)`;sb.classList.add("streak-fire2");}
-  else if(streak>=5){sb.textContent=`🔥 Racha: ${streak} (+50% XP)`;sb.classList.add("streak-fire1");}
-  else{sb.textContent=`Racha: ${streak}`;}
+  if(streak>=10){sb.textContent="🔥🔥 Racha: "+streak+" (x2 XP)";sb.classList.add("streak-fire2");}
+  else if(streak>=5){sb.textContent="🔥 Racha: "+streak+" (+50% XP)";sb.classList.add("streak-fire1");}
+  else{sb.textContent="Racha: "+streak;}
 }
 
 function renderQuestion(){
   clearInterval(ti);answered=false;
   hideDuduReaction();
   $("next-wrap").hidden=true;
-  const q=list[qi];
-  $("lab").textContent=`${quizTitle} · ${qi+1}/15`;
+  var q=list[qi];
+  $("lab").textContent=quizTitle+" · "+(qi+1)+"/15";
   $("q").textContent=q[1];
   
-  const o=$("opts");o.innerHTML="";
+  var o=$("opts");o.innerHTML="";
   if(q.length===4){
-    const inp=document.createElement("input");inp.placeholder="Escribe a resposta aquí...";
-    const btn=document.createElement("button");btn.className="go";btn.textContent="Comprobar";
-    const check=()=>answerText(inp.value,inp,btn);
-    inp.onkeydown=e=>{if(e.key==="Enter")check()};
+    var inp=document.createElement("input");inp.placeholder="Escribe a resposta aquí...";
+    var btn=document.createElement("button");btn.className="go";btn.textContent="Comprobar";
+    var check=function(){answerText(inp.value,inp,btn);};
+    inp.onkeydown=function(e){if(e.key==="Enter")check();};
     btn.onclick=check;
-    o.append(inp,btn);setTimeout(()=>inp.focus(),50);
+    o.append(inp,btn);setTimeout(function(){inp.focus();},50);
   }else{
-    const correctAns=q[2];
-    const choices=[q[2],q[3],q[4],q[5]].sort(()=>Math.random()-.5);
-    choices.forEach(txt=>{
-      const b=document.createElement("button");b.className="opt";b.textContent=txt;
-      b.onclick=()=>answerChoice(txt===correctAns,b,correctAns);
+    var correctAns=q[2];
+    var choices=[q[2],q[3],q[4],q[5]].sort(function(){return Math.random()-.5;});
+    choices.forEach(function(txt){
+      var b=document.createElement("button");b.className="opt";b.textContent=txt;
+      b.onclick=function(){answerChoice(txt===correctAns,b,correctAns);};
       o.appendChild(b);
     });
   }
   
-  let left=timeLimit*10;
+  var left=timeLimit*10;
   $("tm").style.width="100%";
-  ti=setInterval(()=>{
+  ti=setInterval(function(){
     left--;$("tm").style.width=(left/(timeLimit*10)*100)+"%";
     if(left<=0){clearInterval(ti);handleTimeout();}
   },100);
@@ -998,18 +1009,20 @@ function renderQuestion(){
 
 function handleTimeout(){
   if(answered)return;
-  const q=list[qi];
-  const right = q.length===4 ? q[2].split("|")[0] : q[2];
-  [...$("opts").querySelectorAll("button,input")].forEach(el=>el.disabled=true);
+  var q=list[qi];
+  var right = q.length===4 ? q[2].split("|")[0] : q[2];
+  var els=$("opts").querySelectorAll("button,input");
+  for(var i=0;i<els.length;i++)els[i].disabled=true;
   processResult(false,"Tempo esgotado!",right);
 }
 
 function answerChoice(isOk,btn,right){
   if(answered)return;clearInterval(ti);
-  [...$("opts").querySelectorAll(".opt")].forEach(b=>{
-    b.disabled=true;
-    if(b.textContent===right)b.classList.add("ok");
-  });
+  var bs=$("opts").querySelectorAll(".opt");
+  for(var i=0;i<bs.length;i++){
+    bs[i].disabled=true;
+    if(bs[i].textContent===right)bs[i].classList.add("ok");
+  }
   if(!isOk)btn.classList.add("ko");
   processResult(isOk,btn.textContent,right);
 }
@@ -1017,25 +1030,25 @@ function answerChoice(isOk,btn,right){
 function answerText(val,inp,btn){
   if(answered||!val.trim())return;clearInterval(ti);
   inp.disabled=true;btn.disabled=true;
-  const q=list[qi];
-  const validList=q[2].split("|").map(norm);
-  const isOk=validList.includes(norm(val));
+  var q=list[qi];
+  var validList=q[2].split("|").map(norm);
+  var isOk=validList.indexOf(norm(val))!==-1;
   inp.style.borderColor=isOk?"var(--ok)":"var(--ko)";
   processResult(isOk,val,q[2].split("|")[0]);
 }
 
 function processResult(isOk,userAns,rightAns){
   answered=true;
-  const q=list[qi];
-  const exp=q[q.length-1];
-  let gainedXP=0;
+  var q=list[qi];
+  var exp=q[q.length-1];
+  var gainedXP=0;
 
   if(isOk){
     correctCount++;
     streak++;
     if(streak>maxStreak)maxStreak=streak;
-    let base=20+(activeDiff*5);
-    let mult = streak>=10 ? 2 : (streak>=5 ? 1.5 : 1);
+    var base=20+(activeDiff*5);
+    var mult = streak>=10 ? 2 : (streak>=5 ? 1.5 : 1);
     gainedXP=Math.round(base*mult);
     sessionXP+=gainedXP;
     ST.xp+=gainedXP;
@@ -1051,13 +1064,12 @@ function processResult(isOk,userAns,rightAns){
 
   updateHeartsUI();
   updateStreakUI();
-  log.push({q:q[1],ok:isOk,you:userAns,right:rightAns,exp});
+  log.push({q:q[1],ok:isOk,you:userAns,right:rightAns,exp:exp});
 
-  // Dudu asoma desde atrás con bocadillo
-  const bonusTxt = isOk ? ` (+${gainedXP} XP${streak>=10?" 🔥🔥 x2":streak>=5?" 🔥 +50%":""})` : " (-1 ❤️)";
-  const titleTxt = isOk ? `Dudu celebra${bonusTxt}` : `Dudu lamenta${bonusTxt}`;
-  const msgTxt = isOk ? HUMOR_OK[Math.floor(Math.random()*HUMOR_OK.length)] : HUMOR_KO[Math.floor(Math.random()*HUMOR_KO.length)];
-  const expTxt = `${isOk?"":"<b>Resposta:</b> "+rightAns+" · "}<i>${exp}</i>`;
+  var bonusTxt = isOk ? " (+"+gainedXP+" XP"+(streak>=10?" 🔥🔥 x2":streak>=5?" 🔥 +50%":"")+")" : " (-1 ❤️)";
+  var titleTxt = isOk ? "Dudu celebra"+bonusTxt : "Dudu lamenta"+bonusTxt;
+  var msgTxt = isOk ? HUMOR_OK[Math.floor(Math.random()*HUMOR_OK.length)] : HUMOR_KO[Math.floor(Math.random()*HUMOR_KO.length)];
+  var expTxt = (isOk?"":"<b>Resposta correcta:</b> "+rightAns+" · ")+"<i>"+exp+"</i>";
   showDuduReaction(isOk,titleTxt,msgTxt,expTxt);
 
   $("next-wrap").hidden=false;
@@ -1070,7 +1082,7 @@ function processResult(isOk,userAns,rightAns){
   }
 }
 
-$("next-btn").onclick=()=>{
+$("next-btn").onclick=function(){
   hideDuduReaction();
   if(hearts<=0 || qi>=14){
     finishQuiz();
@@ -1083,9 +1095,9 @@ $("next-btn").onclick=()=>{
 function finishQuiz(){
   clearInterval(ti);
   hideDuduReaction();
-  const passed = (hearts>0 && qi===14);
-  let levelBonusXP=0;
-  let unlockedMsg="";
+  var passed = (hearts>0 && qi===14);
+  var levelBonusXP=0;
+  var unlockedMsg="";
 
   if(passed){
     levelBonusXP = sessionXP * 2;
@@ -1093,47 +1105,46 @@ function finishQuiz(){
     fireConfetti();
 
     if(curMode===-1){
-      const isl=ISLANDS[curIslandIdx];
-      const prevStars = ST.islandStars[isl.id] || 0;
+      var isl=ISLANDS[curIslandIdx];
+      var prevStars = ST.islandStars[isl.id] || 0;
       if(hearts > prevStars) ST.islandStars[isl.id] = hearts;
       if(isl.id >= ST.unlockedIsland && ST.unlockedIsland < ISLANDS.length){
         ST.unlockedIsland = isl.id + 1;
-        unlockedMsg = `🔓 Desbloqueaches: ${ISLANDS[curIslandIdx+1].name}!`;
+        unlockedMsg = "🔓 Desbloqueaches: "+ISLANDS[curIslandIdx+1].name+"!";
       }
       if(isl.id === ISLANDS.length){
         ST.finalBeat = true;
       }
     }else{
-      const prevBest=ST.best[`${curMode}_${curDiffIdx}`]||0;
-      if(correctCount>prevBest) ST.best[`${curMode}_${curDiffIdx}`]=correctCount;
+      var prevBest=ST.best[curMode+"_"+curDiffIdx]||0;
+      if(correctCount>prevBest) ST.best[curMode+"_"+curDiffIdx]=correctCount;
     }
   }
 
   save(ST);updateHUD();
 
   showView("end");
-  $("sc").textContent=`${correctCount} / 15 acertos`;
+  $("sc").textContent=correctCount+" / 15 acertos";
   $("msg").textContent = passed 
-    ? `Superaches ${quizTitle} conservando ${hearts} ❤️! ${unlockedMsg}`
-    : `Perdiches os 3 corazóns na pregunta ${qi+1}. Volve intentalo!`;
+    ? "Superaches "+quizTitle+" conservando "+hearts+" ❤️! "+unlockedMsg
+    : "Perdiches os 3 corazóns na pregunta "+(qi+1)+". Volve intentalo!";
 
-  $("xp-summary").innerHTML=`
-    <div>⚡ <b>XP base + rachas:</b> +${sessionXP} XP (Racha máxima: ${maxStreak})</div>
-    ${passed ? `<div style="color:var(--ok);font-weight:700;margin-top:4px">🏆 Bonificación x3 por completar as 15 preguntas: +${levelBonusXP} XP!</div>` : ""}
-    <div style="margin-top:4px">✨ <b>Total acumulado:</b> ${ST.xp} XP</div>
-  `;
+  $("xp-summary").innerHTML=
+    '<div>⚡ <b>XP base + rachas:</b> +'+sessionXP+' XP (Racha máxima: '+maxStreak+')</div>'+
+    (passed ? '<div style="color:var(--ok);font-weight:700;margin-top:4px">🏆 Bonificación x3 por completar as 15 preguntas: +'+levelBonusXP+' XP!</div>' : '')+
+    '<div style="margin-top:4px">✨ <b>Total acumulado:</b> '+ST.xp+' XP</div>';
 
-  const rv=$("rev");rv.innerHTML="<strong>Resumo da partida:</strong>";
-  log.forEach((x,i)=>{
-    const d=document.createElement("div");d.className="rev";
-    d.innerHTML=`<b>${i+1}. ${x.q}</b><br><span style="color:${x.ok?"var(--ok)":"var(--ko)"}">${x.ok?"✓":"✗"} ${x.you}</span>${x.ok?"":" → <b>"+x.right+"</b>"}`;
+  var rv=$("rev");rv.innerHTML="<strong>Resumo da partida:</strong>";
+  log.forEach(function(x,i){
+    var d=document.createElement("div");d.className="rev";
+    d.innerHTML='<b>'+(i+1)+'. '+x.q+'</b><br><span style="color:'+(x.ok?"var(--ok)":"var(--ko)")+'">'+(x.ok?"✓":"✗")+' '+x.you+'</span>'+(x.ok?"":' → <b>'+x.right+'</b>');
     rv.appendChild(d);
   });
 }
 
-$("rs").onclick=()=> curMode===-1 ? startIsland(curIslandIdx) : startFreeQuiz(curDiffIdx);
-$("mn").onclick=()=>{clearInterval(ti); curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent)};
-$("again").onclick=()=> curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);
+$("rs").onclick=function(){ curMode===-1 ? startIsland(curIslandIdx) : startFreeQuiz(curDiffIdx); };
+$("mn").onclick=function(){clearInterval(ti); curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);};
+$("again").onclick=function(){ curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);};
 
 updateHUD();
 renderHome();
