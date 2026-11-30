@@ -35,12 +35,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
   cursor:pointer;
   user-select:none;
 }
-#dudu-peek-wrap.show{
-  transform:translateY(0);
-}
-#dudu-peek-wrap.hop{
-  animation:peekHop .48s cubic-bezier(.34,1.56,.64,1);
-}
+#dudu-peek-wrap.show{transform:translateY(0)}
+#dudu-peek-wrap.hop{animation:peekHop .48s cubic-bezier(.34,1.56,.64,1)}
 @keyframes peekHop{
   0%{transform:translateY(0) scale(1)}
   45%{transform:translateY(-22px) scale(1.07) rotate(-3deg)}
@@ -59,9 +55,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
   font-size:.86rem;
   line-height:1.38;
 }
-#dudu-speech-bubble.ko{
-  border-color:var(--ko);
-}
+#dudu-speech-bubble.ko{border-color:var(--ko)}
 #dudu-speech-bubble b{
   display:block;
   font-size:.76rem;
@@ -92,7 +86,6 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
   filter:drop-shadow(0 -4px 12px rgba(0,0,0,.2));
 }
 
-/* Gestos animados al aparecer */
 .dudu-wobble{animation:duduWobble .9s ease-in-out infinite}
 @keyframes duduWobble{
   0%,100%{transform:rotate(-2deg) translateY(0)}
@@ -104,11 +97,11 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-appl
   50%{transform:rotate(-34deg)}
 }
 
-main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:16px 14px 56px}
-.card{background:rgba(255,255,255,0.92);background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
+main{position:relative;z-index:2;max-width:740px;margin:0 auto;padding:16px 14px 56px}
+.card{background:rgba(255,255,255,0.94);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
 
-/* Top HUD (Insignias por XP) */
-.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,0.94);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
+/* Top HUD */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,0.95);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
 .rank-badge{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
 .rank-icon{font-size:1.55rem}
 .xp-wrap{flex:1;min-width:150px;max-width:250px}
@@ -124,105 +117,158 @@ main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:16px 14px
 button{font:inherit;cursor:pointer;color:var(--tx)}
 .go{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:12px 22px;font-weight:700;transition:transform .12s}
 .go:active{transform:scale(.97)}
-.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,0.85);background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,0.88);background:color-mix(in srgb,var(--card) 78%,transparent);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
 .tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ac)}
 .tile:disabled{opacity:.55;cursor:not-allowed}
 .tile i{font-style:normal;font-size:1.85rem}.tile b{display:block}.tile span{color:var(--mu);font-size:.85rem}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
 .chip{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:.88rem}
 
-/* CAMPAÑA: ESCULTURAS / FORMAS PROPIAS SIN CAJAS DE BLOQUE */
-.world-trail{
+/* ================= MAPA MUNDIAL ESTILO OVERWORLD ================= */
+.overworld-viewport{
   position:relative;
+  width:100%;
+  height:540px;
+  border-radius:16px;
+  border:3px solid #1e3a5f;
+  overflow:auto;
+  background:#2b82c9;
+  box-shadow:inset 0 0 30px rgba(8,36,68,.45);
+  scroll-behavior:smooth;
+}
+.overworld-stage{
+  position:relative;
+  width:680px;
+  height:1420px;
+  margin:0 auto;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 42%, rgba(255,255,255,.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 78%, rgba(255,255,255,.16) 0 2px, transparent 3px),
+    linear-gradient(180deg, #1b4f8c 0%, #246eb9 28%, #2e8bc0 65%, #38a3d1 100%);
+  background-size: 90px 90px, 110px 110px, 80px 80px, 100% 100%;
+  animation:seaShimmer 6s linear infinite;
+}
+@keyframes seaShimmer{
+  0%{background-position:0 0, 0 0, 0 0, 0 0}
+  100%{background-position:90px 0, -110px 0, 80px 0, 0 0}
+}
+
+#overworld-svg{
+  position:absolute;
+  inset:0;
+  width:680px;
+  height:1420px;
+  display:block;
+}
+
+/* Nodos interactivos sobre las islas */
+.island-node{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:124px;
+  background:transparent;
+  border:0;
+  padding:0;
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:8px 0 14px;
+  cursor:pointer;
+  z-index:10;
+  transition:transform .18s ease;
 }
-.trail-connector{
-  width:4px;
-  height:28px;
-  border-left:4px dashed var(--bd);
-  margin:2px 0;
+.island-node:hover:not(:disabled){
+  transform:translate(-50%,-54%) scale(1.06);
 }
-.trail-connector.lit{
-  border-color:var(--ac);
-}
-
-.figure-stop{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  width:92%;
-  max-width:470px;
-  background:transparent;
-  border:0;
-  padding:6px 8px;
-  text-align:left;
-  transition:transform .2s ease,opacity .2s ease;
-  position:relative;
-}
-.figure-stop:nth-child(4n+1){flex-direction:row}
-.figure-stop:nth-child(4n+3){flex-direction:row-reverse;text-align:right}
-.figure-stop:nth-child(4n+3) .figure-meta{align-items:flex-end}
-
-.figure-stop.unlocked:hover{
-  transform:scale(1.03);
-}
-.figure-stop.locked{
-  opacity:.46;
-  filter:grayscale(.9);
+.island-node:disabled{
   cursor:not-allowed;
 }
-
-.sculpture{
-  width:96px;
-  height:96px;
-  flex-shrink:0;
+.node-fig{
+  width:62px;
+  height:62px;
   display:flex;
   align-items:center;
   justify-content:center;
-  position:relative;
-  filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));
+  transition:filter .2s;
 }
-.figure-stop.current .sculpture::after{
-  content:"";
-  position:absolute;
-  inset:-5px;
-  border-radius:50%;
-  border:2px dashed var(--ac);
-  animation:spinRing 9s linear infinite;
+.island-node.locked .node-fig{
+  filter:grayscale(1) brightness(.55) drop-shadow(0 4px 4px rgba(0,0,0,.4));
 }
-@keyframes spinRing{to{transform:rotate(360deg)}}
+.island-node.current .node-fig{
+  animation:figFloat 1.8s ease-in-out infinite;
+}
+@keyframes figFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
 
-.figure-meta{
-  flex:1;
+.node-banner{
+  margin-top:2px;
+  background:rgba(15,23,42,.88);
+  color:#f8fafc;
+  border:1.5px solid #94a3b8;
+  border-radius:8px;
+  padding:3px 7px;
+  font-size:.7rem;
+  font-weight:800;
+  line-height:1.15;
+  text-align:center;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);
+  white-space:nowrap;
+}
+.island-node.unlocked .node-banner{
+  border-color:#4ade80;
+  background:rgba(12,36,24,.92);
+}
+.island-node.current .node-banner{
+  border-color:#facc15;
+  background:#713f12;
+  color:#fef08a;
+}
+.node-stars{
+  font-size:.66rem;
+  letter-spacing:1px;
+  margin-top:1px;
+}
+
+/* Sprite caminante de Dudu sobre el mapa */
+#map-dudu-walker{
+  position:absolute;
+  width:52px;
+  height:64px;
+  transform:translate(-50%,-88%);
+  z-index:25;
+  pointer-events:none;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));
+  transition:left .12s linear, top .12s linear;
+}
+#map-dudu-walker.walking .dudu-sprite-body{
+  animation:duduWalkStep .28s ease-in-out infinite alternate;
+}
+#map-dudu-walker:not(.walking) .dudu-sprite-body{
+  animation:duduIdleMap 1.4s ease-in-out infinite;
+}
+@keyframes duduWalkStep{
+  0%{transform:translateY(0) rotate(-6deg) scale(1.04)}
+  100%{transform:translateY(-9px) rotate(6deg) scale(1.04)}
+}
+@keyframes duduIdleMap{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+
+.map-hud-bar{
   display:flex;
-  flex-direction:column;
-  gap:2px;
-}
-.figure-scale{
-  font-size:.72rem;
-  font-weight:800;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-  color:var(--ac);
-}
-.figure-title{
-  font-size:1.05rem;
-  font-weight:800;
-  line-height:1.2;
-}
-.figure-desc{
-  font-size:.82rem;
-  color:var(--mu);
-  line-height:1.35;
-}
-.figure-status{
-  margin-top:4px;
-  font-size:.78rem;
-  font-weight:700;
-  color:var(--wa);
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  flex-wrap:wrap;
+  background:var(--bg);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:10px 14px;
 }
 
 /* Quiz UI */
@@ -255,7 +301,7 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 <canvas id="mol-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
 
-<!-- Dudu oculto en el fondo: solo aparece al responder -->
+<!-- Dudu oculto en el fondo durante el quiz: solo aparece al responder -->
 <div id="dudu-pop-overlay">
   <div id="dudu-peek-wrap" title="Toca a Dudu para outro chiste biolóxico!">
     <div id="dudu-speech-bubble">
@@ -275,7 +321,7 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
     <span class="rank-icon" id="hud-icon">⚛️</span>
     <div>
       <div id="hud-rank">Insignia: Átomo</div>
-      <div style="font-size:.74rem;color:var(--mu);font-weight:500" id="hud-sub">Escala 1 de 11 desbloqueada</div>
+      <div style="font-size:.74rem;color:var(--mu);font-weight:500" id="hud-sub">Illa 1 de 11 desbloqueada</div>
     </div>
   </div>
   <div class="xp-wrap">
@@ -294,19 +340,31 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
   <div id="hm" style="margin-top:12px"></div>
 </div>
 
-<!-- VISTA CAMPAÑA: ESCULTURAS DE ESCALA (SIN CAJAS DE BLOQUE) -->
+<!-- VISTA MAPA DE ILLAS NO MAR -->
 <div class="card" id="campaign-map" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-    <strong>🧬 Campaña · Escalas da Vida ao Cosmos</strong>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <strong>🗺️ Arquipélago da Bioloxía · 11 Illas</strong>
     <button class="chip" id="back-home">← Portada</button>
   </div>
-  <p style="font-size:.84rem;color:var(--mu);margin:0 0 10px">Supera cada etapa (15 preguntas · ❤️❤️❤️ 3 vidas) para desbloquear a seguinte forma e escala.</p>
-  
-  <div class="world-trail" id="islands-list"></div>
+  <p style="font-size:.83rem;color:var(--mu);margin:0 0 10px">Toca unha illa desbloqueada (ou preme no botón de entrar). Ao superar a illa, Dudu camiñará polas pontes ata a seguinte!</p>
 
-  <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding-top:12px">
-    <span id="camp-stats" style="font-size:.84rem;color:var(--mu)"></span>
-    <button class="chip" id="rst">Reiniciar progreso</button>
+  <div class="overworld-viewport" id="map-viewport">
+    <div class="overworld-stage" id="map-stage">
+      <svg id="overworld-svg" viewBox="0 0 680 1420"></svg>
+      <div id="map-nodes-layer"></div>
+      <div id="map-dudu-walker"></div>
+    </div>
+  </div>
+
+  <div class="map-hud-bar">
+    <div>
+      <div style="font-weight:800;font-size:.92rem" id="selected-island-title">Illa 1 · Estatua do ADN</div>
+      <div style="font-size:.78rem;color:var(--mu)" id="selected-island-desc">10⁻⁹ m · Molecular · 15 preguntas · ❤️❤️❤️ 3 vidas</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="chip" id="rst" title="Reiniciar progreso">↻ Reiniciar</button>
+      <button class="go" id="enter-island-btn">Entrar na illa ▶</button>
+    </div>
   </div>
 </div>
 
@@ -414,8 +472,8 @@ function fireConfetti(){
   anim();
 }
 
-// ================= MASCOTA DUDU (APARECE SOLO AL RESPONDER) =================
-function getDuduSVG(mood){
+// ================= MASCOTA DUDU =================
+function getDuduSVG(mood,forMap){
   mood = mood || "happy";
   var mouth = mood==="happy" 
     ? '<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
@@ -424,19 +482,22 @@ function getDuduSVG(mood){
   var brows = mood==="sad" 
     ? '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>'
     : '<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+  var cls = forMap ? "dudu-sprite-body" : "dudu-wobble";
+  var legs = forMap ? '<rect x="34" y="114" width="11" height="10" rx="3" fill="#1e293b"/><rect x="55" y="114" width="11" height="10" rx="3" fill="#1e293b"/>' : '';
 
-  return '<svg viewBox="0 0 100 120" width="100%" height="100%">' +
-    '<g class="dudu-wobble">' +
+  return '<svg viewBox="0 0 100 126" width="100%" height="100%">' +
+    '<g class="'+cls+'">' +
+      legs +
       '<path d="M25 76 Q12 86 16 98" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
       '<path d="M25 76 Q12 86 16 98" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>' +
       '<circle cx="16" cy="99" r="4.5" fill="#e0ab82"/>' +
-      '<g class="dudu-arm-wave">' +
+      '<g class="'+(forMap?'':'dudu-arm-wave')+'">' +
         '<path d="M74 74 Q89 58 84 44" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" fill="none"/>' +
         '<path d="M74 74 Q89 58 84 44" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>' +
         '<circle cx="84" cy="43" r="4.8" fill="#e0ab82"/>' +
       '</g>' +
-      '<path d="M22 118 L28 71 Q50 65 72 71 L78 118 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>' +
-      '<path d="M50 71 L50 118 M37 71 L50 88 L63 71" stroke="#94a3b8" stroke-width="1.8" fill="none"/>' +
+      '<path d="M22 116 L28 71 Q50 65 72 71 L78 116 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>' +
+      '<path d="M50 71 L50 116 M37 71 L50 88 L63 71" stroke="#94a3b8" stroke-width="1.8" fill="none"/>' +
       '<path d="M40 70 L50 84 L60 70 Z" fill="#1b7a4c"/>' +
       '<rect x="54" y="86" width="17" height="9" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>' +
       '<text x="62.5" y="92.5" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="sans-serif">Dudu</text>' +
@@ -480,7 +541,7 @@ function showDuduReaction(isOk,titleText,msgText,expHtml){
   lastMood = isOk ? "happy" : "sad";
   var wrap=$("dudu-peek-wrap");
   var bubble=$("dudu-speech-bubble");
-  $("dudu-character").innerHTML=getDuduSVG(lastMood);
+  $("dudu-character").innerHTML=getDuduSVG(lastMood,false);
   bubble.className = isOk ? "" : "ko";
   $("dudu-b-title").textContent = titleText;
   $("dudu-b-msg").textContent = msgText;
@@ -489,11 +550,7 @@ function showDuduReaction(isOk,titleText,msgText,expHtml){
   void wrap.offsetWidth;
   wrap.classList.add("show","hop");
 }
-
-function hideDuduReaction(){
-  $("dudu-peek-wrap").classList.remove("show");
-}
-
+function hideDuduReaction(){ $("dudu-peek-wrap").classList.remove("show"); }
 $("dudu-peek-wrap").onclick=function(){
   var wrap=$("dudu-peek-wrap");
   wrap.classList.remove("hop");
@@ -515,32 +572,204 @@ var RANKS=[
   {n:"Premio Nobel",e:"🏅",xp:4800,needFinalIsland:true}
 ];
 
-// ================= 11 ESCULTURAS / FORMAS DE CAMPAÑA =================
+// ================= 11 ILLAS NO MAR CON COORDENADAS E FIGURAS =================
 var ISLANDS=[
-  {id:1,diff:1,t:30,scale:"10⁻⁹ m · Molecular",name:"Estatua do ADN",desc:"Dobre hélice con bases nitroxenadas e pedestal.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><rect x="24" y="82" width="48" height="8" rx="4" fill="#64748b"/><path d="M32 14 C64 26, 64 38, 32 50 C64 62, 64 72, 32 80" stroke="#1b7a4c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 14 C32 26, 32 38, 64 50 C32 62, 32 72, 64 80" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="39" y1="22" x2="57" y2="22" stroke="#f59e0b" stroke-width="3"/><line x1="39" y1="44" x2="57" y2="44" stroke="#ef4444" stroke-width="3"/><line x1="39" y1="66" x2="57" y2="66" stroke="#10b981" stroke-width="3"/></svg>'},
-  {id:2,diff:1,t:30,scale:"10⁻⁶ m · Orgánulo",name:"Mitocondria",desc:"Forma ovalada con dobre membrana e cristas internas.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><ellipse cx="48" cy="48" rx="40" ry="23" transform="rotate(-22 48 48)" fill="#fdba74" stroke="#ea580c" stroke-width="3.5"/><ellipse cx="48" cy="48" rx="34" ry="17" transform="rotate(-22 48 48)" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><path d="M22 57 Q32 42 38 52 T52 40 T68 36" stroke="#ea580c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
-  {id:3,diff:1,t:28,scale:"10⁻⁴ m · Celular",name:"Neurona",desc:"Soma estrellado, axón longo e ramificacións dendríticas.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M26 24 L14 14 M22 34 L10 38 M32 18 L28 7 M38 24 L48 14 M36 38 L78 78 M70 78 L84 74 M76 72 L82 86" stroke="#7e22ce" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="30" r="13" fill="#c084fc" stroke="#6b21a8" stroke-width="2.5"/><circle cx="30" cy="30" r="5" fill="#4c1d95"/></svg>'},
-  {id:4,diff:2,t:28,scale:"10⁻¹ m · Órgano",name:"Cerebro",desc:"Hemisferios e circunvolucións corticais.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M28 68 C16 68 12 48 22 38 C20 22 38 16 48 22 C58 16 76 22 74 38 C84 48 80 68 68 68 C62 76 34 76 28 68 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="3"/><path d="M48 22 L48 72 M28 40 Q38 45 44 37 M68 40 Q58 45 52 37 M26 55 Q37 58 44 52 M70 55 Q59 58 52 52" stroke="#9d174d" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'},
-  {id:5,diff:2,t:26,scale:"1,75 m · Individuo",name:"Individuo (Einstein)",desc:"Retrato icónico co seu cabelo e bigote característicos.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><path d="M18 48 C10 26 30 14 48 20 C66 14 86 26 78 48" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><ellipse cx="48" cy="48" rx="21" ry="23" fill="#fed7aa" stroke="#d97706" stroke-width="2"/><circle cx="40" cy="45" r="2.8" fill="#1e293b"/><circle cx="56" cy="45" r="2.8" fill="#1e293b"/><path d="M36 56 Q48 51 60 56" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M26 84 Q48 70 70 84" fill="#334155"/></svg>'},
-  {id:6,diff:2,t:26,scale:"10⁴ m · Poboación",name:"Península do Grove",desc:"A silueta da península e a ponte da Toxa sobre o mar.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#7dd3fc"/><path d="M22 28 Q42 16 58 30 Q68 46 52 58 Q38 62 32 52 Q16 46 22 28 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><path d="M52 58 L74 76 L82 70" stroke="#fde047" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>'},
-  {id:7,diff:3,t:25,scale:"10⁶ m · País",name:"España",desc:"A Península Ibérica, Baleares e Canarias.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#e0f2fe"/><path d="M18 24 L66 22 L78 34 L62 62 L38 72 L20 64 L24 38 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><circle cx="80" cy="50" r="3.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="18" cy="80" r="3" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/></svg>'},
-  {id:8,diff:3,t:25,scale:"10⁷ m · Global",name:"Planeta Terra",desc:"O globo terráqueo coas masas continentais e océanos.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="38" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><path d="M28 26 Q42 20 50 32 Q44 46 32 42 Z M54 48 Q70 44 66 64 Q50 70 48 58 Z" fill="#22c55e"/><path d="M24 62 Q34 60 36 72 Z" fill="#4ade80"/></svg>'},
-  {id:9,diff:3,t:25,scale:"10¹³ m · Estelar",name:"Sistema Solar",desc:"O Sol central e as órbitas planetarias.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#0f172a"/><circle cx="48" cy="48" r="13" fill="#f59e0b"/><ellipse cx="48" cy="48" rx="25" ry="16" stroke="#64748b" stroke-width="1.3" fill="none"/><ellipse cx="48" cy="48" rx="37" ry="24" stroke="#64748b" stroke-width="1.3" fill="none"/><circle cx="72" cy="42" r="4" fill="#38bdf8"/><circle cx="16" cy="58" r="4.5" fill="#f87171"/></svg>'},
-  {id:10,diff:4,t:28,scale:"10²¹ m · Galáctico",name:"Vía Láctea",desc:"Galaxia espiral con núcleo brillante e brazos estelares.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#090d16"/><path d="M48 48 C54 38, 70 42, 66 56 C60 74, 30 74, 24 54 C18 30, 48 14, 72 30" stroke="#a855f7" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M48 48 C42 58, 26 54, 30 40 C36 22, 66 22, 72 42" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="48" cy="48" r="6" fill="#fef08a"/></svg>'},
-  {id:11,diff:4,t:30,scale:"10²⁶ m · Universo",name:"O Universo",desc:"Rede cósmica e estrelas luminosas no confín do espazo.",
-   svg:'<svg viewBox="0 0 96 96" width="90" height="90"><circle cx="48" cy="48" r="42" fill="#020617"/><circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="72" cy="22" r="2.2" fill="#38bdf8"/><circle cx="32" cy="72" r="2.5" fill="#f472b6"/><circle cx="74" cy="68" r="3.5" fill="#facc15"/><path d="M24 26 L48 48 L72 22 M32 72 L48 48 L74 68 M48 48 L66 78" stroke="#818cf8" stroke-width="1.6" opacity=".8"/><circle cx="48" cy="48" r="9" fill="#8b5cf6"/><circle cx="48" cy="48" r="4.5" fill="#ffffff"/></svg>'}
+  {id:1,diff:1,t:30,x:145,y:1310,rx:86,ry:50,theme:"grass",scale:"10⁻⁹ m · Molecular",name:"Illa do ADN",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><rect x="24" y="82" width="48" height="8" rx="4" fill="#64748b"/><path d="M32 14 C64 26, 64 38, 32 50 C64 62, 64 72, 32 80" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M64 14 C32 26, 32 38, 64 50 C32 62, 32 72, 64 80" stroke="#3b82f6" stroke-width="6" fill="none" stroke-linecap="round"/><line x1="39" y1="22" x2="57" y2="22" stroke="#facc15" stroke-width="3.5"/><line x1="39" y1="44" x2="57" y2="44" stroke="#f87171" stroke-width="3.5"/><line x1="39" y1="66" x2="57" y2="66" stroke="#34d399" stroke-width="3.5"/></svg>'},
+  {id:2,diff:1,t:30,x:365,y:1230,rx:84,ry:48,theme:"grass",scale:"10⁻⁶ m · Orgánulo",name:"Illa Mitocondria",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><ellipse cx="48" cy="48" rx="40" ry="23" transform="rotate(-22 48 48)" fill="#fb923c" stroke="#fff7ed" stroke-width="3"/><ellipse cx="48" cy="48" rx="33" ry="16" transform="rotate(-22 48 48)" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><path d="M22 57 Q32 42 38 52 T52 40 T68 36" stroke="#ea580c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'},
+  {id:3,diff:1,t:28,x:540,y:1110,rx:82,ry:48,theme:"grass",scale:"10⁻⁴ m · Celular",name:"Illa Neurona",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M26 24 L14 14 M22 34 L10 38 M32 18 L28 7 M38 24 L48 14 M36 38 L78 78 M70 78 L84 74 M76 72 L82 86" stroke="#f3e8ff" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="30" r="14" fill="#c084fc" stroke="#ffffff" stroke-width="2.5"/><circle cx="30" cy="30" r="5" fill="#4c1d95"/></svg>'},
+  {id:4,diff:2,t:28,x:340,y:995,rx:88,ry:50,theme:"forest",scale:"10⁻¹ m · Órgano",name:"Illa Cerebro",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M28 68 C16 68 12 48 22 38 C20 22 38 16 48 22 C58 16 76 22 74 38 C84 48 80 68 68 68 C62 76 34 76 28 68 Z" fill="#f9a8d4" stroke="#ffffff" stroke-width="2.5"/><path d="M48 22 L48 72 M28 40 Q38 45 44 37 M68 40 Q58 45 52 37 M26 55 Q37 58 44 52 M70 55 Q59 58 52 52" stroke="#9d174d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'},
+  {id:5,diff:2,t:26,x:145,y:880,rx:84,ry:48,theme:"forest",scale:"1,75 m · Individuo",name:"Illa Einstein",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><path d="M18 48 C10 26 30 14 48 20 C66 14 86 26 78 48" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/><ellipse cx="48" cy="48" rx="21" ry="23" fill="#fed7aa" stroke="#d97706" stroke-width="2"/><circle cx="40" cy="45" r="2.8" fill="#1e293b"/><circle cx="56" cy="45" r="2.8" fill="#1e293b"/><path d="M36 56 Q48 51 60 56" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M26 84 Q48 70 70 84" fill="#334155"/></svg>'},
+  {id:6,diff:2,t:26,x:355,y:765,rx:88,ry:50,theme:"sand",scale:"10⁴ m · Poboación",name:"Illa do Grove",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/><path d="M22 28 Q42 16 58 30 Q68 46 52 58 Q38 62 32 52 Q16 46 22 28 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><path d="M52 58 L74 76 L82 70" stroke="#fde047" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>'},
+  {id:7,diff:3,t:25,x:535,y:645,rx:86,ry:48,theme:"sand",scale:"10⁶ m · País",name:"Illa España",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#e0f2fe" stroke="#fff" stroke-width="2.5"/><path d="M18 24 L66 22 L78 34 L62 62 L38 72 L20 64 L24 38 Z" fill="#facc15" stroke="#a16207" stroke-width="2.5"/><circle cx="80" cy="50" r="3.5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><circle cx="18" cy="80" r="3" fill="#facc15" stroke="#a16207" stroke-width="1.5"/></svg>'},
+  {id:8,diff:3,t:25,x:320,y:530,rx:88,ry:50,theme:"rock",scale:"10⁷ m · Global",name:"Illa Terra",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="38" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/><path d="M28 26 Q42 20 50 32 Q44 46 32 42 Z M54 48 Q70 44 66 64 Q50 70 48 58 Z" fill="#22c55e"/><path d="M24 62 Q34 60 36 72 Z" fill="#4ade80"/></svg>'},
+  {id:9,diff:3,t:25,x:145,y:405,rx:86,ry:48,theme:"rock",scale:"10¹³ m · Estelar",name:"Illa Sistema Solar",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#0f172a" stroke="#fff" stroke-width="2.5"/><circle cx="48" cy="48" r="13" fill="#f59e0b"/><ellipse cx="48" cy="48" rx="25" ry="16" stroke="#94a3b8" stroke-width="1.4" fill="none"/><ellipse cx="48" cy="48" rx="37" ry="24" stroke="#94a3b8" stroke-width="1.4" fill="none"/><circle cx="72" cy="42" r="4" fill="#38bdf8"/><circle cx="16" cy="58" r="4.5" fill="#f87171"/></svg>'},
+  {id:10,diff:4,t:28,x:370,y:270,rx:90,ry:50,theme:"cosmic",scale:"10²¹ m · Galáctico",name:"Illa Vía Láctea",
+   svg:'<svg viewBox="0 0 96 96" width="60" height="60"><circle cx="48" cy="48" r="40" fill="#090d16" stroke="#c084fc" stroke-width="2.5"/><path d="M48 48 C54 38, 70 42, 66 56 C60 74, 30 74, 24 54 C18 30, 48 14, 72 30" stroke="#c084fc" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M48 48 C42 58, 26 54, 30 40 C36 22, 66 22, 72 42" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="48" cy="48" r="6" fill="#fef08a"/></svg>'},
+  {id:11,diff:4,t:30,x:340,y:115,rx:112,ry:58,theme:"castle",scale:"10²⁶ m · Universo",name:"Illa do Universo",
+   svg:'<svg viewBox="0 0 96 96" width="64" height="64"><circle cx="48" cy="48" r="40" fill="#020617" stroke="#facc15" stroke-width="3"/><circle cx="24" cy="26" r="3" fill="#fff"/><circle cx="72" cy="22" r="2.2" fill="#38bdf8"/><circle cx="32" cy="72" r="2.5" fill="#f472b6"/><circle cx="74" cy="68" r="3.5" fill="#facc15"/><path d="M24 26 L48 48 L72 22 M32 72 L48 48 L74 68 M48 48 L66 78" stroke="#818cf8" stroke-width="1.8"/><circle cx="48" cy="48" r="9" fill="#8b5cf6"/><circle cx="48" cy="48" r="4.5" fill="#ffffff"/></svg>'}
 ];
 
+// ================= CONSTRUCIÓN DO MAPA OVERWORLD =================
+function buildOverworldSVG(){
+  var svg=$("overworld-svg");
+  var themes={
+    grass:{top:"#4ade80",edge:"#16a34a",cliff:"#b45309",cliffDark:"#78350f"},
+    forest:{top:"#22c55e",edge:"#15803d",cliff:"#92400e",cliffDark:"#652b09"},
+    sand:{top:"#fde047",edge:"#eab308",cliff:"#b45309",cliffDark:"#78350f"},
+    rock:{top:"#cbd5e1",edge:"#94a3b8",cliff:"#64748b",cliffDark:"#334155"},
+    cosmic:{top:"#a855f7",edge:"#7e22ce",cliff:"#4c1d95",cliffDark:"#2e1065"},
+    castle:{top:"#facc15",edge:"#ca8a04",cliff:"#991b1b",cliffDark:"#450a0a"}
+  };
+
+  var out='';
+  // Ondas decorativas no mar
+  for(var wy=70;wy<1400;wy+=95){
+    for(var wx=40;wx<640;wx+=130){
+      var ox = wx + ((wy/95)%2)*55;
+      out+='<path d="M'+ox+' '+wy+' Q'+(ox+14)+' '+(wy-5)+' '+(ox+28)+' '+wy+'" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    }
+  }
+
+  // Caminos / Pontes entre islas
+  for(var i=0;i<ISLANDS.length-1;i++){
+    var a=ISLANDS[i], b=ISLANDS[i+1];
+    var lit = (b.id <= ST.unlockedIsland);
+    var mx = (a.x+b.x)/2, my = (a.y+b.y)/2 - 14;
+    // Sombra de puente en el agua
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="rgba(15,23,42,0.4)" stroke-width="18" fill="none" stroke-linecap="round"/>';
+    // Tablero del puente / camino
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(lit?'#f59e0b':'#64748b')+'" stroke-width="12" fill="none" stroke-linecap="round"/>';
+    // Traviesas de madera del puente
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(lit?'#fef3c7':'#94a3b8')+'" stroke-width="10" stroke-dasharray="4 8" fill="none"/>';
+  }
+
+  // Cada isla con espuma de mar, acantilado 3D y superficie
+  ISLANDS.forEach(function(isl){
+    var th=themes[isl.theme];
+    var unlocked = isl.id <= ST.unlockedIsland;
+    // Espuma blanca alrededor de la isla
+    out+='<ellipse cx="'+isl.x+'" cy="'+(isl.y+12)+'" rx="'+(isl.rx+12)+'" ry="'+(isl.ry+9)+'" fill="rgba(255,255,255,0.28)"/>';
+    // Base del acantilado 3D
+    out+='<path d="M'+(isl.x-isl.rx)+' '+isl.y+' L'+(isl.x-isl.rx+6)+' '+(isl.y+26)+' A'+(isl.rx-6)+' '+isl.ry+' 0 0 0 '+(isl.x+isl.rx-6)+' '+(isl.y+26)+' L'+(isl.x+isl.rx)+' '+isl.y+' Z" fill="'+th.cliff+'" stroke="'+th.cliffDark+'" stroke-width="2.5"/>';
+    // Líneas verticales de roca en el acantilado
+    for(var k=-2;k<=2;k++){
+      var lx=isl.x + k*(isl.rx*0.32);
+      out+='<line x1="'+lx+'" y1="'+(isl.y+isl.ry*0.65)+'" x2="'+lx+'" y2="'+(isl.y+isl.ry*0.65+18)+'" stroke="'+th.cliffDark+'" stroke-width="2" opacity="0.65"/>';
+    }
+    // Superficie superior de la isla
+    out+='<ellipse cx="'+isl.x+'" cy="'+isl.y+'" rx="'+isl.rx+'" ry="'+isl.ry+'" fill="'+th.top+'" stroke="'+th.edge+'" stroke-width="3.5"/>';
+    // Punto / baldosa donde se posa la figura
+    out+='<ellipse cx="'+isl.x+'" cy="'+(isl.y+4)+'" rx="26" ry="13" fill="'+(unlocked?'#fef08a':'#475569')+'" stroke="'+(unlocked?'#ca8a04':'#1e293b')+'" stroke-width="2.5"/>';
+
+    // Detalles decorativos de cada isla (arbolitos, rocas, castillo final)
+    if(isl.theme==="grass"||isl.theme==="forest"){
+      out+='<circle cx="'+(isl.x-isl.rx*0.58)+'" cy="'+(isl.y-8)+'" r="10" fill="#15803d"/><circle cx="'+(isl.x-isl.rx*0.58)+'" cy="'+(isl.y-12)+'" r="8" fill="#22c55e"/>';
+      out+='<circle cx="'+(isl.x+isl.rx*0.58)+'" cy="'+(isl.y-4)+'" r="9" fill="#15803d"/><circle cx="'+(isl.x+isl.rx*0.58)+'" cy="'+(isl.y-8)+'" r="7" fill="#4ade80"/>';
+    }else if(isl.theme==="rock"||isl.theme==="sand"){
+      out+='<polygon points="'+(isl.x-isl.rx*0.58)+','+(isl.y+2)+' '+(isl.x-isl.rx*0.48)+','+(isl.y-16)+' '+(isl.x-isl.rx*0.38)+','+(isl.y+2)+'" fill="#78716c" stroke="#44403c" stroke-width="1.5"/>';
+      out+='<polygon points="'+(isl.x+isl.rx*0.42)+','+(isl.y+4)+' '+(isl.x+isl.rx*0.52)+','+(isl.y-14)+' '+(isl.x+isl.rx*0.62)+','+(isl.y+4)+'" fill="#78716c" stroke="#44403c" stroke-width="1.5"/>';
+    }else if(isl.theme==="castle"){
+      // Torres finales
+      out+='<rect x="'+(isl.x-72)+'" y="'+(isl.y-28)+'" width="18" height="26" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>';
+      out+='<polygon points="'+(isl.x-75)+','+(isl.y-28)+' '+(isl.x-63)+','+(isl.y-42)+' '+(isl.x-51)+','+(isl.y-28)+'" fill="#facc15"/>';
+      out+='<rect x="'+(isl.x+54)+'" y="'+(isl.y-28)+'" width="18" height="26" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>';
+      out+='<polygon points="'+(isl.x+51)+','+(isl.y-28)+' '+(isl.x+63)+','+(isl.y-42)+' '+(isl.x+75)+','+(isl.y-28)+'" fill="#facc15"/>';
+    }
+  });
+
+  svg.innerHTML=out;
+}
+
+var selectedIslandIdx=0;
+var duduMapPos={x:ISLANDS[0].x,y:ISLANDS[0].y};
+var walkAnimId=null;
+
+function placeDuduOnIsland(idx,animateFromIdx){
+  var walker=$("map-dudu-walker");
+  walker.innerHTML=getDuduSVG("happy",true);
+  var target=ISLANDS[idx];
+  var vp=$("map-viewport");
+
+  if(animateFromIdx!==undefined && animateFromIdx!==idx){
+    var start=ISLANDS[animateFromIdx];
+    var mx=(start.x+target.x)/2, my=(start.y+target.y)/2 - 14;
+    var t=0;
+    walker.classList.add("walking");
+    if(walkAnimId) cancelAnimationFrame(walkAnimId);
+    function step(){
+      t+=0.018;
+      if(t>=1){
+        t=1;
+        walker.classList.remove("walking");
+      }
+      // Curva cuadrática siguiendo exactamente el puente
+      var u=1-t;
+      var cx = u*u*start.x + 2*u*t*mx + t*t*target.x;
+      var cy = u*u*start.y + 2*u*t*my + t*t*target.y;
+      walker.style.left=cx+"px";
+      walker.style.top=cy+"px";
+      vp.scrollTop = cy - vp.clientHeight*0.55;
+      if(t<1) walkAnimId=requestAnimationFrame(step);
+    }
+    step();
+  }else{
+    walker.classList.remove("walking");
+    walker.style.left=target.x+"px";
+    walker.style.top=target.y+"px";
+    setTimeout(function(){
+      vp.scrollTop = target.y - vp.clientHeight*0.55;
+    },30);
+  }
+}
+
+function selectIslandOnMap(idx,walkFromIdx){
+  selectedIslandIdx=idx;
+  var isl=ISLANDS[idx];
+  $("selected-island-title").textContent="Illa "+isl.id+" · "+isl.name;
+  $("selected-island-desc").textContent=isl.scale+" · 15 preguntas · ❤️❤️❤️ 3 vidas · "+ST.xp+" XP";
+  placeDuduOnIsland(idx,walkFromIdx);
+}
+
+function openCampaignMap(walkFromIdx){
+  curMode=-1;
+  buildOverworldSVG();
+  var layer=$("map-nodes-layer");
+  layer.innerHTML="";
+
+  ISLANDS.forEach(function(isl,idx){
+    var unlocked = isl.id <= ST.unlockedIsland;
+    var isCurrent = isl.id === ST.unlockedIsland;
+    var stars = ST.islandStars[isl.id] || 0;
+
+    var btn=document.createElement("button");
+    btn.className="island-node "+(unlocked?"unlocked":"locked")+(isCurrent?" current":"");
+    btn.disabled=!unlocked;
+    btn.style.left=isl.x+"px";
+    btn.style.top=(isl.y-12)+"px";
+
+    var starStr = "";
+    for(var s=0;s<3;s++) starStr += s<stars ? "⭐" : "☆";
+
+    btn.innerHTML=
+      '<div class="node-fig">'+isl.svg+'</div>'+
+      '<div class="node-banner">'+isl.id+'. '+isl.name.replace("Illa ","")+'</div>'+
+      '<div class="node-stars">'+(unlocked?starStr:'🔒')+'</div>';
+
+    btn.onclick=function(){
+      if(selectedIslandIdx===idx){
+        startIsland(idx);
+      }else{
+        var prev=selectedIslandIdx;
+        selectIslandOnMap(idx,prev);
+      }
+    };
+    layer.appendChild(btn);
+  });
+
+  showView("campaign-map");
+  var targetIdx = Math.min(ST.unlockedIsland-1, ISLANDS.length-1);
+  selectIslandOnMap(targetIdx, walkFromIdx);
+}
+
+$("enter-island-btn").onclick=function(){ startIsland(selectedIslandIdx); };
+$("back-home").onclick=function(){ showView("home"); };
+$("rst").onclick=function(){
+  if(confirm("Seguro que queres reiniciar todo o progreso das illas e a XP?")){
+    ST={xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
+    save(ST);updateHUD();openCampaignMap();
+  }
+};
+
+// ================= BANCO DE PREGUNTAS =================
 var DIFF_LV=[
   {n:"Nivel 1 · Básico",e:"🌱",d:"Conceptos clave da célula e biomoléculas",t:30},
   {n:"Nivel 2 · Medio",e:"🔬",d:"Relacionar procesos metabólicos e xenéticos",t:25},
@@ -548,7 +777,6 @@ var DIFF_LV=[
   {n:"Nivel 4 · Experto",e:"🏆",d:"Razoamento con datos estilo PAU",t:30}
 ];
 
-// ================= BANCO DE PREGUNTAS =================
 var Q=[
 [1,"Segundo a teoría celular, toda célula orixínase a partir de…","outra célula preexistente","materia inerte","un virus","unha cápsida","Terceiro postulado da teoría celular. [CiUG 2023]"],
 [1,"Que par de estruturas aparece en células vexetais e non en animais?","Parede celular e cloroplastos","Parede celular e mitocondrias","Núcleo e ribosomas","Membrana e ribosomas","[CiUG 2023]"],
@@ -795,7 +1023,7 @@ var GEN=[
 ];
 
 // ================= ESTADO E PERSISTENCIA =================
-var K="xogopau_v3";
+var K="xogopau_v4";
 function load(){
   try{
     var raw=localStorage.getItem(K);
@@ -822,10 +1050,10 @@ function updateHUD(){
   var info=getRankInfo(),cur=info.cur,next=info.next;
   $("hud-icon").textContent=cur.e;
   $("hud-rank").textContent="Insignia: "+cur.n;
-  $("hud-sub").textContent="Escala "+ST.unlockedIsland+" de "+ISLANDS.length+" desbloqueada";
+  $("hud-sub").textContent="Illa "+ST.unlockedIsland+" de "+ISLANDS.length+" desbloqueada";
   $("hud-xp").textContent=ST.xp+" XP";
   if(next){
-    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Escala 11" : "";
+    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Illa 11" : "";
     $("hud-next").textContent="Seguinte ("+next.n+"): "+next.xp+" XP"+reqNote;
     var prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
     $("hud-bar").style.width=pct+"%";
@@ -844,7 +1072,7 @@ function showView(id){
 function renderHome(){
   var hm=$("hm");hm.innerHTML="";
   var items=[
-    ["🧬","Modo Campaña (11 Escalas)","Do ADN e a mitocondria ata a Terra e o Universo",function(){openCampaignMap();}],
+    ["🗺️","Modo Campaña (Arquipélago de 11 Illas)","Percorre o mapa do mar con Dudu desde a Illa do ADN ata o Universo",function(){openCampaignMap();}],
     ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP",function(){openDiffMenu(99,"Proba Rápida");}],
     ["📚","Repaso por Bloques","Escolle un tema específico",function(){
       hm.innerHTML='<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>';
@@ -863,50 +1091,7 @@ function renderHome(){
   });
 }
 
-// ================= CAMPAÑA =================
 var curMode=-1, curIslandIdx=0, curDiffIdx=0;
-
-function openCampaignMap(){
-  curMode=-1;
-  var listEl=$("islands-list");listEl.innerHTML="";
-  ISLANDS.forEach(function(isl,idx){
-    var unlocked = isl.id <= ST.unlockedIsland;
-    var isCurrent = isl.id === ST.unlockedIsland;
-    var stars = ST.islandStars[isl.id] || 0;
-
-    if(idx>0){
-      var conn=document.createElement("div");
-      conn.className="trail-connector"+(unlocked?" lit":"");
-      listEl.appendChild(conn);
-    }
-
-    var stop=document.createElement("button");
-    stop.className="figure-stop "+(unlocked?"unlocked":"locked")+(isCurrent?" current":"");
-    stop.disabled=!unlocked;
-    var statusTxt = stars>0 ? "⭐".repeat(stars) + " ("+stars+"/3 vidas)" : (unlocked ? "▶ Xogar esta escala" : "🔒 Supera a anterior");
-    stop.innerHTML=
-      '<div class="sculpture">'+(unlocked ? isl.svg : '<span style="font-size:2rem">🔒</span>')+'</div>'+
-      '<div class="figure-meta">'+
-        '<span class="figure-scale">'+isl.scale+'</span>'+
-        '<span class="figure-title">'+isl.name+'</span>'+
-        '<span class="figure-desc">'+isl.desc+'</span>'+
-        '<span class="figure-status">'+statusTxt+'</span>'+
-      '</div>';
-    stop.onclick=function(){startIsland(idx);};
-    listEl.appendChild(stop);
-  });
-  $("camp-stats").textContent="Progreso: "+ST.unlockedIsland+"/"+ISLANDS.length+" escalas · "+ST.xp+" XP";
-  showView("campaign-map");
-}
-
-$("back-home").onclick=function(){showView("home");};
-$("rst").onclick=function(){
-  if(confirm("Seguro que queres reiniciar todo o progreso das escalas e a XP?")){
-    ST={xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
-    save(ST);updateHUD();openCampaignMap();
-  }
-};
-
 function openDiffMenu(mode,title){
   curMode=mode;
   $("mtitle").textContent=title;
@@ -1076,7 +1261,7 @@ function processResult(isOk,userAns,rightAns){
   if(hearts<=0){
     $("next-btn").textContent="Ver resultado (0 corazóns) →";
   }else if(qi===14){
-    $("next-btn").textContent="Finalizar nivel 🎉";
+    $("next-btn").textContent="Finalizar illa 🎉";
   }else{
     $("next-btn").textContent="Seguinte pregunta →";
   }
@@ -1092,12 +1277,15 @@ $("next-btn").onclick=function(){
   }
 };
 
+var justUnlockedFromIdx = undefined;
+
 function finishQuiz(){
   clearInterval(ti);
   hideDuduReaction();
   var passed = (hearts>0 && qi===14);
   var levelBonusXP=0;
   var unlockedMsg="";
+  justUnlockedFromIdx = undefined;
 
   if(passed){
     levelBonusXP = sessionXP * 2;
@@ -1110,7 +1298,8 @@ function finishQuiz(){
       if(hearts > prevStars) ST.islandStars[isl.id] = hearts;
       if(isl.id >= ST.unlockedIsland && ST.unlockedIsland < ISLANDS.length){
         ST.unlockedIsland = isl.id + 1;
-        unlockedMsg = "🔓 Desbloqueaches: "+ISLANDS[curIslandIdx+1].name+"!";
+        justUnlockedFromIdx = curIslandIdx;
+        unlockedMsg = "🔓 Desbloqueaches a "+ISLANDS[curIslandIdx+1].name+"! Mira como Dudu camiña ata ela no mapa.";
       }
       if(isl.id === ISLANDS.length){
         ST.finalBeat = true;
@@ -1126,7 +1315,7 @@ function finishQuiz(){
   showView("end");
   $("sc").textContent=correctCount+" / 15 acertos";
   $("msg").textContent = passed 
-    ? "Superaches "+quizTitle+" conservando "+hearts+" ❤️! "+unlockedMsg
+    ? "Superaches a "+quizTitle+" conservando "+hearts+" ❤️! "+unlockedMsg
     : "Perdiches os 3 corazóns na pregunta "+(qi+1)+". Volve intentalo!";
 
   $("xp-summary").innerHTML=
@@ -1144,7 +1333,15 @@ function finishQuiz(){
 
 $("rs").onclick=function(){ curMode===-1 ? startIsland(curIslandIdx) : startFreeQuiz(curDiffIdx); };
 $("mn").onclick=function(){clearInterval(ti); curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);};
-$("again").onclick=function(){ curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);};
+$("again").onclick=function(){
+  if(curMode===-1){
+    var from=justUnlockedFromIdx;
+    justUnlockedFromIdx=undefined;
+    openCampaignMap(from);
+  }else{
+    openDiffMenu(curMode,$("mtitle").textContent);
+  }
+};
 
 updateHUD();
 renderHome();
