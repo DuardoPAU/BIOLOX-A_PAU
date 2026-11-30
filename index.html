@@ -254,7 +254,7 @@ button{font:inherit;cursor:pointer;color:var(--tx)}
 .island-node{
   position:absolute;
   transform:translate(-50%,-56%);
-  width:118px;
+  width:126px;
   background:transparent;
   border:0;
   padding:0;
@@ -304,7 +304,7 @@ button{font:inherit;cursor:pointer;color:var(--tx)}
   border:1.5px solid rgba(148,163,184,.45);
   border-radius:8px;
   padding:2px 7px;
-  font-size:.64rem;
+  font-size:.63rem;
   font-weight:800;
   line-height:1.15;
   text-align:center;
@@ -474,7 +474,7 @@ small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:
       <div class="rank-icon" id="hud-icon">⚛️</div>
       <div>
         <div id="hud-rank">Insignia: Átomo</div>
-        <div style="font-size:.72rem;color:var(--mu);font-weight:600" id="hud-sub">Mundo 1/11 activo</div>
+        <div style="font-size:.72rem;color:var(--mu);font-weight:600" id="hud-sub">Arquipélago listo</div>
       </div>
     </div>
 
@@ -483,7 +483,7 @@ small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:
       <div class="xp-bar"><i id="hud-bar" style="width:0%"></i></div>
     </div>
 
-    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/11</div>
+    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/66</div>
   </div>
 
   <div class="hero">
@@ -496,12 +496,12 @@ small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:
     <div id="hm" style="margin-top:12px"></div>
   </div>
 
-  <!-- MAPA DE CAMPAÑA CON 11 MUNDOS 3D ISOMÉTRICOS -->
+  <!-- MAPA DE CAMPAÑA CON 11 MUNDOS TEMÁTICOS POR BLOQUE / MODO -->
   <div class="card" id="campaign-map" hidden>
     <div class="map-header-bar">
       <div>
-        <strong style="font-size:1rem;color:#67e8f9">🗺️ Arquipélago de 11 Mundos Biolóxicos</strong>
-        <span style="font-size:.76rem;color:var(--mu);margin-left:8px">Cruza pontes, rompe a néboa e colecciona reliquias</span>
+        <strong style="font-size:1rem;color:#67e8f9" id="map-title-heading">🗺️ Arquipélago de 11 Mundos</strong>
+        <span style="font-size:.76rem;color:var(--mu);margin-left:8px" id="map-subtitle-heading">Cruza pontes, rompe a néboa e colecciona reliquias</span>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="map-legend">
@@ -524,28 +524,18 @@ small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:
     <div class="mission-dock">
       <div style="flex:1;min-width:240px">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="font-weight:900;font-size:.96rem" id="selected-island-title">Mundo 1 · Illa do ADN</span>
-          <span class="mission-badge-pill" id="selected-island-relic">🏅 Reliquia: Dobre Hélice Áurea</span>
+          <span style="font-weight:900;font-size:.96rem" id="selected-island-title">Illa 1</span>
+          <span class="mission-badge-pill" id="selected-island-relic">🏅 Reliquia</span>
         </div>
         <div style="font-size:.78rem;color:var(--mu);margin-top:3px" id="selected-island-desc">
-          Dobre hélice xigante, moléculas e laboratorios · 15 preguntas · ❤️❤️❤️ 3 vidas
+          15 preguntas · ❤️❤️❤️ 3 vidas
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="chip" id="rst" title="Reiniciar aventura">↻ Reiniciar</button>
+        <button class="chip" id="rst" title="Reiniciar progresión deste mapa">↻ Reiniciar mapa</button>
         <button class="go" id="enter-island-btn">Cruzar porta da illa ▶</button>
       </div>
     </div>
-  </div>
-
-  <!-- MENÚ DIFICULTADE -->
-  <div class="card" id="menu" hidden style="max-width:760px;margin:0 auto 14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <strong id="mtitle" style="font-size:1.05rem;color:#67e8f9">Dificultade</strong>
-      <button class="chip" id="back">← Portada</button>
-    </div>
-    <p style="font-size:.84rem;color:var(--mu);margin:6px 0 12px">15 preguntas · ❤️❤️❤️ 3 vidas · Suma XP e insignias.</p>
-    <div id="lvs"></div>
   </div>
 
   <!-- PANTALLA DE PREGUNTAS (MISIÓN) -->
@@ -570,7 +560,7 @@ small{color:var(--mu);display:block;margin-top:14px;font-size:.76rem;text-align:
 
     <p style="margin:16px 0 0;border-top:1px solid rgba(125,211,252,.16);padding-top:10px">
       <button class="chip" id="rs">↻ Reiniciar misión</button>
-      <button class="chip" id="mn">☰ Abandonar misión</button>
+      <button class="chip" id="mn">☰ Volver ao mapa de illas</button>
     </p>
   </div>
 
@@ -770,65 +760,137 @@ var RANKS=[
   {n:"Premio Nobel",e:"🏅",xp:4800,needFinalIsland:true}
 ];
 
-// ================= 11 MUNDOS DIFERENTES EN UNA SOLA PANTALLA (1120x560) =================
-// Cada mundo tiene su propio escenario tridimensional, entorno, elementos animados y reliquia
-var ISLANDS=[
-  {
-    id:1, diff:1, t:30, x:105, y:455, rx:72, ry:31,
-    name:"Illa do ADN", icon:"🧬", relic:"Dobre Hélice Áurea",
-    desc:"Dobre hélice xigante, bases nitroxenadas e laboratorios moleculares"
-  },
-  {
-    id:2, diff:1, t:30, x:275, y:475, rx:72, ry:31,
-    name:"Illa Mitocondria", icon:"🔥", relic:"Crista Enerxética",
-    desc:"Escenario mitocondrial con membrana externa, cristas pregadas e ATP"
-  },
-  {
-    id:3, diff:1, t:28, x:455, y:435, rx:72, ry:31,
-    name:"Illa Neurona", icon:"⚡", relic:"Sinapse Lumínica",
-    desc:"Rede de axóns, dendritas, impulsos eléctricos e vesículas sinápticas"
-  },
-  {
-    id:4, diff:2, t:28, x:645, y:470, rx:74, ry:32,
-    name:"Illa Cerebro", icon:"🧠", relic:"Córtex Sabio",
-    desc:"Hemisferios cerebrais como relevo con lóbulos, circunvolucións e luz"
-  },
-  {
-    id:5, diff:2, t:26, x:840, y:430, rx:74, ry:32,
-    name:"Illa Einstein", icon:"🧪", relic:"Matraz da Relatividade",
-    desc:"Laboratorio científico e experimento xenético cun volcán activo"
-  },
-  {
-    id:6, diff:2, t:26, x:965, y:285, rx:72, ry:31,
-    name:"Illa do Grove", icon:"🐚", relic:"Cuncha das Rías",
-    desc:"Poboación costeira galega con bateas, ondas e fauna mariña"
-  },
-  {
-    id:7, diff:3, t:25, x:775, y:275, rx:74, ry:32,
-    name:"Illa España", icon:"🏛️", relic:"Mapa Ibérico",
-    desc:"Relevo peninsular con mesetas, cordilleiras, ríos e faros costeiros"
-  },
-  {
-    id:8, diff:3, t:25, x:565, y:295, rx:76, ry:33,
-    name:"Illa Terra", icon:"🌍", relic:"Esfera Biosfera",
-    desc:"Continentes verdes, océanos azuis, nubes e atmosfera viva"
-  },
-  {
-    id:9, diff:3, t:25, x:345, y:265, rx:74, ry:32,
-    name:"Illa Sistema Solar", icon:"🪐", relic:"Anel Estelar",
-    desc:"Órbitas planetarias, aneis de po, lúas e cráteres iluminados"
-  },
-  {
-    id:10, diff:4, t:28, x:155, y:145, rx:76, ry:33,
-    name:"Illa Vía Láctea", icon:"🌌", relic:"Núcleo Galáctico",
-    desc:"Brazos espirais de estrelas, nebulosas e cúmulos brillantes"
-  },
-  {
-    id:11, diff:4, t:30, x:585, y:120, rx:90, ry:37,
-    name:"Illa do Universo", icon:"✨", relic:"Coroa Cósmica",
-    desc:"Cume cósmico con constelacións, supernovas e horizonte estelar"
-  }
+// ================= COORDENADAS DO ARQUIPÉLAGO (1120x560) =================
+var COORDS=[
+  {x:105, y:455, rx:72, ry:31},
+  {x:275, y:475, rx:72, ry:31},
+  {x:455, y:435, rx:72, ry:31},
+  {x:645, y:470, rx:74, ry:32},
+  {x:840, y:430, rx:74, ry:32},
+  {x:965, y:285, rx:72, ry:31},
+  {x:775, y:275, rx:74, ry:32},
+  {x:565, y:295, rx:76, ry:33},
+  {x:345, y:265, rx:74, ry:32},
+  {x:155, y:145, rx:76, ry:33},
+  {x:585, y:120, rx:90, ry:37}
 ];
+
+var BK=["Biomoléculas","Célula","Metabolismo e Xenética","Microbioloxía","Inmunoloxía"];
+
+// 11 illas con nomes icónicos e potentes por cada bloque temático e para a campaña xeral
+var BLOCK_ISLANDS={
+  // Bloque 0: Biomoléculas
+  0:[
+    {name:"Illa Carbono",icon:"⚛️",relic:"Esqueleto de Carbono",desc:"Enlace covalente, cadeas e química da vida",theme:"dna"},
+    {name:"Illa Auga",icon:"💧",relic:"Gota Tampón",desc:"Pontes de hidróxeno, disolvente universal e tampóns",theme:"water"},
+    {name:"Illa Glicosa",icon:"🍬",relic:"Anel Enerxético",desc:"Monosacáridos, poder redutor e enerxía rápida",theme:"sugar"},
+    {name:"Illa Colesterol",icon:"🟡",relic:"Nucleo Esteroide",desc:"Lípidos insaponificables, fluidez e esteroides",theme:"steroid"},
+    {name:"Illa Celulosa",icon:"🌾",relic:"Fibra Ríxida",desc:"Polisacáridos estruturais, enlaces β(1→4) e parede",theme:"polysac"},
+    {name:"Illa Ácido Graxo",icon:"🛢️",relic:"Cadea Insaturada",desc:"Saturados vs. insaturados, punto de fusión e anfipaticidade",theme:"lipid"},
+    {name:"Illa Insulina",icon:"🧪",relic:"Péptido Regulador",desc:"Aminoácidos, enlace peptídico e hormonas proteicas",theme:"amino"},
+    {name:"Illa Hemoglobina",icon:"🧶",relic:"Cuaternaria de Ferro",desc:"Estruturas proteicas, grupos prostéticos e desnaturalización",theme:"protein"},
+    {name:"Illa Catalase",icon:"⚙️",relic:"Centro Activo",desc:"Enzimas, Km, Vmax e inhibición competitiva",theme:"enzyme"},
+    {name:"Illa ATP",icon:"🔋",relic:"Triplete de Fosfato",desc:"Nucleótidos, moeda enerxética e fosforilación",theme:"nucleotide"},
+    {name:"Illa Dobre Hélice",icon:"🧬",relic:"Código da Vida",desc:"ADN, ARN, complementariedade de bases e xenética molecular",theme:"dna"}
+  ],
+  // Bloque 1: Célula
+  1:[
+    {name:"Illa Hooke",icon:"🔬",relic:"Lente de Cortiza",desc:"Teoría celular e orixe das células",theme:"cellTheory"},
+    {name:"Illa Mosaico Fluído",icon:"🧱",relic:"Bicapa Lipídica",desc:"Membrana plasmática, transporte e osmose",theme:"membrane"},
+    {name:"Illa Parede Celular",icon:"🌿",relic:"Armadura Vexetal",desc:"Cubertas celulares, plasmodesmos e turxencia",theme:"wall"},
+    {name:"Illa Citoesqueleto",icon:"🕸️",relic:"Raíl de Actina",desc:"Microtúbulos, microfilamentos, cilios e flaxelos",theme:"cytoskeleton"},
+    {name:"Illa Retículo",icon:"🏭",relic:"Labirinto Rugoso",desc:"Ribosomas, RER, REL e síntese/detoxificación",theme:"er"},
+    {name:"Illa Golgi",icon:"📦",relic:"Sacos de Clatrina",desc:"Maduración, glicosilación e tráfico vesicular",theme:"golgi"},
+    {name:"Illa Lisosoma",icon:"🫧",relic:"Bomba Hidrolítica",desc:"Dixestión intracelular, autofaxia e peroxisomas",theme:"lysosome"},
+    {name:"Illa Mitocondria",icon:"🔥",relic:"Crista Eléctrica",desc:"Matriz, cristas, lanzadeiras e respiración celular",theme:"mito"},
+    {name:"Illa Cloroplasto",icon:"☀️",relic:"Tilacoide Solar",desc:"Fotosíntese, clorofila, estroma e endosimbiose",theme:"chloro"},
+    {name:"Illa Nucléolo",icon:"🎯",relic:"Fábrica Ribosómica",desc:"Núcleo, cromatina, poros nucleares e cromosomas",theme:"nucleus"},
+    {name:"Illa Mitose",icon:"♻️",relic:"Fuso Cromático",desc:"Ciclo celular, puntos de control, mitose e meiose",theme:"cycle"}
+  ],
+  // Bloque 2: Metabolismo e Xenética
+  2:[
+    {name:"Illa Redox",icon:"⚡",relic:"Fluxo de Electróns",desc:"Catabolismo, anabolismo, ATP e coencimas",theme:"atp"},
+    {name:"Illa Piruvato",icon:"🍯",relic:"Encrucillada Citólica",desc:"Glicólise, balance enerxético e fermentacións",theme:"glycolysis"},
+    {name:"Illa Krebs",icon:"🔄",relic:"Ciclo do Citrato",desc:"Matriz mitocondrial, acetil-CoA e poder redutor",theme:"krebs"},
+    {name:"Illa Quimiosmose",icon:"🌊",relic:"Turbina de Protóns",desc:"Cadea respiratoria, gradiente de H⁺ e ATP sintase",theme:"respChain"},
+    {name:"Illa Fotólise",icon:"🌅",relic:"Faísca Fotónica",desc:"Fase luminosa, fotosistemas e produción de O₂",theme:"lightPhase"},
+    {name:"Illa Rubisco",icon:"🍃",relic:"Fixación de Carbono",desc:"Ciclo de Calvin, CO₂ e síntese de materia orgánica",theme:"calvin"},
+    {name:"Illa Okazaki",icon:"🧲",relic:"Forquita de Réplica",desc:"Replicación semiconservativa, ADN polimerase e ligase",theme:"replication"},
+    {name:"Illa Spliceosoma",icon:"✍️",relic:"Edición de Exóns",desc:"Transcrición, ARN polimerases e maduración do ARNm",theme:"transcription"},
+    {name:"Illa Codón",icon:"🗝️",relic:"Triplete Mestre",desc:"Código xenético, anticodóns e dexeneración",theme:"geneticCode"},
+    {name:"Illa Ribosoma",icon:"🧵",relic:"Cadea Polipeptídica",desc:"Tradución, ARNt e síntese de proteínas",theme:"translation"},
+    {name:"Illa Mutación",icon:"💥",relic:"Salto Xenómico",desc:"Mutacións xénicas, cromosómicas e xenómicas",theme:"mutation"}
+  ],
+  // Bloque 3: Microbioloxía
+  3:[
+    {name:"Illa Bacilo",icon:"🦠",relic:"Espora de Ferro",desc:"Bacterias, parede celular, flaxelos e plásmidos",theme:"bacteria"},
+    {name:"Illa Extremófilo",icon:"🌊",relic:"Fonte Termal",desc:"Arqueas, microalgas e ambientes extremos",theme:"archaea"},
+    {name:"Illa Lévedo",icon:"🍄",relic:"Fermento Dourado",desc:"Fungos, fermentación alcohólica e biotecnoloxía",theme:"yeast"},
+    {name:"Illa Paramecio",icon:"🔬",relic:"Coroa de Cilios",desc:"Protozoos, microorganismos eucariotas e vectores",theme:"protozoa"},
+    {name:"Illa Bacteriófago",icon:"👾",relic:"Inxección Vírica",desc:"Virus, ciclo lítico e ciclo lisoxénico",theme:"virus"},
+    {name:"Illa Prión",icon:"🧬",relic:"Pregamento Rebelde",desc:"Retrovirus, transcritase inversa e proteínas priónicas",theme:"retrovirus"},
+    {name:"Illa Exponencial",icon:"📈",relic:"Curva de Logaritmo",desc:"Crecemento microbiano, latencia, fase log e estacionaria",theme:"growth"},
+    {name:"Illa Autoclave",icon:"🔥",relic:"Vapor a Presión",desc:"Esterilización, pasteurización, UHT e antisépticos",theme:"sterile"},
+    {name:"Illa Plásmido",icon:"🧫",relic:"Vector Recombinante",desc:"Enxeñaría xenética, restrición e insulina humana",theme:"biotech"},
+    {name:"Illa CRISPR",icon:"✂️",relic:"Bisturí Cas9",desc:"PCR, cebadores e edición xenética de precisión",theme:"crispr"},
+    {name:"Illa Penicilina",icon:"🩺",relic:"Escudo Antibiótico",desc:"Microorganismos patóxenos, saúde e prevención",theme:"health"}
+  ],
+  // Bloque 4: Inmunoloxía
+  4:[
+    {name:"Illa Lisozima",icon:"🛡️",relic:"Muralla Innata",desc:"Barreiras naturais, pel, mucosas e defensas inespecíficas",theme:"barrier"},
+    {name:"Illa Macrófago",icon:"🔥",relic:"Devorador Celular",desc:"Fagocitose, neutrófilos, histamina e inflamación",theme:"phagocyte"},
+    {name:"Illa Complemento",icon:"⭐",relic:"Cascada Lítica",desc:"Sistema do complemento, opsonización e lise",theme:"complement"},
+    {name:"Illa Epítopo",icon:"🎯",relic:"Chave Antixénica",desc:"Antíxenos, determinantes antixénicos e recoñecemento",theme:"antigen"},
+    {name:"Illa Anticorpo",icon:"🏹",relic:"Inmunoglobulina Y",desc:"Linfocitos B, células plasmáticas e inmunoglobulinas",theme:"bcell"},
+    {name:"Illa Linfocito T",icon:"⚔️",relic:"Gardián do Timo",desc:"Linfocitos T cooperadores, citotóxicos e células NK",theme:"tcell"},
+    {name:"Illa IgM",icon:"🌱",relic:"Sentinela Inicial",desc:"Resposta inmunitaria primaria e primeiro contacto",theme:"primaryResp"},
+    {name:"Illa Memoria",icon:"🧠",relic:"Clon Eterno",desc:"Células de memoria e resposta inmunitaria secundaria",theme:"memoryResp"},
+    {name:"Illa Vacina",icon:"💉",relic:"Adestramento Inmune",desc:"Inmunización activa, pasiva e soroterapia",theme:"vaccine"},
+    {name:"Illa Histamina",icon:"⚖️",relic:"Pulso Alérxico",desc:"Hipersensibilidade, alerxias e autoinmunidade",theme:"allergy"},
+    {name:"Illa Interferón",icon:"🔬",relic:"Alerta Antiviral",desc:"Inmunodeficiencias, VIH e defensa fronte a tumores",theme:"immunoDef"}
+  ],
+  // Modo Campaña Global (11 mundos xenerais)
+  global:[
+    {name:"Illa do ADN",icon:"🧬",relic:"Dobre Hélice Áurea",desc:"Dobre hélice xigante, bases nitroxenadas e laboratorios moleculares",theme:"dna"},
+    {name:"Illa Mitocondria",icon:"🔥",relic:"Crista Enerxética",desc:"Escenario mitocondrial con membrana externa, cristas pregadas e ATP",theme:"mito"},
+    {name:"Illa Neurona",icon:"⚡",relic:"Sinapse Lumínica",desc:"Rede de axóns, dendritas, impulsos eléctricos e vesículas sinápticas",theme:"neuron"},
+    {name:"Illa Cerebro",icon:"🧠",relic:"Córtex Sabio",desc:"Hemisferios cerebrais como relevo con lóbulos, circunvolucións e luz",theme:"brain"},
+    {name:"Illa Einstein",icon:"🧪",relic:"Matraz da Relatividade",desc:"Laboratorio científico e experimento xenético cun volcán activo",theme:"einstein"},
+    {name:"Illa do Grove",icon:"🐚",relic:"Cuncha das Rías",desc:"Poboación costeira galega con bateas, ondas e fauna mariña",theme:"grove"},
+    {name:"Illa España",icon:"🏛️",relic:"Mapa Ibérico",desc:"Relevo peninsular con mesetas, cordilleiras, ríos e faros costeiros",theme:"spain"},
+    {name:"Illa Terra",icon:"🌍",relic:"Esfera Biosfera",desc:"Continentes verdes, océanos azuis, nubes e atmosfera viva",theme:"earth"},
+    {name:"Illa Sistema Solar",icon:"🪐",relic:"Anel Estelar",desc:"Órbitas planetarias, aneis de po, lúas e cráteres iluminados",theme:"solar"},
+    {name:"Illa Vía Láctea",icon:"🌌",relic:"Núcleo Galáctico",desc:"Brazos espirais de estrelas, nebulosas e cúmulos brillantes",theme:"milkyway"},
+    {name:"Illa do Universo",icon:"✨",relic:"Coroa Cósmica",desc:"Cume cósmico con constelacións, supernovas e horizonte estelar",theme:"universe"}
+  ]
+};
+
+function getMapKey(mode){
+  return mode === -1 ? "global" : "block_"+mode;
+}
+
+function getIslandsForMode(mode){
+  var baseList = (mode >= 0 && mode < 5) ? BLOCK_ISLANDS[mode] : BLOCK_ISLANDS.global;
+  return baseList.map(function(item,idx){
+    var diff = idx < 3 ? 1 : (idx < 6 ? 2 : (idx < 9 ? 3 : 4));
+    var t = idx < 2 ? 30 : (idx < 5 ? 28 : (idx < 8 ? 26 : 25));
+    var c = COORDS[idx];
+    return {
+      id: idx+1,
+      diff: diff,
+      t: t,
+      x: c.x,
+      y: c.y,
+      rx: c.rx,
+      ry: c.ry,
+      name: item.name,
+      icon: item.icon,
+      relic: item.relic,
+      desc: item.desc,
+      theme: item.theme
+    };
+  });
+}
 
 function drawPalm(px,py,sc,flip){
   sc=sc||1; var d=flip?-1:1;
@@ -842,115 +904,78 @@ function drawPalm(px,py,sc,flip){
   '</g>';
 }
 
-// Dibuja el escenario tridimensional único de cada uno de los 11 mundos
+// Escenarios tridimensionais temáticos por illa e bloque
 function drawWorldScenery(isl, unlocked, completed){
-  var x=isl.x, y=isl.y, rx=isl.rx, ry=isl.ry;
+  var x=isl.x, y=isl.y, rx=isl.rx, ry=isl.ry, th=isl.theme;
   var out='';
 
-  // 1. Sombra y pedestal 3D de la isla
   var baseTop = unlocked ? "#38bdf8" : "#475569";
   var cliffCol = unlocked ? "#0f4c5c" : "#1e293b";
   var rimCol = completed ? "#fbbf24" : (unlocked ? "#67e8f9" : "#64748b");
 
-  // Anillo de agua / energía alrededor
   out+='<ellipse cx="'+x+'" cy="'+(y+6)+'" rx="'+(rx+15)+'" ry="'+(ry+9)+'" fill="rgba(34,211,238,'+(unlocked?'.22':'.06')+')" stroke="'+rimCol+'" stroke-width="1.4" stroke-dasharray="'+(unlocked?'none':'4 4')+'"/>';
-  // Extrusión 3D inferior
   out+='<path d="M'+(x-rx)+' '+y+' L'+(x-rx+4)+' '+(y+17)+' A'+(rx-4)+' '+(ry*.72)+' 0 0 0 '+(x+rx-4)+' '+(y+17)+' L'+(x+rx)+' '+y+' Z" fill="'+cliffCol+'" stroke="#04131c" stroke-width="1.8"/>';
-  // Superficie base del mundo
   out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+baseTop+'" stroke="'+rimCol+'" stroke-width="2.2"/>';
 
-  // 2. Escenario temático propio de cada isla
-  if(isl.id===1){
-    // ISLA 1: ADN — Arena tropical + laboratorio + doble hélice gigante central
+  if(th==="water" || th==="grove"){
+    out+='<ellipse cx="'+x+'" cy="'+(y+1)+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#7dd3fc"/>';
+    out+='<path d="M'+(x-36)+' '+(y+2)+' Q'+(x-10)+' '+(y-14)+' '+(x+20)+' '+(y-2)+' Q'+(x+34)+' '+(y+7)+' '+(x+10)+' '+(y+13)+' Q'+(x-20)+' '+(y+14)+' '+(x-36)+' '+(y+2)+' Z" fill="#4ade80"/>';
+    out+='<path d="M'+(x-28)+' '+(y+5)+' Q'+(x-14)+' '+(y+1)+' '+(x)+' '+(y+5)+'" stroke="#ffffff" stroke-width="2" fill="none"/>';
+  }
+  else if(th==="sugar" || th==="polysac"){
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#fef08a"/>';
+    out+='<polygon points="'+(x-18)+','+(y-18)+' '+(x-4)+','+(y-25)+' '+(x+10)+','+(y-18)+' '+(x+10)+','+(y-6)+' '+(x-4)+','+(y+1)+' '+(x-18)+','+(y-6)+'" fill="#f472b6" stroke="#831843" stroke-width="1.8"/>';
+    out+='<polygon points="'+(x+8)+','+(y-10)+' '+(x+22)+','+(y-17)+' '+(x+36)+','+(y-10)+' '+(x+36)+','+(y+2)+' '+(x+22)+','+(y+9)+' '+(x+8)+','+(y+2)+'" fill="#34d399" stroke="#065f46" stroke-width="1.8"/>';
+  }
+  else if(th==="lipid" || th==="steroid"){
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#fde68a"/>';
+    for(var k=-3;k<=3;k++){
+      var lx=x+k*11;
+      out+='<circle cx="'+lx+'" cy="'+(y-10)+'" r="4.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>';
+      out+='<path d="M'+(lx-2)+' '+(y-5)+' L'+(lx-2)+' '+(y+8)+' M'+(lx+2)+' '+(y-5)+' Q'+(lx+7)+' '+(y+2)+' '+(lx+2)+' '+(y+9)+'" stroke="#d97706" stroke-width="1.8" fill="none"/>';
+    }
+  }
+  else if(th==="amino" || th==="protein" || th==="enzyme"){
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#e0e7ff"/>';
+    out+='<path d="M'+(x-34)+' '+(y-14)+' C'+(x-10)+' '+(y-26)+', '+(x+10)+' '+(y+8)+', '+(x+34)+' '+(y-10)+'" stroke="#6366f1" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    out+='<path d="M'+(x-14)+' '+(y-12)+' A14 14 0 1 1 '+(x+14)+' '+(y-12)+'" fill="none" stroke="#ec4899" stroke-width="3.5"/>';
+  }
+  else if(th==="dna" || th==="nucleotide" || th==="replication" || th==="transcription" || th==="geneticCode" || th==="translation" || th==="mutation" || th==="rna"){
     out+='<ellipse cx="'+x+'" cy="'+(y+1)+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#fde68a"/>';
     out+=drawPalm(x-42,y-2,.75,false)+drawPalm(x+44,y-1,.72,true);
-    // Pequeño laboratorio a la izquierda
-    out+='<rect x="'+(x-34)+'" y="'+(y-11)+'" width="15" height="10" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.3"/>';
-    out+='<polygon points="'+(x-36)+','+(y-11)+' '+(x-26.5)+','+(y-17)+' '+(x-17)+','+(y-11)+'" fill="#0284c7"/>';
-    // Doble hélice gigante central + bases nitrogenadas
     out+='<path d="M'+(x-7)+' '+(y-28)+' C'+(x+14)+' '+(y-20)+', '+(x-14)+' '+(y-12)+', '+(x+7)+' '+(y-3)+'" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round"/>';
     out+='<path d="M'+(x+7)+' '+(y-28)+' C'+(x-14)+' '+(y-20)+', '+(x+14)+' '+(y-12)+', '+(x-7)+' '+(y-3)+'" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/>';
     out+='<line x1="'+(x-4)+'" y1="'+(y-22)+'" x2="'+(x+4)+'" y2="'+(y-22)+'" stroke="#facc15" stroke-width="2.2"/>';
     out+='<line x1="'+(x-4)+'" y1="'+(y-12)+'" x2="'+(x+4)+'" y2="'+(y-12)+'" stroke="#f43f5e" stroke-width="2.2"/>';
   }
-  else if(isl.id===2){
-    // ISLA 2: MITOCONDRIA — La isla es la propia mitocondria con membrana externa, interna y crestas
+  else if(th==="mito" || th==="atp" || th==="glycolysis" || th==="krebs" || th==="respChain"){
     out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.78)+'" fill="#f97316" stroke="#fed7aa" stroke-width="2"/>';
     out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.68)+'" ry="'+(ry*.56)+'" fill="#ffedd5" stroke="#c2410c" stroke-width="1.6"/>';
     out+='<path d="M'+(x-34)+' '+(y+2)+' Q'+(x-22)+' '+(y-10)+' '+(x-14)+' '+(y+4)+' T'+(x+4)+' '+(y-9)+' T'+(x+22)+' '+(y+3)+' T'+(x+34)+' '+(y-5)+'" stroke="#ea580c" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
-    // Destellos de ATP animados
     out+='<circle cx="'+(x-18)+'" cy="'+(y-18)+'" r="3.5" fill="#fde047"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" repeatCount="indefinite"/></circle>';
-    out+='<circle cx="'+(x+24)+'" cy="'+(y-16)+'" r="3" fill="#4ade80"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>';
   }
-  else if(isl.id===3){
-    // ISLA 3: NEURONA — Mundo de conexiones neuronales e impulsos eléctricos sinápticos
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#311042" stroke="#c084fc" stroke-width="1.8"/>';
-    out+='<path d="M'+(x-40)+' '+(y-6)+' Q'+(x-12)+' '+(y-18)+' '+x+' '+y+' T'+(x+42)+' '+(y+4)+'" stroke="#e879f9" stroke-width="3.5" fill="none"/>';
-    out+='<path d="M'+(x-28)+' '+(y+10)+' Q'+(x-5)+' '+(y+12)+' '+x+' '+y+' L'+(x+26)+' '+(y-14)+'" stroke="#38bdf8" stroke-width="2.5" fill="none"/>';
-    out+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#a855f7" stroke="#ffffff" stroke-width="2"/>';
-    out+='<circle cx="'+(x+24)+'" cy="'+(y-14)+'" r="4" fill="#fde047"><animate attributeName="r" values="2.5;5.5;2.5" dur="1.1s" repeatCount="indefinite"/></circle>';
+  else if(th==="chloro" || th==="lightPhase" || th==="calvin"){
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.85)+'" ry="'+(ry*.76)+'" fill="#16a34a" stroke="#bbf7d0" stroke-width="2"/>';
+    out+='<rect x="'+(x-22)+'" y="'+(y-14)+'" width="44" height="7" rx="3" fill="#22c55e" stroke="#fef08a" stroke-width="1.3"/>';
+    out+='<rect x="'+(x-18)+'" y="'+(y-6)+'" width="36" height="7" rx="3" fill="#4ade80" stroke="#fef08a" stroke-width="1.3"/>';
   }
-  else if(isl.id===4){
-    // ISLA 4: CEREBRO — Cerebro gigantesco como paisaje con zonas y circunvoluciones
+  else if(th==="neuron" || th==="brain" || th==="cellTheory" || th==="membrane" || th==="wall" || th==="cytoskeleton" || th==="er" || th==="golgi" || th==="lysosome" || th==="nucleus" || th==="cycle"){
     out+='<path d="M'+(x-46)+' '+(y+4)+' C'+(x-54)+' '+(y-12)+' '+(x-28)+' '+(y-28)+' '+(x+2)+' '+(y-24)+' C'+(x+32)+' '+(y-28)+' '+(x+54)+' '+(y-12)+' '+(x+44)+' '+(y+6)+' C'+(x+32)+' '+(y+18)+' '+(x-30)+' '+(y+18)+' '+(x-46)+' '+(y+4)+' Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/>';
     out+='<path d="M'+(x-2)+' '+(y-23)+' L'+(x+2)+' '+(y+14)+' M'+(x-28)+' '+(y-8)+' Q'+(x-14)+' '+(y-2)+' '+(x-4)+' '+(y-10)+' M'+(x+28)+' '+(y-8)+' Q'+(x+14)+' '+(y-2)+' '+(x+4)+' '+(y-10)+'" stroke="#831843" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   }
-  else if(isl.id===5){
-    // ISLA 5: EINSTEIN — Laboratorio científico + volcán humeante + ráfaga científica
+  else if(th==="einstein" || th==="bacteria" || th==="archaea" || th==="yeast" || th==="protozoa" || th==="virus" || th==="retrovirus" || th==="growth" || th==="sterile" || th==="biotech" || th==="crispr" || th==="health"){
     out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#86efac"/>';
-    // Volcán con humo animado
     out+='<polygon points="'+(x-42)+','+(y+4)+' '+(x-28)+','+(y-18)+' '+(x-14)+','+(y+4)+'" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>';
     out+='<circle cx="'+(x-28)+'" cy="'+(y-24)+'" r="4" fill="rgba(241,245,249,.7)"><animate attributeName="cy" values="'+(y-20)+';'+(y-36)+'" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/></circle>';
-    // Busto/silueta de Einstein con pelo blanco
     out+='<circle cx="'+(x+14)+'" cy="'+(y-10)+'" r="11" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>';
     out+='<path d="M'+(x+1)+' '+(y-12)+' C'+(x-2)+' '+(y-24)+' '+(x+28)+' '+(y-24)+' '+(x+27)+' '+(y-12)+'" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
   }
-  else if(isl.id===6){
-    // ISLA 6: O GROVE — Costa galega con ondas, bateas e cuncha
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#fde68a"/>';
-    out+='<path d="M'+(x-38)+' '+(y+4)+' Q'+(x-10)+' '+(y-14)+' '+(x+22)+' '+(y-2)+' Q'+(x+38)+' '+(y+6)+' '+(x+12)+' '+(y+13)+' Q'+(x-22)+' '+(y+15)+' '+(x-38)+' '+(y+4)+' Z" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>';
-    // Batea flotante
-    out+='<rect x="'+(x+26)+'" y="'+(y-14)+'" width="18" height="4" rx="1.5" fill="#92400e"/>';
-    out+='<line x1="'+(x+30)+'" y1="'+(y-10)+'" x2="'+(x+30)+'" y2="'+(y-3)+'" stroke="#334155" stroke-width="1.2"/>';
-    out+='<line x1="'+(x+40)+'" y1="'+(y-10)+'" x2="'+(x+40)+'" y2="'+(y-3)+'" stroke="#334155" stroke-width="1.2"/>';
-  }
-  else if(isl.id===7){
-    // ISLA 7: ESPAÑA — Península en relevo con montañas e ríos
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#fef08a"/>';
-    out+='<polygon points="'+(x-34)+','+(y-12)+' '+(x+22)+','+(y-14)+' '+(x+34)+','+(y-2)+' '+(x+14)+' '+(y+12)+' '+(x-24)+' '+(y+10)+'" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>';
-    out+='<polyline points="'+(x-26)+','+(y-8)+' '+(x-10)+','+(y-14)+' '+(x+8)+','+(y-9)+' '+(x+22)+','+(y-12)+'" stroke="#78350f" stroke-width="2.4" fill="none"/>';
-  }
-  else if(isl.id===8){
-    // ISLA 8: TERRA — Planeta azul con continentes verdes e nubes
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.84)+'" ry="'+(ry*.76)+'" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>';
-    out+='<path d="M'+(x-28)+' '+(y-10)+' Q'+(x-12)+' '+(y-16)+' '+(x-6)+' '+(y-4)+' Q'+(x-18)+' '+(y+4)+' '+(x-28)+' '+(y-10)+' Z M'+(x+8)+' '+(y-2)+' Q'+(x+26)+' '+(y-6)+' '+(x+22)+' '+(y+10)+' Q'+(x+6)+' '+(y+12)+' '+(x+8)+' '+(y-2)+' Z" fill="#22c55e"/>';
-    out+='<ellipse cx="'+(x+12)+'" cy="'+(y-12)+'" rx="12" ry="3" fill="rgba(255,255,255,.65)"/>';
-  }
-  else if(isl.id===9){
-    // ISLA 9: SISTEMA SOLAR — Sol brillante, órbitas e planeta con aneis
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>';
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.62)+'" ry="'+(ry*.52)+'" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>';
-    out+='<circle cx="'+(x-14)+'" cy="'+y+'" r="8" fill="#fbbf24"/>';
-    out+='<circle cx="'+(x+24)+'" cy="'+(y-4)+'" r="6" fill="#38bdf8"/>';
-    out+='<ellipse cx="'+(x+24)+'" cy="'+(y-4)+'" rx="12" ry="3.5" transform="rotate(-18 '+(x+24)+' '+(y-4)+')" stroke="#fde68a" stroke-width="1.6" fill="none"/>';
-  }
-  else if(isl.id===10){
-    // ISLA 10: VÍA LÁCTEA — Espiral galáctica con estrelas centeleantes
+  else if(th==="spain" || th==="earth" || th==="solar" || th==="milkyway" || th==="universe" || th==="barrier" || th==="phagocyte" || th==="complement" || th==="antigen" || th==="bcell" || th==="tcell" || th==="primaryResp" || th==="memoryResp" || th==="vaccine" || th==="allergy" || th==="immunoDef"){
     out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.86)+'" ry="'+(ry*.76)+'" fill="#090d16" stroke="#c084fc" stroke-width="2"/>';
-    out+='<path d="M'+x+' '+y+' C'+(x+20)+' '+(y-12)+', '+(x+32)+' '+(y+6)+', '+(x+10)+' '+(y+13)+' C'+(x-24)+' '+(y+16)+', '+(x-36)+' '+(y-6)+', '+(x-8)+' '+(y-14)+'" stroke="#e879f9" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
-    out+='<circle cx="'+(x-28)+'" cy="'+(y-14)+'" r="2" fill="#fff"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/></circle>';
-    out+='<circle cx="'+(x+32)+'" cy="'+(y-10)+'" r="2.2" fill="#67e8f9"><animate attributeName="opacity" values="1;0.2;1" dur="1.7s" repeatCount="indefinite"/></circle>';
-  }
-  else{
-    // ISLA 11: UNIVERSO — Cume cósmico dourado con constelacións
-    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(rx*.88)+'" ry="'+(ry*.78)+'" fill="#020617" stroke="#facc15" stroke-width="2.5"/>';
-    out+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#a855f7" stroke="#fef08a" stroke-width="2"/>';
-    out+='<polyline points="'+(x-38)+','+(y-12)+' '+(x-18)+','+(y-20)+' '+(x+18)+','+(y-20)+' '+(x+38)+','+(y-10)+'" stroke="#818cf8" stroke-width="1.5" fill="none"/>';
-    out+='<circle cx="'+(x-38)+'" cy="'+(y-12)+'" r="2.5" fill="#fde047"/>';
-    out+='<circle cx="'+(x+38)+'" cy="'+(y-10)+'" r="2.5" fill="#fde047"/>';
+    out+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#a855f7" stroke="#fef08a" stroke-width="1.8"/>';
+    out+='<ellipse cx="'+x+'" cy="'+y+'" rx="22" ry="6" transform="rotate(-16 '+x+' '+y+')" stroke="#fde68a" stroke-width="1.5" fill="none"/>';
   }
 
-  // 3. Néboa / oscurecemento nas illas aínda bloqueadas
   if(!unlocked){
     out+='<ellipse cx="'+x+'" cy="'+(y-2)+'" rx="'+(rx+6)+'" ry="'+(ry+5)+'" fill="rgba(15,23,42,.56)"/>';
     out+='<path d="M'+(x-45)+' '+(y-4)+' Q'+(x-15)+' '+(y-18)+' '+(x+12)+' '+(y-6)+' Q'+(x+38)+' '+(y-15)+' '+(x+48)+' '+(y-2)+' Q'+(x+10)+' '+(y+12)+' '+(x-45)+' '+(y-4)+' Z" fill="rgba(203,213,225,.26)"/>';
@@ -959,11 +984,109 @@ function drawWorldScenery(isl, unlocked, completed){
   return out;
 }
 
+// ================= ESTADO E PERSISTENCIA POR MAPA =================
+var K="xogopau_v7_block_worlds";
+function defaultProgress(){
+  return {unlockedIsland:1,islandStars:{},islandRelics:{},finalBeat:false};
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(K);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(!parsed.maps) parsed.maps={};
+      return parsed;
+    }
+  }catch(e){}
+  return {xp:0,maps:{}};
+}
+function save(s){try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}
+var ST=load();
+
+function getMapState(mode){
+  var key=getMapKey(mode);
+  if(!ST.maps[key]) ST.maps[key]=defaultProgress();
+  return ST.maps[key];
+}
+
+function getTotalRelics(){
+  var total=0;
+  Object.keys(ST.maps).forEach(function(k){
+    var m=ST.maps[k];
+    if(m && m.islandRelics){
+      total += Object.keys(m.islandRelics).filter(function(id){return !!m.islandRelics[id];}).length;
+    }
+  });
+  return total;
+}
+
+function hasAnyFinalBeat(){
+  return Object.keys(ST.maps).some(function(k){return ST.maps[k] && ST.maps[k].finalBeat;});
+}
+
+function getRankInfo(){
+  var cur=RANKS[0],next=RANKS[1],finalOk=hasAnyFinalBeat();
+  for(var i=0;i<RANKS.length;i++){
+    if(RANKS[i].needFinalIsland && !finalOk) break;
+    if(ST.xp>=RANKS[i].xp){cur=RANKS[i];next=RANKS[i+1]||null;}
+  }
+  return {cur:cur,next:next,finalOk:finalOk};
+}
+
+function updateHUD(){
+  var info=getRankInfo(),cur=info.cur,next=info.next;
+  $("hud-icon").textContent=cur.e;
+  $("hud-rank").textContent="Insignia: "+cur.n;
+  $("hud-sub").textContent="6 arquipélagos · 66 illas";
+  $("hud-xp").textContent=ST.xp+" XP";
+  $("hud-relics").textContent="🏅 Reliquias: "+getTotalRelics()+"/66";
+  if(next){
+    var reqNote = next.needFinalIsland && !info.finalOk ? " + Illa 11" : "";
+    $("hud-next").textContent="Seguinte ("+next.n+"): "+next.xp+" XP"+reqNote;
+    var prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
+    $("hud-bar").style.width=pct+"%";
+  }else{
+    $("hud-next").textContent="Insignia Máxima Alcanzada!";
+    $("hud-bar").style.width="100%";
+  }
+}
+
+// ================= NAVEGACIÓN & PORTADA =================
+function showView(id){
+  hideDuduReaction();
+  ["home","campaign-map","quiz","end"].forEach(function(v){$(v).hidden=(v!==id);});
+}
+
+function renderHome(){
+  var hm=$("hm");hm.innerHTML="";
+  var items=[
+    ["🗺️","Campaña Xeral (11 Mundos)","Arquipélago global do ADN ao Universo con 11 illas e reliquias",function(){openCampaignMap(-1);}],
+    ["⚡","Proba Rápida (11 Illas Aleatorias)","11 illas temáticas para sumar XP e desbloquear camiños",function(){openCampaignMap(99);}],
+    ["📚","Repaso por Bloques (11 Illas por Bloque)","Cada bloque ten o seu propio mapa de 11 illas relacionadas co tema",function(){
+      hm.innerHTML='<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>';
+      $("bback").onclick=renderHome;
+      var bks=$("bks");
+      BK.forEach(function(n,i){
+        var b=document.createElement("button");b.className="chip";b.textContent=n;
+        b.onclick=function(){openCampaignMap(i);};bks.appendChild(b);
+      });
+    }]
+  ];
+  items.forEach(function(x){
+    var b=document.createElement("button");b.className="tile";
+    b.innerHTML='<i>'+x[0]+'</i><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>';
+    b.onclick=x[3];hm.appendChild(b);
+  });
+}
+
+// ================= MAPA DE ILLAS POR BLOQUE / MODO =================
+var curMode=-1, curIslandIdx=0, islands=[], selectedIslandIdx=0, walkAnimId=null;
+
 function buildOverworldSVG(){
   var svg=$("overworld-svg");
+  var mState=getMapState(curMode);
   var out="";
 
-  // Estrelas e ondas de fondo
   for(var s=0;s<36;s++){
     var sx=(s*97)%1100+10, sy=(s*53)%220+12;
     out+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(1+(s%2))+'" fill="#e0f2fe" opacity=".45"/>';
@@ -975,35 +1098,31 @@ function buildOverworldSVG(){
     }
   }
 
-  // Pontes / camiños entre mundos (abertos ou pechados segundo progresión)
-  for(var i=0;i<ISLANDS.length-1;i++){
-    var a=ISLANDS[i], b=ISLANDS[i+1];
-    var opened = (b.id <= ST.unlockedIsland);
+  for(var i=0;i<islands.length-1;i++){
+    var a=islands[i], b=islands[i+1];
+    var opened = (b.id <= mState.unlockedIsland);
     var mx=(a.x+b.x)/2, my=(a.y+b.y)/2 - 14;
     out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="rgba(2,12,22,.5)" stroke-width="14" fill="none" stroke-linecap="round"/>';
     out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(opened?'#f59e0b':'#475569')+'" stroke-width="9" fill="none" stroke-linecap="round"/>';
     out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" stroke="'+(opened?'#fef08a':'#94a3b8')+'" stroke-width="7" stroke-dasharray="3 7" fill="none"/>';
   }
 
-  // Debuxar os 11 mundos diferenciados
-  ISLANDS.forEach(function(isl){
-    var unlocked = isl.id <= ST.unlockedIsland;
-    var completed = !!ST.islandRelics[isl.id];
+  islands.forEach(function(isl){
+    var unlocked = isl.id <= mState.unlockedIsland;
+    var completed = !!(mState.islandRelics && mState.islandRelics[isl.id]);
     out += drawWorldScenery(isl, unlocked, completed);
   });
 
   svg.innerHTML=out;
 }
 
-var selectedIslandIdx=0, walkAnimId=null;
-
 function placeDuduOnIsland(idx,animateFromIdx){
   var walker=$("map-dudu-walker");
   walker.innerHTML=getDuduSVG("happy",true);
-  var target=ISLANDS[idx];
+  var target=islands[idx];
 
   if(animateFromIdx!==undefined && animateFromIdx!==idx){
-    var start=ISLANDS[animateFromIdx];
+    var start=islands[animateFromIdx];
     var mx=(start.x+target.x)/2, my=(start.y+target.y)/2 - 14;
     var t=0;
     walker.classList.add("walking");
@@ -1028,10 +1147,11 @@ function placeDuduOnIsland(idx,animateFromIdx){
 
 function selectIslandOnMap(idx,walkFromIdx){
   selectedIslandIdx=idx;
-  var isl=ISLANDS[idx];
-  var unlocked=isl.id<=ST.unlockedIsland;
-  var hasRelic=!!ST.islandRelics[isl.id];
-  $("selected-island-title").textContent="Mundo "+isl.id+" · "+isl.name;
+  var isl=islands[idx];
+  var mState=getMapState(curMode);
+  var unlocked=isl.id<=mState.unlockedIsland;
+  var hasRelic=!!(mState.islandRelics && mState.islandRelics[isl.id]);
+  $("selected-island-title").textContent=isl.icon+" "+isl.name+" (Nv. "+isl.diff+")";
   $("selected-island-relic").textContent=(hasRelic?"🏅 Reliquia obtida: ":"🔒 Reliquia: ")+isl.relic;
   $("selected-island-desc").textContent=isl.desc+" · 15 preguntas · ❤️❤️❤️ 3 vidas";
   $("enter-island-btn").disabled=!unlocked;
@@ -1039,16 +1159,30 @@ function selectIslandOnMap(idx,walkFromIdx){
   placeDuduOnIsland(idx,walkFromIdx);
 }
 
-function openCampaignMap(walkFromIdx){
-  curMode=-1;
+function openCampaignMap(mode,walkFromIdx){
+  if(mode!==undefined) curMode=mode;
+  islands=getIslandsForMode(curMode);
+  var mState=getMapState(curMode);
+
+  if(curMode>=0 && curMode<5){
+    $("map-title-heading").textContent="🗺️ Arquipélago de "+BK[curMode];
+    $("map-subtitle-heading").textContent="11 illas temáticas do bloque · Cruza pontes e gaña reliquias";
+  }else if(curMode===99){
+    $("map-title-heading").textContent="🗺️ Arquipélago de Proba Rápida";
+    $("map-subtitle-heading").textContent="11 illas de reto rápido · Cruza pontes e gaña reliquias";
+  }else{
+    $("map-title-heading").textContent="🗺️ Arquipélago de 11 Mundos Biolóxicos";
+    $("map-subtitle-heading").textContent="Cruza pontes, rompe a néboa e colecciona reliquias";
+  }
+
   buildOverworldSVG();
   var layer=$("map-nodes-layer");
   layer.innerHTML="";
 
-  ISLANDS.forEach(function(isl,idx){
-    var unlocked = isl.id <= ST.unlockedIsland;
-    var completed = !!ST.islandRelics[isl.id];
-    var isCurrent = (isl.id === ST.unlockedIsland && !completed);
+  islands.forEach(function(isl,idx){
+    var unlocked = isl.id <= mState.unlockedIsland;
+    var completed = !!(mState.islandRelics && mState.islandRelics[isl.id]);
+    var isCurrent = (isl.id === mState.unlockedIsland && !completed);
 
     var btn=document.createElement("button");
     btn.className="island-node "+(completed?"completed":(unlocked?"unlocked":"locked"))+(isCurrent?" current":"");
@@ -1057,12 +1191,12 @@ function openCampaignMap(walkFromIdx){
     btn.style.top=((isl.y-10)/560*100)+"%";
 
     var gateText = !unlocked ? "🔒 Néboa" : (completed ? "🏅 Reliquia" : "🚪 Porta");
-    var starsCount = ST.islandStars[isl.id] || 0;
+    var starsCount = (mState.islandStars && mState.islandStars[isl.id]) || 0;
     var starLine = !unlocked ? "" : ("⭐".repeat(starsCount)+"☆".repeat(3-starsCount));
 
     btn.innerHTML=
       '<div class="node-portal">'+gateText+'</div>'+
-      '<div class="node-banner">'+isl.id+'. '+isl.name.replace("Illa ","")+'</div>'+
+      '<div class="node-banner">'+isl.id+'. '+isl.name.replace(/^Illa\s+/i,"")+'</div>'+
       '<div class="node-relics">'+starLine+'</div>';
 
     btn.onclick=function(){
@@ -1077,12 +1211,12 @@ function openCampaignMap(walkFromIdx){
   });
 
   showView("campaign-map");
-  var targetIdx=Math.min(ST.unlockedIsland-1, ISLANDS.length-1);
+  var targetIdx=Math.min(mState.unlockedIsland-1, islands.length-1);
   selectIslandOnMap(targetIdx, walkFromIdx);
 }
 
 function enterIslandWithPortal(idx){
-  var isl=ISLANDS[idx];
+  var isl=islands[idx];
   var ov=$("portal-warp-overlay");
   $("warp-icon").textContent=isl.icon;
   $("warp-title").textContent="PORTA DE "+isl.name.toUpperCase();
@@ -1097,20 +1231,13 @@ function enterIslandWithPortal(idx){
 $("enter-island-btn").onclick=function(){ enterIslandWithPortal(selectedIslandIdx); };
 $("back-home").onclick=function(){ showView("home"); };
 $("rst").onclick=function(){
-  if(confirm("Seguro que queres reiniciar toda a aventura, reliquias e XP?")){
-    ST={xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
-    save(ST);updateHUD();openCampaignMap();
+  if(confirm("Seguro que queres reiniciar a progresión deste mapa de illas?")){
+    ST.maps[getMapKey(curMode)]=defaultProgress();
+    save(ST);updateHUD();openCampaignMap(curMode);
   }
 };
 
 // ================= BANCO DE PREGUNTAS =================
-var DIFF_LV=[
-  {n:"Nivel 1 · Básico",e:"🌱",d:"Conceptos clave da célula e biomoléculas",t:30},
-  {n:"Nivel 2 · Medio",e:"🔬",d:"Relacionar procesos metabólicos e xenéticos",t:25},
-  {n:"Nivel 3 · Difícil",e:"🧠",d:"Preguntas concretas e detalles de exame",t:25},
-  {n:"Nivel 4 · Experto",e:"🏆",d:"Razoamento con datos estilo PAU",t:30}
-];
-
 var Q=[
 [1,"Segundo a teoría celular, toda célula orixínase a partir de…","outra célula preexistente","materia inerte","un virus","unha cápsida","Terceiro postulado da teoría celular. [CiUG 2023]"],
 [1,"Que par de estruturas aparece en células vexetais e non en animais?","Parede celular e cloroplastos","Parede celular e mitocondrias","Núcleo e ribosomas","Membrana e ribosomas","[CiUG 2023]"],
@@ -1141,7 +1268,6 @@ var Q=[
 [3,"O VIH destrúe os linfocitos T cooperadores (CD4+). Que resposta se debilita?","A humoral e a celular","Só a humoral","Só a celular","Só a inespecífica","Os T cooperadores activan os B e os T citotóxicos. [CiUG 2025]"],
 [3,"Contra un virus moi virulento como o Ébola, que inmunización actúa máis rápido?","Pasiva (soroterapia)","Activa artificial (vacina)","Activa natural","Ningunha","Dá anticorpos feitos, sen agardar pola resposta primaria. [CiUG 2026]"]
 ];
-var BK=["Biomoléculas","Célula","Metabolismo e Xenética","Microbioloxía","Inmunoloxía"];
 [1,1,0,2,1,1,2,4,0,3,1,0,2,1,2,2,1,1,4,2,0,1,1,0,4,1,4,4].forEach(function(b,k){Q[k].b=b;});
 function add(b,a){a.forEach(function(q){q.b=b;Q.push(q);});}
 add(0,[
@@ -1342,97 +1468,8 @@ var GEN=[
 }}
 ];
 
-// ================= ESTADO E PERSISTENCIA =================
-var K="xogopau_v6_worlds";
-function load(){
-  try{
-    var raw=localStorage.getItem(K);
-    return raw ? JSON.parse(raw) : {xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
-  }catch(e){
-    return {xp:0,unlockedIsland:1,islandStars:{},islandRelics:{},best:{},finalBeat:false};
-  }
-}
-function save(s){try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}
-var ST=load();
-
-function getRelicCount(){
-  return Object.keys(ST.islandRelics || {}).filter(function(k){return !!ST.islandRelics[k];}).length;
-}
-
-function getRankInfo(){
-  var cur=RANKS[0],next=RANKS[1];
-  for(var i=0;i<RANKS.length;i++){
-    if(RANKS[i].needFinalIsland && !ST.finalBeat) break;
-    if(ST.xp>=RANKS[i].xp){cur=RANKS[i];next=RANKS[i+1]||null;}
-  }
-  return {cur:cur,next:next};
-}
-
-function updateHUD(){
-  var info=getRankInfo(),cur=info.cur,next=info.next;
-  $("hud-icon").textContent=cur.e;
-  $("hud-rank").textContent="Insignia: "+cur.n;
-  $("hud-sub").textContent="Mundo "+ST.unlockedIsland+"/"+ISLANDS.length+" activo";
-  $("hud-xp").textContent=ST.xp+" XP";
-  $("hud-relics").textContent="🏅 Reliquias: "+getRelicCount()+"/"+ISLANDS.length;
-  if(next){
-    var reqNote = next.needFinalIsland && !ST.finalBeat ? " + Mundo 11" : "";
-    $("hud-next").textContent="Seguinte ("+next.n+"): "+next.xp+" XP"+reqNote;
-    var prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
-    $("hud-bar").style.width=pct+"%";
-  }else{
-    $("hud-next").textContent="Insignia Máxima Alcanzada!";
-    $("hud-bar").style.width="100%";
-  }
-}
-
-// ================= NAVEGACIÓN & PORTADA =================
-function showView(id){
-  hideDuduReaction();
-  ["home","campaign-map","menu","quiz","end"].forEach(function(v){$(v).hidden=(v!==id);});
-}
-
-function renderHome(){
-  var hm=$("hm");hm.innerHTML="";
-  var items=[
-    ["🗺️","Modo Campaña (11 Mundos Biolóxicos)","Cruza portas, disipa a néboa, obtén reliquias e viaxa do ADN ao Universo",function(){openCampaignMap();}],
-    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP e insignias",function(){openDiffMenu(99,"Proba Rápida");}],
-    ["📚","Repaso por Bloques","Escolle un bloque temático de Bioloxía",function(){
-      hm.innerHTML='<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>';
-      $("bback").onclick=renderHome;
-      var bks=$("bks");
-      BK.forEach(function(n,i){
-        var b=document.createElement("button");b.className="chip";b.textContent=n;
-        b.onclick=function(){openDiffMenu(i,n);};bks.appendChild(b);
-      });
-    }]
-  ];
-  items.forEach(function(x){
-    var b=document.createElement("button");b.className="tile";
-    b.innerHTML='<i>'+x[0]+'</i><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div>';
-    b.onclick=x[3];hm.appendChild(b);
-  });
-}
-
-var curMode=-1, curIslandIdx=0, curDiffIdx=0;
-function openDiffMenu(mode,title){
-  curMode=mode;
-  $("mtitle").textContent=title;
-  var lvs=$("lvs");lvs.innerHTML="";
-  DIFF_LV.forEach(function(v,idx){
-    var b=document.createElement("button");b.className="tile";
-    var bestScore=ST.best[mode+"_"+idx];
-    var badge=bestScore!==undefined?"⭐ Mellor: "+bestScore+"/15":"Iniciar";
-    b.innerHTML='<i>'+v.e+'</i><div style="flex:1"><b>'+v.n+'</b><span>'+v.d+'</span></div><span style="font-size:.82rem;font-weight:800;color:var(--ac)">'+badge+'</span>';
-    b.onclick=function(){startFreeQuiz(idx);};
-    lvs.appendChild(b);
-  });
-  showView("menu");
-}
-$("back").onclick=function(){showView("home");};
-
 // ================= LÓXICA DE MISIÓN / QUIZ =================
-var list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="",quizIcon="🧬";
+var list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="",quizIcon="";
 function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
 
 function buildPool(diff,blockFilter){
@@ -1443,17 +1480,11 @@ function buildPool(diff,blockFilter){
 }
 
 function startIsland(idx){
-  curMode=-1;curIslandIdx=idx;
-  var isl=ISLANDS[idx];
+  curIslandIdx=idx;
+  var isl=islands[idx];
   activeDiff=isl.diff;timeLimit=isl.t;quizTitle=isl.name;quizIcon=isl.icon;
-  list=buildPool(activeDiff,-1);
-  initQuizState();
-}
-
-function startFreeQuiz(diffIdx){
-  curDiffIdx=diffIdx;
-  activeDiff=diffIdx+1;timeLimit=DIFF_LV[diffIdx].t;quizTitle=DIFF_LV[diffIdx].n;quizIcon=DIFF_LV[diffIdx].e;
-  list=buildPool(activeDiff,curMode);
+  var blockFilter=(curMode>=0 && curMode<5)?curMode:99;
+  list=buildPool(activeDiff,blockFilter);
   initQuizState();
 }
 
@@ -1575,7 +1606,7 @@ function processResult(isOk,userAns,rightAns){
 
   $("next-wrap").hidden=false;
   if(hearts<=0) $("next-btn").textContent="Ver balance da misión (0 ❤️) →";
-  else if(qi===14) $("next-btn").textContent=" Reclamar reliquia 🎉";
+  else if(qi===14) $("next-btn").textContent="Reclamar reliquia 🎉";
   else $("next-btn").textContent="Seguinte obxectivo →";
 }
 
@@ -1592,27 +1623,23 @@ function finishQuiz(){
   var passed=(hearts>0 && qi===14);
   var levelBonusXP=0, unlockedMsg="";
   justUnlockedFromIdx=undefined;
+  var mState=getMapState(curMode);
 
   if(passed){
     levelBonusXP=sessionXP*2;
     ST.xp+=levelBonusXP;
     fireConfetti();
 
-    if(curMode===-1){
-      var isl=ISLANDS[curIslandIdx];
-      ST.islandRelics[isl.id]=isl.relic;
-      var prevStars=ST.islandStars[isl.id]||0;
-      if(hearts>prevStars) ST.islandStars[isl.id]=hearts;
-      if(isl.id>=ST.unlockedIsland && ST.unlockedIsland<ISLANDS.length){
-        ST.unlockedIsland=isl.id+1;
-        justUnlockedFromIdx=curIslandIdx;
-        unlockedMsg="🔓 Obtiveches a reliquia «"+isl.relic+"» e abriuse o camiño cara a "+ISLANDS[curIslandIdx+1].name+"!";
-      }
-      if(isl.id===ISLANDS.length) ST.finalBeat=true;
-    }else{
-      var prevBest=ST.best[curMode+"_"+curDiffIdx]||0;
-      if(correctCount>prevBest) ST.best[curMode+"_"+curDiffIdx]=correctCount;
+    var isl=islands[curIslandIdx];
+    mState.islandRelics[isl.id]=isl.relic;
+    var prevStars=mState.islandStars[isl.id]||0;
+    if(hearts>prevStars) mState.islandStars[isl.id]=hearts;
+    if(isl.id>=mState.unlockedIsland && mState.unlockedIsland<islands.length){
+      mState.unlockedIsland=isl.id+1;
+      justUnlockedFromIdx=curIslandIdx;
+      unlockedMsg="🔓 Obtiveches a reliquia «"+isl.relic+"» e abriuse a ponte cara a "+islands[curIslandIdx+1].name+"!";
     }
+    if(isl.id===islands.length) mState.finalBeat=true;
   }
 
   save(ST);updateHUD();
@@ -1625,7 +1652,7 @@ function finishQuiz(){
   $("xp-summary").innerHTML=
     '<div>⚡ <b>XP de misión + rachas:</b> +'+sessionXP+' XP (Racha máxima: '+maxStreak+')</div>'+
     (passed?'<div style="color:var(--ok);font-weight:800;margin-top:4px">🏅 Bonificación x3 por completar os 15 obxectivos: +'+levelBonusXP+' XP!</div>':'')+
-    '<div style="margin-top:4px">✨ <b>XP total:</b> '+ST.xp+' XP · <b>Reliquias:</b> '+getRelicCount()+'/'+ISLANDS.length+'</div>';
+    '<div style="margin-top:4px">✨ <b>XP total:</b> '+ST.xp+' XP · <b>Reliquias totais:</b> '+getTotalRelics()+'/66</div>';
 
   var rv=$("rev");rv.innerHTML="<strong>Rexistro da misión:</strong>";
   log.forEach(function(x,i){
@@ -1635,14 +1662,10 @@ function finishQuiz(){
   });
 }
 
-$("rs").onclick=function(){curMode===-1?startIsland(curIslandIdx):startFreeQuiz(curDiffIdx);};
-$("mn").onclick=function(){clearInterval(ti);curMode===-1?openCampaignMap():openDiffMenu(curMode,$("mtitle").textContent);};
+$("rs").onclick=function(){startIsland(curIslandIdx);};
+$("mn").onclick=function(){clearInterval(ti);openCampaignMap(curMode);};
 $("again").onclick=function(){
-  if(curMode===-1){
-    var from=justUnlockedFromIdx; justUnlockedFromIdx=undefined; openCampaignMap(from);
-  }else{
-    openDiffMenu(curMode,$("mtitle").textContent);
-  }
+  var from=justUnlockedFromIdx; justUnlockedFromIdx=undefined; openCampaignMap(curMode,from);
 };
 
 updateHUD();
