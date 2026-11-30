@@ -10,59 +10,102 @@
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0d1612;--card:#15221c;--tx:#e6f0ea;--mu:#94ab9e;--ac:#34d399;--ac2:#60a5fa;--acx:#06140d;--ok:#4ade80;--okb:#143822;--ko:#f87171;--kob:#3f1818;--bd:#263b30;--wa:#fbbf24}
 
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;min-height:100vh}
-#mol-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+#mol-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
 #confetti-canvas{position:fixed;inset:0;z-index:999;pointer-events:none}
 
-/* Dudu interactivo flotando por el fondo */
-#dudu-roamer{
+/* Dudu sorpresa que asoma desde atrás al responder */
+#dudu-pop-overlay{
   position:fixed;
-  width:84px;
-  height:104px;
-  z-index:1;
+  inset:0;
+  z-index:120;
+  pointer-events:none;
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  padding:0 16px 0 16px;
+}
+#dudu-peek-wrap{
+  position:relative;
+  pointer-events:auto;
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  transform:translateY(115%);
+  transition:transform .42s cubic-bezier(.22,1.28,.36,1);
   cursor:pointer;
-  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
-  filter:drop-shadow(0 6px 12px rgba(0,0,0,.18));
   user-select:none;
 }
-#dudu-roamer:hover{transform:scale(1.12)}
-#dudu-roamer.jump{animation:duduJump .6s cubic-bezier(.28,.84,.42,1)}
-@keyframes duduJump{
-  0%{transform:translateY(0) scale(1)}
-  40%{transform:translateY(-38px) scale(1.15) rotate(-6deg)}
-  70%{transform:translateY(-12px) scale(1.05) rotate(5deg)}
-  100%{transform:translateY(0) scale(1)}
+#dudu-peek-wrap.show{
+  transform:translateY(0);
 }
-#dudu-bubble{
-  position:fixed;
-  z-index:50;
-  max-width:210px;
+#dudu-peek-wrap.hop{
+  animation:peekHop .48s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes peekHop{
+  0%{transform:translateY(0) scale(1)}
+  45%{transform:translateY(-22px) scale(1.07) rotate(-3deg)}
+  100%{transform:translateY(0) scale(1) rotate(0deg)}
+}
+
+#dudu-speech-bubble{
+  position:relative;
+  max-width:265px;
+  margin-bottom:28px;
   background:var(--card);
   border:2px solid var(--ac);
-  color:var(--tx);
-  padding:8px 12px;
-  border-radius:14px;
-  font-size:.8rem;
-  font-weight:600;
-  box-shadow:0 8px 20px rgba(0,0,0,.15);
-  pointer-events:none;
-  opacity:0;
-  transform:translateY(6px) scale(.95);
-  transition:opacity .25s,transform .25s;
+  border-radius:18px 18px 4px 18px;
+  padding:11px 14px;
+  box-shadow:0 12px 28px rgba(0,0,0,.22);
+  font-size:.86rem;
+  line-height:1.38;
 }
-#dudu-bubble.show{opacity:1;transform:translateY(0) scale(1)}
+#dudu-speech-bubble.ko{
+  border-color:var(--ko);
+}
+#dudu-speech-bubble b{
+  display:block;
+  font-size:.76rem;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--ac);
+  margin-bottom:3px;
+}
+#dudu-speech-bubble.ko b{color:var(--ko)}
+#dudu-speech-bubble .exp-line{
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px dashed var(--bd);
+  font-size:.78rem;
+  color:var(--mu);
+}
+#dudu-speech-bubble .tap-hint{
+  margin-top:5px;
+  font-size:.7rem;
+  color:var(--mu);
+  opacity:.85;
+}
 
-/* Animaciones internas del SVG de Dudu */
-.dudu-arm-l{transform-origin:30px 76px;animation:waveArmL 2.4s ease-in-out infinite}
-.dudu-arm-r{transform-origin:70px 76px;animation:waveArmR 1.8s ease-in-out infinite}
-.dudu-leg-l{transform-origin:42px 104px;animation:runLegL 1.1s ease-in-out infinite}
-.dudu-leg-r{transform-origin:58px 104px;animation:runLegR 1.1s ease-in-out infinite}
-@keyframes waveArmL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(14deg)}}
-@keyframes waveArmR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-28deg)}}
-@keyframes runLegL{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
-@keyframes runLegR{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+#dudu-character{
+  width:96px;
+  height:118px;
+  flex-shrink:0;
+  filter:drop-shadow(0 -4px 12px rgba(0,0,0,.2));
+}
+
+/* Gestos animados al aparecer */
+.dudu-wobble{animation:duduWobble .9s ease-in-out infinite}
+@keyframes duduWobble{
+  0%,100%{transform:rotate(-2deg) translateY(0)}
+  50%{transform:rotate(3deg) translateY(-5px)}
+}
+.dudu-arm-wave{transform-origin:72px 74px;animation:armGesture .65s ease-in-out infinite}
+@keyframes armGesture{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(-34deg)}
+}
 
 main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:16px 14px 56px}
-.card{background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
+.card{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:14px}
 
 /* Top HUD (Insignias por XP) */
 .hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);margin-bottom:14px;flex-wrap:wrap}
@@ -87,72 +130,100 @@ button{font:inherit;cursor:pointer;color:var(--tx)}
 .tile i{font-style:normal;font-size:1.85rem}.tile b{display:block}.tile span{color:var(--mu);font-size:.85rem}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
 .chip{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:.88rem}
-.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
 
-/* MAPA DE ISLAS ESTILO MARIO BROS (CAMPAÑA) */
-.mario-world{
+/* CAMPAÑA: ESCULTURAS / FORMAS PROPIAS SIN CAJAS DE BLOQUE */
+.world-trail{
   position:relative;
-  padding:16px 8px;
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:18px;
+  padding:8px 0 14px;
 }
-.mario-path-line{
+.trail-connector{
   width:4px;
-  height:24px;
+  height:28px;
   border-left:4px dashed var(--bd);
-  margin:-10px 0;
+  margin:2px 0;
 }
-.mario-path-line.active{border-color:var(--ac)}
+.trail-connector.lit{
+  border-color:var(--ac);
+}
 
-.island-node{
+.figure-stop{
   display:flex;
   align-items:center;
   gap:14px;
-  width:88%;
-  max-width:440px;
-  padding:12px 16px;
-  border-radius:22px;
-  border:2px solid var(--bd);
-  background:color-mix(in srgb,var(--card) 92%,transparent);
-  box-shadow:0 6px 0 var(--bd);
-  transition:transform .18s,box-shadow .18s,border-color .18s;
+  width:92%;
+  max-width:470px;
+  background:transparent;
+  border:0;
+  padding:6px 8px;
   text-align:left;
+  transition:transform .2s ease,opacity .2s ease;
   position:relative;
 }
-.island-node:nth-child(4n+1){align-self:flex-start;margin-left:4%}
-.island-node:nth-child(4n+3){align-self:flex-end;margin-right:4%}
+.figure-stop:nth-child(4n+1){flex-direction:row}
+.figure-stop:nth-child(4n+3){flex-direction:row-reverse;text-align:right}
+.figure-stop:nth-child(4n+3) .figure-meta{align-items:flex-end}
 
-.island-node.unlocked{
-  border-color:var(--ac);
-  box-shadow:0 6px 0 color-mix(in srgb,var(--ac) 65%,#000);
+.figure-stop.unlocked:hover{
+  transform:scale(1.03);
 }
-.island-node.unlocked:hover{
-  transform:translateY(-3px);
-  box-shadow:0 9px 0 color-mix(in srgb,var(--ac) 65%,#000);
-}
-.island-node.current{
-  background:color-mix(in srgb,var(--ac) 12%,var(--card));
-  animation:islandPulse 2s infinite;
-}
-@keyframes islandPulse{0%,100%{box-shadow:0 6px 0 color-mix(in srgb,var(--ac) 65%,#000),0 0 0 0 rgba(27,122,76,.35)}50%{box-shadow:0 6px 0 color-mix(in srgb,var(--ac) 65%,#000),0 0 0 8px rgba(27,122,76,0)}}
-
-.island-node.locked{
-  opacity:.58;
-  filter:grayscale(.85);
+.figure-stop.locked{
+  opacity:.46;
+  filter:grayscale(.9);
   cursor:not-allowed;
 }
-.island-art{
-  width:62px;height:62px;border-radius:16px;
-  background:var(--bg);border:1.5px solid var(--bd);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+
+.sculpture{
+  width:96px;
+  height:96px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
 }
-.island-info{flex:1}
-.island-tag{font-size:.72rem;font-weight:800;text-transform:uppercase;color:var(--ac);letter-spacing:.4px}
-.island-info b{display:block;font-size:1.02rem;margin:1px 0}
-.island-info span{font-size:.8rem;color:var(--mu);display:block}
-.island-stars{font-size:.82rem;font-weight:700;margin-top:3px;color:var(--wa)}
+.figure-stop.current .sculpture::after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  border:2px dashed var(--ac);
+  animation:spinRing 9s linear infinite;
+}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+
+.figure-meta{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.figure-scale{
+  font-size:.72rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--ac);
+}
+.figure-title{
+  font-size:1.05rem;
+  font-weight:800;
+  line-height:1.2;
+}
+.figure-desc{
+  font-size:.82rem;
+  color:var(--mu);
+  line-height:1.35;
+}
+.figure-status{
+  margin-top:4px;
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--wa);
+}
 
 /* Quiz UI */
 .quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
@@ -172,16 +243,6 @@ h2{font-size:1.12rem;margin:0 0 14px;line-height:1.4}
 .opt.ko{background:var(--kob);border-color:var(--ko)}
 input{font:inherit;width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin-bottom:10px}
 
-/* Feedback Dudu en Quiz */
-.dudu-box{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);animation:popIn .25s cubic-bezier(.18,.89,.32,1.28)}
-.dudu-box.ok{border-color:var(--ok);background:color-mix(in srgb,var(--okb) 55%,var(--card))}
-.dudu-box.ko{border-color:var(--ko);background:color-mix(in srgb,var(--kob) 55%,var(--card))}
-@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-.dudu-avatar{width:66px;height:80px;flex-shrink:0}
-.dudu-speech{flex:1;font-size:.92rem}
-.dudu-speech b{display:block;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-.dudu-exp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd);font-size:.84rem;color:var(--mu)}
-
 .shake{animation:shake .35s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .big{font-size:2.1rem;font-weight:800;margin:4px 0}
@@ -194,9 +255,18 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 <canvas id="mol-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
 
-<!-- Dudu flotando e interactuando en el fondo -->
-<div id="dudu-roamer" title="Toca a Dudu!"></div>
-<div id="dudu-bubble"></div>
+<!-- Dudu oculto en el fondo: solo aparece al responder -->
+<div id="dudu-pop-overlay">
+  <div id="dudu-peek-wrap" title="Toca a Dudu para outro chiste biolóxico!">
+    <div id="dudu-speech-bubble">
+      <b id="dudu-b-title">Dudu</b>
+      <div id="dudu-b-msg"></div>
+      <div class="exp-line" id="dudu-b-exp"></div>
+      <div class="tap-hint">👆 Toca en Dudu para facelo saltar e falar</div>
+    </div>
+    <div id="dudu-character"></div>
+  </div>
+</div>
 
 <main>
 <!-- HUD Superior con Insignias de XP -->
@@ -205,7 +275,7 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
     <span class="rank-icon" id="hud-icon">⚛️</span>
     <div>
       <div id="hud-rank">Insignia: Átomo</div>
-      <div style="font-size:.74rem;color:var(--mu);font-weight:500" id="hud-sub">Illa 1 de 11 desbloqueada</div>
+      <div style="font-size:.74rem;color:var(--mu);font-weight:500" id="hud-sub">Escala 1 de 11 desbloqueada</div>
     </div>
   </div>
   <div class="xp-wrap">
@@ -224,23 +294,23 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
   <div id="hm" style="margin-top:12px"></div>
 </div>
 
-<!-- VISTA MAPA DE ISLAS DE CAMPAÑA (ESTILO MARIO BROS) -->
+<!-- VISTA CAMPAÑA: ESCULTURAS DE ESCALA (SIN CAJAS DE BLOQUE) -->
 <div class="card" id="campaign-map" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-    <strong>🗺️ Campaña · Islas da Vida</strong>
+    <strong>🧬 Campaña · Escalas da Vida ao Cosmos</strong>
     <button class="chip" id="back-home">← Portada</button>
   </div>
-  <p style="font-size:.84rem;color:var(--mu);margin:0 0 12px">Supera cada illa (15 preguntas · ❤️❤️❤️ 3 vidas) para desbloquear a seguinte escala da vida e do cosmos.</p>
+  <p style="font-size:.84rem;color:var(--mu);margin:0 0 10px">Supera cada etapa (15 preguntas · ❤️❤️❤️ 3 vidas) para desbloquear a seguinte forma e escala.</p>
   
-  <div class="mario-world" id="islands-list"></div>
+  <div class="world-trail" id="islands-list"></div>
 
-  <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding-top:12px">
+  <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding-top:12px">
     <span id="camp-stats" style="font-size:.84rem;color:var(--mu)"></span>
     <button class="chip" id="rst">Reiniciar progreso</button>
   </div>
 </div>
 
-<!-- VISTA SELECCIÓN DIFICULTAD (MODO RÁPIDO / BLOQUES) -->
+<!-- VISTA SELECCIÓN DIFICULTAD -->
 <div class="card" id="menu" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <strong id="mtitle">Dificultade</strong>
@@ -260,22 +330,12 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
   <div class="bar"><i id="tm"></i></div>
   <h2 id="q"></h2>
   <div id="opts"></div>
-  
-  <!-- Mascota Dudu Feedback -->
-  <div id="dudu-box" class="dudu-box" hidden>
-    <div class="dudu-avatar" id="dudu-svg"></div>
-    <div class="dudu-speech">
-      <b id="dudu-title">Dudu di:</b>
-      <div id="dudu-msg"></div>
-      <div class="dudu-exp" id="dudu-exp"></div>
-    </div>
-  </div>
 
-  <div id="next-wrap" style="margin-top:14px;text-align:right" hidden>
+  <div id="next-wrap" style="margin-top:16px;text-align:right" hidden>
     <button class="go" id="next-btn">Seguinte pregunta →</button>
   </div>
 
-  <p style="margin:14px 0 0;border-top:1px solid var(--bd);padding-top:10px">
+  <p style="margin:16px 0 0;border-top:1px solid var(--bd);padding-top:10px">
     <button class="chip" id="rs">↻ Reiniciar nivel</button> 
     <button class="chip" id="mn">☰ Saír</button>
   </p>
@@ -283,7 +343,6 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
 
 <!-- VISTA FIN DE PARTIDA -->
 <div class="card" id="end" hidden>
-  <div id="end-dudu" style="display:flex;align-items:center;gap:12px;margin-bottom:10px"></div>
   <div class="big" id="sc"></div>
   <p id="msg" style="margin:4px 0 12px;font-weight:500"></p>
   <div id="xp-summary" style="background:var(--bg);padding:12px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px;font-size:.92rem"></div>
@@ -312,765 +371,4 @@ small{color:var(--mu);display:block;margin-top:18px;font-size:.8rem}
       if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
       for(let j=i+1;j<pts.length;j++){
         let q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<115){ctx.strokeStyle=`rgba(37,150,110,${(1-d/115)*.28})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
-      }
-      ctx.fillStyle=p.col;ctx.globalAlpha=.45;
-      ctx.beginPath();
-      if(p.t===0){ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
-      else if(p.t===1){for(let k=0;k<6;k++){let a=k*Math.PI/3;ctx.lineTo(p.x+p.r*1.5*Math.cos(a),p.y+p.r*1.5*Math.sin(a));}ctx.closePath();ctx.stroke();}
-      else{ctx.arc(p.x,p.y,p.r*.7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+6,p.y+4,p.r*.5,0,Math.PI*2);ctx.fill();}
-      ctx.globalAlpha=1;
-    }
-    requestAnimationFrame(loop);
-  }
-  loop();
-})();
-
-// ================= CONFETI CELEBRACIÓN =================
-function fireConfetti(){
-  const c=document.getElementById("confetti-canvas"),ctx=c.getContext("2d");
-  c.width=innerWidth;c.height=innerHeight;
-  let pieces=Array.from({length:110},()=>({
-    x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
-    vx:(Math.random()-.5)*6,vy:3+Math.random()*5,
-    size:6+Math.random()*6,col:["#10b981","#3b82f6","#f59e0b","#ef4444","#8b5cf6","#ec4899"][Math.floor(Math.random()*6)],
-    rot:Math.random()*360,vr:(Math.random()-.5)*10
-  }));
-  let frames=0;
-  function anim(){
-    ctx.clearRect(0,0,c.width,c.height);
-    pieces.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
-      ctx.fillStyle=p.col;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);
-      ctx.restore();
-    });
-    if(++frames<130)requestAnimationFrame(anim);
-    else ctx.clearRect(0,0,c.width,c.height);
-  }
-  anim();
-}
-
-// ================= MASCOTA DUDU (SVG ANIMADO E INTERACTIVO) =================
-function getDuduSVG(mood="happy",animated=false){
-  const mouth = mood==="happy" 
-    ? `<path d="M43 56 Q50 63 57 56" stroke="#4a2511" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
-    : `<path d="M44 60 Q50 54 56 60" stroke="#4a2511" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-  const sweat = mood==="sad" ? `<path d="M67 36 Q70 42 67 45 Q64 42 67 36" fill="#38bdf8"/>` : "";
-  const brows = mood==="sad" 
-    ? `<path d="M36 42 L45 45 M64 42 L55 45" stroke="#2c1810" stroke-width="2" stroke-linecap="round"/>`
-    : `<path d="M36 43 Q41 40 45 43 M55 43 Q59 40 64 43" stroke="#2c1810" stroke-width="2" stroke-linecap="round" fill="none"/>`;
-  const armLCls = animated ? 'class="dudu-arm-l"' : '';
-  const armRCls = animated ? 'class="dudu-arm-r"' : '';
-  const legLCls = animated ? 'class="dudu-leg-l"' : '';
-  const legRCls = animated ? 'class="dudu-leg-r"' : '';
-
-  return `<svg viewBox="0 0 100 126" width="100%" height="100%">
-    <!-- Piernas y zapatos (para correr/saltar) -->
-    <g ${legLCls}>
-      <rect x="38" y="102" width="8" height="14" rx="3" fill="#1e293b"/>
-      <ellipse cx="40" cy="117" rx="7" ry="4" fill="#0f172a"/>
-    </g>
-    <g ${legRCls}>
-      <rect x="54" y="102" width="8" height="14" rx="3" fill="#1e293b"/>
-      <ellipse cx="60" cy="117" rx="7" ry="4" fill="#0f172a"/>
-    </g>
-    <!-- Brazo izquierdo -->
-    <g ${armLCls}>
-      <path d="M26 76 Q14 86 18 96" stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M26 76 Q14 86 18 96" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
-      <circle cx="18" cy="97" r="4.5" fill="#e0ab82"/>
-    </g>
-    <!-- Brazo derecho (saludando) -->
-    <g ${armRCls}>
-      <path d="M74 76 Q88 64 84 52" stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M74 76 Q88 64 84 52" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
-      <circle cx="84" cy="51" r="4.5" fill="#e0ab82"/>
-    </g>
-    <!-- Bata blanca -->
-    <path d="M24 106 L29 72 Q50 66 71 72 L76 106 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-    <path d="M50 72 L50 106 M38 72 L50 88 L62 72" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
-    <path d="M41 71 L50 84 L59 71 Z" fill="#1b7a4c"/>
-    <!-- Etiqueta Dudu -->
-    <rect x="54" y="86" width="17" height="9" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-    <text x="62.5" y="92.5" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="sans-serif">Dudu</text>
-    <!-- Cuello y Cara (piel blanca algo morena) -->
-    <rect x="44" y="60" width="12" height="13" rx="4" fill="#d8a278"/>
-    <ellipse cx="50" cy="45" rx="19" ry="21" fill="#e0ab82" stroke="#c08558" stroke-width="1.5"/>
-    <!-- Pelo moreno -->
-    <path d="M30 42 C28 23 42 15 53 18 C63 15 73 24 70 42 C68 31 60 27 50 28 C40 27 33 32 30 42 Z" fill="#231712"/>
-    <path d="M44 18 Q49 11 55 17 Q61 12 64 20" fill="#231712"/>
-    <!-- Gafas -->
-    <rect x="34" y="43" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>
-    <rect x="53" y="43" width="13" height="10" rx="3" fill="rgba(255,255,255,0.35)" stroke="#1e293b" stroke-width="2.2"/>
-    <line x1="47" y1="47" x2="53" y2="47" stroke="#1e293b" stroke-width="2.2"/>
-    <!-- Ojos -->
-    <circle cx="40.5" cy="48" r="2.2" fill="#1e1b18"/>
-    <circle cx="59.5" cy="48" r="2.2" fill="#1e1b18"/>
-    ${brows}
-    ${mouth}
-    ${sweat}
-  </svg>`;
-}
-
-// Movimiento flotante e interactividad de Dudu por el fondo
-(()=>{
-  const roamer=document.getElementById("dudu-roamer");
-  const bubble=document.getElementById("dudu-bubble");
-  roamer.innerHTML=getDuduSVG("happy",true);
-  
-  const DUDU_CHATS=[
-    "¡Ola! Son Dudu, o teu guía de Bioloxía!",
-    "Lembra: a mitocondria é a central enerxética da célula!",
-    "¡Non perdas os teus 3 corazóns!",
-    "Sabías que o ADN humano estirado chegaría ao Sol e volvería?",
-    "¡Fai racha de 5 para multiplicar a túa XP!",
-    "¡Ánimo coa PAU, vas ser un Premio Nobel!",
-    "¡Boing! Encántame saltar entre moléculas."
-  ];
-  let bTimer=null;
-  function speakDudu(customText){
-    roamer.classList.remove("jump");
-    void roamer.offsetWidth;
-    roamer.classList.add("jump");
-    bubble.textContent = customText || DUDU_CHATS[Math.floor(Math.random()*DUDU_CHATS.length)];
-    const rect=roamer.getBoundingClientRect();
-    bubble.style.left = Math.min(innerWidth-225, Math.max(10, rect.left - 50)) + "px";
-    bubble.style.top = Math.max(12, rect.top - 58) + "px";
-    bubble.classList.add("show");
-    clearTimeout(bTimer);
-    bTimer=setTimeout(()=>bubble.classList.remove("show"),3200);
-  }
-  roamer.onclick=()=>speakDudu();
-  window.duduSpeak=speakDudu;
-
-  let x=innerWidth*0.8, y=innerHeight*0.72, vx=-0.55, vy=-0.38;
-  function moveDudu(){
-    x+=vx; y+=vy;
-    const maxX=innerWidth-90, maxY=innerHeight-110;
-    if(x<=8){x=8;vx=Math.abs(vx);}
-    if(x>=maxX){x=maxX;vx=-Math.abs(vx);}
-    if(y<=65){y=65;vy=Math.abs(vy);}
-    if(y>=maxY){y=maxY;vy=-Math.abs(vy);}
-    roamer.style.left=x+"px";
-    roamer.style.top=y+"px";
-    // Flip horizontal suave según dirección
-    roamer.style.transform = vx>0 ? "scaleX(-1)" : "scaleX(1)";
-    requestAnimationFrame(moveDudu);
-  }
-  moveDudu();
-})();
-
-const HUMOR_OK=[
-  "¡Brutal! Tes máis enerxía ca unha mitocondria facendo fosforilación oxidativa.",
-  "¡Exacto! Nin a ADN polimerase III comete tan poucos erros coma ti.",
-  "¡Iso é! Ata Gregor Mendel estaría orgulloso dese cruzamento mental.",
-  "¡Crac! A túa neurona fixo sinapse á velocidade da luz.",
-  "¡Xenial! Tes o código xenético mellor aprendido ca un ribosoma.",
-  "¡Boom! Os teus linfocitos T celebran esta resposta por todo o alto.",
-  "¡Impecable! Nin a Rubisco fixa o CO₂ con tanta precisión."
-];
-const HUMOR_KO=[
-  "¡Ui! Iso doeu máis ca unha mutación sen sentido no codón 1.",
-  "¡Coidado! Esa resposta sufriu unha desnaturalización por exceso de calor.",
-  "¡Ups! Parece que un inhibidor competitivo bloqueou o teu centro activo.",
-  "¡Ai! Perdiches un corazón... rápido, que os macrófagos non dan abasto!",
-  "¡Case! Pero esa idea quedou atrapada nos intróns e non chegou a traducirse.",
-  "¡Ollo! Esa resposta ten menos futuro ca un glóbulo vermello en auga destilada.",
-  "¡Non pasa nada! Ata os virus mutan de vez en cando para aprender."
-];
-
-// ================= INSIGNIAS DE EXPERIENCIA (XP) =================
-const RANKS=[
-  {n:"Átomo",e:"⚛️",xp:0},
-  {n:"Bacteria",e:"🦠",xp:150},
-  {n:"Neurona",e:"⚡",xp:400},
-  {n:"Cerebro",e:"🧠",xp:800},
-  {n:"Homo sapiens",e:"🚶",xp:1400},
-  {n:"Graduado",e:"🎓",xp:2200},
-  {n:"Doctor",e:"🥼",xp:3300},
-  {n:"Premio Nobel",e:"🏅",xp:4800,needFinalIsland:true}
-];
-
-// ================= 11 ISLAS DE CAMPAÑA (ESTILO MARIO BROS) =================
-const ISLANDS=[
-  {id:1,diff:1,t:30,scale:"10⁻⁹ m · Molecular",name:"Illa 1 · Molécula de ADN",desc:"A dobre hélice onde comeza a aventura da vida.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><path d="M20 8 C44 18, 44 28, 20 38 C44 48, 44 56, 20 58" stroke="#1b7a4c" stroke-width="4" fill="none"/><path d="M44 8 C20 18, 20 28, 44 38 C20 48, 20 56, 44 58" stroke="#2563eb" stroke-width="4" fill="none"/><line x1="25" y1="15" x2="39" y2="15" stroke="#f59e0b" stroke-width="2.5"/><line x1="25" y1="32" x2="39" y2="32" stroke="#ef4444" stroke-width="2.5"/><line x1="25" y1="48" x2="39" y2="48" stroke="#10b981" stroke-width="2.5"/></svg>`},
-  {id:2,diff:1,t:30,scale:"10⁻⁶ m · Orgánulo",name:"Illa 2 · Mitocondria",desc:"A central enerxética da célula eucariota.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><ellipse cx="32" cy="32" rx="26" ry="15" transform="rotate(-25 32 32)" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/><path d="M15 38 Q22 28 26 35 T36 27 T47 24" stroke="#c2410c" stroke-width="2.5" fill="none"/></svg>`},
-  {id:3,diff:1,t:28,scale:"10⁻⁴ m · Celular",name:"Illa 3 · Neurona",desc:"Transmisión do impulso nervioso a toda velocidade.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><circle cx="22" cy="24" r="9" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/><circle cx="22" cy="24" r="3" fill="#581c87"/><path d="M14 18 L7 11 M13 26 L5 29 M20 15 L18 7 M29 18 L36 11 M28 30 L52 52 M46 52 L56 48 M50 47 L54 57" stroke="#7e22ce" stroke-width="2.5" stroke-linecap="round"/></svg>`},
-  {id:4,diff:2,t:28,scale:"10⁻¹ m · Órgano",name:"Illa 4 · Cerebro",desc:"Miles de millóns de conexións sinápticas.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><path d="M20 44 C12 44 10 32 16 26 C14 16 26 12 32 16 C38 12 50 16 48 26 C54 32 52 44 44 44 C40 48 24 48 20 44 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/><path d="M32 16 L32 45 M20 27 Q26 30 30 25 M44 27 Q38 30 34 25" stroke="#be185d" stroke-width="2" fill="none"/></svg>`},
-  {id:5,diff:2,t:26,scale:"1,75 m · Individuo",name:"Illa 5 · Individuo (Einstein)",desc:"O organismo completo razoando as leis da natureza.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><path d="M14 34 C10 20 22 12 32 16 C42 12 54 20 50 34" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="32" cy="34" r="14" fill="#fed7aa"/><circle cx="27" cy="32" r="2" fill="#1e293b"/><circle cx="37" cy="32" r="2" fill="#1e293b"/><path d="M25 40 Q32 37 39 40" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M20 56 Q32 48 44 56" fill="#334155"/></svg>`},
-  {id:6,diff:2,t:26,scale:"10⁴ m · Poboación",name:"Illa 6 · Península do Grove",desc:"Biodiversidade mariña e terrestre nun ecosistema único.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height="64" rx="12" fill="#bae6fd"/><path d="M16 20 Q28 12 38 22 Q44 32 34 40 Q26 42 22 36 Q12 32 16 20 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/><path d="M34 40 L48 52 L54 48" stroke="#eab308" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`},
-  {id:7,diff:3,t:25,scale:"10⁶ m · País",name:"Illa 7 · España",desc:"Diversidade de biomas da Península e arquipélagos.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height="64" rx="12" fill="#e0f2fe"/><path d="M14 18 L44 16 L52 24 L42 42 L26 48 L15 43 L17 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><circle cx="54" cy="34" r="2.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="14" cy="54" r="2" fill="#facc15"/></svg>`},
-  {id:8,diff:3,t:25,scale:"10⁷ m · Global",name:"Illa 8 · Planeta Terra",desc:"A biosfera: todos os ecosistemas conectados.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><circle cx="32" cy="32" r="24" fill="#2563eb"/><path d="M20 18 Q28 14 34 22 Q30 30 22 28 Z M36 32 Q46 30 44 42 Q34 46 32 38 Z" fill="#22c55e"/></svg>`},
-  {id:9,diff:3,t:25,scale:"10¹³ m · Estelar",name:"Illa 9 · Sistema Solar",desc:"O Sol e os planetas orbitando na nosa veciñanza.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height="64" rx="12" fill="#0f172a"/><circle cx="32" cy="32" r="9" fill="#f59e0b"/><ellipse cx="32" cy="32" rx="17" ry="11" stroke="#475569" stroke-width="1" fill="none"/><ellipse cx="32" cy="32" rx="25" ry="16" stroke="#475569" stroke-width="1" fill="none"/><circle cx="48" cy="28" r="2.5" fill="#38bdf8"/><circle cx="12" cy="38" r="3" fill="#f87171"/></svg>`},
-  {id:10,diff:4,t:28,scale:"10²¹ m · Galáctico",name:"Illa 10 · Vía Láctea",desc:"Centos de miles de millóns de estrelas en espiral.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height="64" rx="12" fill="#090d16"/><path d="M32 32 C36 26, 46 28, 44 38 C40 50, 20 50, 16 36 C12 20, 32 10, 48 20" stroke="#a855f7" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M32 32 C28 38, 18 36, 20 26 C24 14, 44 14, 48 28" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#fef08a"/></svg>`},
-  {id:11,diff:4,t:30,scale:"10²⁶ m · Final Boss",name:"Illa 11 · O Universo",desc:"O reto final estilo PAU! Demostra o teu dominio total.",
-   svg:`<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height="64" rx="12" fill="#020617"/><circle cx="16" cy="18" r="2" fill="#fff"/><circle cx="48" cy="15" r="1.5" fill="#38bdf8"/><circle cx="22" cy="48" r="2" fill="#f472b6"/><circle cx="50" cy="45" r="2.5" fill="#facc15"/><path d="M16 18 L32 32 L48 15 M22 48 L32 32 L50 45" stroke="#6366f1" stroke-width="1.2" opacity=".7"/><circle cx="32" cy="32" r="6" fill="url(#ug)"/><defs><radialGradient id="ug"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#8b5cf6"/></radialGradient></defs></svg>`}
-];
-
-const DIFF_LV=[
-  {n:"Nivel 1 · Básico",e:"🌱",d:"Conceptos clave da célula e biomoléculas",t:30},
-  {n:"Nivel 2 · Medio",e:"🔬",d:"Relacionar procesos metabólicos e xenéticos",t:25},
-  {n:"Nivel 3 · Difícil",e:"🧠",d:"Preguntas concretas e detalles de exame",t:25},
-  {n:"Nivel 4 · Experto",e:"🏆",d:"Razoamento con datos estilo PAU",t:30}
-];
-
-// ================= BANCO DE PREGUNTAS =================
-const Q=[
-[1,"Segundo a teoría celular, toda célula orixínase a partir de…","outra célula preexistente","materia inerte","un virus","unha cápsida","Terceiro postulado da teoría celular. [CiUG 2023]"],
-[1,"Que par de estruturas aparece en células vexetais e non en animais?","Parede celular e cloroplastos","Parede celular e mitocondrias","Núcleo e ribosomas","Membrana e ribosomas","[CiUG 2023]"],
-[1,"Escribe o nome do enlace que une dous aminoácidos.","peptidico|enlace peptidico","Únense o carboxilo dun aminoácido e o amino do seguinte, con perda de auga. [CiUG 2024]"],
-[1,"Escribe o nome do proceso en que o ARNm se le nos ribosomas para fabricar unha proteína.","traducion|traduccion","Tradución do ARNm. [CiUG 2023]"],
-[1,"Escribe o nome da fase da fotosíntese que ten lugar nos tilacoides e produce ATP, NADPH e O₂.","fase luminosa|luminosa","[CiUG 2022]"],
-[1,"Onde ten lugar o ciclo de Krebs?","Na matriz mitocondrial","No citosol","Nos tilacoides","No núcleo","[CiUG 2022]"],
-[1,"Que enzima corta o ADN en secuencias específicas?","Enzima de restrición","ADN ligase","Helicase","ARN polimerase","Úsase en enxeñaría xenética e clonación. [CiUG 2023]"],
-[1,"Unha persoa vacinada entra en contacto co patóxeno. Que resposta se produce?","Secundaria","Primaria","Ningunha","Inespecífica","A memoria inmunolóxica fai a resposta máis rápida e intensa. [CiUG 2023]"],
-[1,"Onde están o amidón e o glicóxeno como reserva?","Amidón en células vexetais e glicóxeno en animais","Os dous en células animais","Amidón en animais e glicóxeno en vexetais","Os dous en bacterias","[CiUG 2022]"],
-[1,"Que significa que os virus sexan parasitos intracelulares obrigados?","Só se reproducen dentro doutra célula","Viven libres fóra das células","Teñen metabolismo propio","Son células procariotas","[CiUG 2022]"],
-[2,"Escribe o nome da hipótese que explica a síntese de ATP polo gradiente de H⁺ na mitocondria.","quimiosmotica|hipotese quimiosmotica","Os H⁺ volven á matriz pola ATP sintase. [CiUG 2023]"],
-[2,"Cun inhibidor competitivo, a Km…","aumenta e a Vmax non cambia","diminúe e a Vmax diminúe","non cambia e a Vmax aumenta","aumenta e a Vmax diminúe","Hai que subir o substrato para chegar á Vmax. [CiUG 2023]"],
-[2,"No péptido Met-Gly-Ala-Asp-His-Pro-Leu, unha transición cambia o último codón CUU a CUC. Efecto?","Ningún: ambos codifican Leu","Aparece un codón de parada","Cambia a Phe","Cambia o marco de lectura","Mutación silenciosa por dexeneración do código. [CiUG 2024]"],
-[2,"Unha especie con 2n = 6: cantas moléculas de ADN ten unha célula en metafase mitótica?","12","6","3","24","Cada cromosoma ten 2 cromátidas e cada unha é unha molécula. [CiUG 2022]"],
-[2,"A trisomía do cromosoma 13 (síndrome de Patau) é unha mutación…","xenómica","xénica","cromosómica estrutural","silenciosa","Cambia o número de cromosomas. [CiUG 2026]"],
-[2,"A febra retardada da replicación sintetízase…","en fragmentos de Okazaki","de xeito continuo","en sentido 3′→5′","sen cebadores","A ADN polimerase só traballa en 5′→3′. [CiUG 2022]"],
-[2,"Escribe a sigla da molécula con adenina, ribosa e tres fosfatos.","ATP|adenosina trifosfato","Moeda enerxética da célula. [CiUG 2025]"],
-[2,"Unha célula cunha RNP (relación nucleoplasmática) alta adoita ser…","inmatura","madura","envellecida","anucleada","[CiUG 2024]"],
-[2,"Que rexión do anticorpo se une ao antíxeno?","A rexión variable","A rexión constante","O extremo COOH","As pontes disulfuro","[CiUG 2024]"],
-[3,"EcoRI corta G↓AATTC. Cantos fragmentos dá o ADN 5′ATCGCATATGTTACGAATTCCAAAACGGGG3′?","2","1","3","4","Só hai un sitio GAATTC. [CiUG 2024]"],
-[3,"Dous ADN do mesmo tamaño: o I desnaturalízase antes. Cal ten máis guanina?","O II","O I","Igual","Non se pode saber","G≡C ten 3 pontes de H, así que resiste máis calor. [CiUG 2025]"],
-[3,"Unha célula 2n = 6: moléculas de ADN en G1 e en G2?","6 e 12","6 e 6","12 e 12","3 e 6","A duplicación ocorre na fase S. [CiUG 2022]"],
-[3,"Escribe en que espazo mitocondrial se acumulan os H⁺ bombeados pola cadea respiratoria.","espazo intermembrana|espazo intermembranoso|intermembrana","[CiUG 2023]"],
-[3,"Que lle ocorre ao punto de fusión dun aceite hidroxenado?","Aumenta, porque se saturan os ácidos graxos","Diminúe","Non cambia","Aumenta, porque se insaturan","A hidroxenación elimina dobres enlaces. [CiUG 2025]"],
-[3,"Por que a vacina da gripe protexe só un curto período?","Pola alta taxa de mutación do virus","Porque non xera memoria","Porque é pasiva","Porque o virus é unha bacteria","[CiUG 2022]"],
-[3,"Escribe o tipo de transporte que usa proteínas e non gasta ATP, a favor de gradiente.","difusion facilitada|facilitada","[CiUG 2026]"],
-[3,"O VIH destrúe os linfocitos T cooperadores (CD4+). Que resposta se debilita?","A humoral e a celular","Só a humoral","Só a celular","Só a inespecífica","Os T cooperadores activan os B e os T citotóxicos. [CiUG 2025]"],
-[3,"Contra un virus moi virulento como o Ébola, que inmunización actúa máis rápido?","Pasiva (soroterapia)","Activa artificial (vacina)","Activa natural","Ningunha","Dá anticorpos feitos, sen agardar pola resposta primaria. [CiUG 2026]"]
-];
-const BK=["Biomoléculas","Célula","Metabolismo e Xenética","Microbioloxía","Inmunoloxía"];
-[1,1,0,2,1,1,2,4,0,3,1,0,2,1,2,2,1,1,4,2,0,1,1,0,4,1,4,4].forEach((b,k)=>Q[k].b=b);
-const add=(b,a)=>a.forEach(q=>{q.b=b;Q.push(q)});
-add(0,[
-[1,"Os ácidos graxos son anfipáticos porque teñen…","cabeza polar (carboxilo) e cola apolar","dúas cabezas polares","só unha cadea apolar","un grupo amino e un fosfato","[CiUG 2023]"],
-[2,"O colesterol é un lípido…","insaponificable (esteroide)","saponificable","un glícido","un fosfolípido","Non contén ácidos graxos. [CiUG 2023]"],
-[2,"A sacarosa non ten poder redutor porque…","os dous OH anoméricos están no enlace","non ten grupos OH","é un polisacárido","ten enlace peptídico","[CiUG 2024]"],
-[3,"Na celulosa, as glicosas únense por enlaces…","β(1→4)","α(1→4)","α(1→6)","β(1→6)","O glicóxeno leva α(1→4) con ramificacións α(1→6). [CiUG 2024]"],
-[1,"A desnaturalización dunha proteína rompe…","os enlaces débiles e a estrutura nativa","os enlaces peptídicos","só a estrutura primaria","a secuencia de aminoácidos","[CiUG 2021]"],
-[3,"As proteínas formadas só por aminoácidos chámanse…","holoproteínas","heteroproteínas","glicoproteínas","lipoproteínas","[CiUG 2026]"],
-[2,"Escribe o nome do polisacárido de reserva das células animais.","glicoxeno|glicogeno","[CiUG 2022]"],
-[1,"Que fenómeno mantén constante o pH dos líquidos biolóxicos?","O efecto tampón dos sales minerais","A osmose","A turxencia","A tensión superficial","[CiUG 2022]"],
-[4,"Dous ácidos graxos de 18 C: un ten dobres enlaces cis. Cal funde a menos temperatura e por que?","O insaturado: os dobres enlaces dobran a cadea e reducen o empaquetamento","O saturado: ten máis hidróxeno","Igual: teñen o mesmo número de C","O insaturado: ten máis carbonos","[CiUG 2025]"],
-[4,"Por que os humanos non obtemos enerxía da celulosa?","Non temos enzimas que rompan os enlaces β(1→4)","Ten enlaces peptídicos","É insoluble en lípidos","Non ten glicosa","[CiUG 2025]"],
-[4,"O enlace entre o C1 da glicosa e o C2 da frutosa na sacarosa é…","O-glicosídico dicarbonílico","O-glicosídico monocarbonílico","peptídico","éster","[CiUG 2024]"],
-[4,"Unha mutación cambia un aminoácido do centro activo dun enzima. Que consecuencia é máis probable?","Perde actividade porque cambia a forma do centro activo","Non cambia nada, porque a estrutura primaria non importa","Gaña un segundo substrato sempre","O enzima pasa a ser un lípido","[CiUG 2026]"],
-[1,"Que bioelementos son os primarios?","C, H, O, N, P e S","Na, Ca, K, Cl e Mg","I, Fe, Mn, Cu e Zn","C, H, O, Fe e Na","[Tema 1]"],
-[2,"Que técnica serve para separar ADN nunha proba de paternidade?","Electroforese","Centrifugación","Diálise","Espectrofotometría","[Tema 1]"],
-[2,"Unha célula animal nun medio hipotónico…","recibe auga e pode romper","perde auga e se enrruga","non cambia","perde sales sen auga","[Tema 1]"],
-[2,"O reactivo de Fehling pasa de azul a vermello en presenza de…","glícidos redutores","lípidos","proteínas","ácidos nucleicos","[Tema 2]"],
-[2,"Escribe o nome do disacárido que é o azucre de mesa.","sacarosa","[Tema 2]"],
-[3,"A lactosa é un disacárido formado por…","galactosa e glicosa","glicosa e frutosa","glicosa e glicosa","frutosa e galactosa","[Tema 2]"],
-[3,"Que diferenza hai entre o glicóxeno e a amilopectina?","O glicóxeno ramifícase máis (cada 6-10 glicosas)","O glicóxeno é vexetal","A amilopectina ten enlaces β","Non hai ningunha","[Tema 2]"],
-[3,"Os triglicéridos son graxas neutras porque…","non teñen ningún OH da glicerina libre","teñen fosfato","son anfipáticos","non teñen ácidos graxos","[Tema 3]"],
-[2,"Canto máis dobres enlaces ten un ácido graxo, o seu punto de fusión…","é menor","é maior","non cambia","depende do pH","[Tema 3]"],
-[4,"Cal é o precursor da maioría dos esteroides?","O colesterol","O escualeno","O ácido araquidónico","A ceramida","[Tema 3]"],
-[3,"Na hélice α, o CO dun aminoácido forma ponte de H co NH do…","cuarto aminoácido seguinte","seguinte inmediato","mesmo aminoácido","terceiro anterior","[Tema 4]"],
-[2,"Que enlace une a pentosa coa base nitroxenada?","N-glicosídico","Fosfodiéster","Peptídico","Éster","[Tema 5]"],
-[3,"Cantas pontes de H hai nos pares A-T e G-C?","2 e 3","3 e 2","2 e 2","3 e 3","[Tema 5]"],
-[1,"Escribe a base nitroxenada exclusiva do ARN.","uracilo|uracil","[Tema 5]"],
-[1,"Que enlace une o O e o H dentro da molécula de auga?","Covalente","Ponte de hidróxeno","Iónico","Peptídico","[Tema 1]"],
-[1,"Que enlace une entre si as moléculas de auga?","Pontes de hidróxeno","Covalente","Iónico","Glicosídico","[Tema 1]"],
-[1,"Cal é un bioelemento secundario?","O calcio","O carbono","O hidróxeno","O osíxeno","[Tema 1]"],
-[1,"Por que flota o xeo?","A auga sólida é menos densa ca líquida","Ten máis sales","Ten máis hidróxeno","Está máis fría ca o aire","[Tema 1]"],
-[2,"A elevada calor específica da auga cumpre a función…","termorreguladora","estrutural","de transporte","bioquímica","[Tema 1]"],
-[2,"Escribe o nome do proceso en que o disolvente atravesa unha membrana semipermeable.","osmose|osmosis","[Tema 1]"],
-[1,"Cal é a fórmula xeral dos monosacáridos?","CnH2nOn","CnHnO2n","CnH2n+1","CHON","[Tema 2]"],
-[2,"Que polisacárido forma o exoesqueleto dos artrópodos?","A quitina","A celulosa","O amidón","O glicóxeno","[Tema 2]"],
-[1,"Que pentosa ten o ADN?","Desoxirribosa","Ribosa","Glicosa","Frutosa","[Tema 5]"],
-[1,"Que bases son púricas?","A e G","C e T","C e U","T e U","[Tema 5]"]
-]);
-add(1,[
-[1,"A clatrina forma parte do revestimento de…","vesículas de endocitose e exocitose","mitocondrias","ribosomas","núcleos","[CiUG 2023]"],
-[2,"A teoría endosimbiótica explica a orixe de…","mitocondrias e cloroplastos","núcleo e Golgi","ribosomas e lisosomas","RE e peroxisomas","[CiUG 2021]"],
-[2,"O sobrecruzamento ocorre entre cromátidas…","non irmás de cromosomas homólogos","irmás","de cromosomas non homólogos","do mesmo cromosoma","Aumenta a variabilidade. [CiUG 2022]"],
-[3,"Unha célula vexetal nunha solución hipertónica…","sufre plasmólise","faise túrxida","estoura","non cambia","Perde auga por osmose. [CiUG 2026]"],
-[1,"Escribe o nome do orgánulo onde ten lugar a fotosíntese.","cloroplasto|cloroplastos","[CiUG 2023]"],
-[2,"Que orgánulo sintetiza lípidos de membrana e detoxifica?","Retículo endoplasmático liso","Retículo endoplasmático rugoso","Lisosoma","Núcleo","[CiUG 2022]"],
-[3,"A apoptose é…","a morte celular programada","unha morte por dano (necrose)","un tipo de división","unha fagocitose","[CiUG 2025]"],
-[4,"Un tóxico destrúe só o nucléolo. A célula vive unhas horas e morre. Por que?","Non fabrica ribosomas novos e cada vez sintetiza menos proteínas","Non pode facer glicólise","Perde a membrana","Non pode dividirse nin vivir un minuto","[CiUG 2025]"],
-[4,"Se o cianuro bloquea o complexo IV da cadea respiratoria, que lle pasa ao ciclo de Krebs?","Frénase por acumulación de NADH e FADH₂","Acelérase","Pasa ao citosol","Non lle afecta","[CiUG 2023]"],
-[4,"Se a ATP sintase dos tilacoides funciona peor, a planta crece menos porque…","hai menos ATP para o ciclo de Calvin","non fai a fase luminosa","perde a clorofila","non fixa O₂","[CiUG 2026]"],
-[4,"Onde ten lugar a descarboxilación oxidativa do piruvato?","Na matriz mitocondrial","No citosol","Na crista mitocondrial","No estroma","[CiUG 2026]"],
-[1,"En que fase do ciclo celular se replica o ADN?","Fase S","G1","G2","Fase M","[Tema 11]"],
-[2,"Que proteína bloquea o ciclo cando o ADN está dañado?","p53","Ciclina","Actina","Miosina","[Tema 11]"],
-[2,"Como se divide o citoplasma nas células vexetais?","Co fragmoplasto, un tabique central","Cun anel de actina e miosina","Por estrangulamento","Cos centriolos","[Tema 11]"],
-[3,"En que subfase da profase I ocorre o entrecruzamento?","Paquiteno","Leptoteno","Zigoteno","Diploteno","[Tema 11]"],
-[1,"Cal é o balance da glicólise?","2 ATP e 2 NADH","4 FADH₂","36 ATP","2 CO₂","[Tema 13]"],
-[3,"Cantos ATP se obteñen en total coa lanzadeira malato-aspartato?","38","36","32","30","[Tema 13]"],
-[2,"Cantos ATP e NADPH se gastan por cada ciclo de Calvin?","3 ATP e 2 NADPH","2 ATP e 3 NADPH","6 ATP","1 ATP","[Tema 14]"],
-[3,"Que produce a fotólise da auga?","Electróns, protóns e O₂","Glicosa","NADPH e CO₂","Só ATP","[Tema 14]"],
-[3,"Que modalidade da fase luminosa produce só ATP?","A cíclica","A acíclica","O ciclo de Calvin","A fotorrespiración","[Tema 14]"],
-[4,"Cantos CO₂ hai que fixar para formar unha molécula de glicosa?","6","3","12","2","[Tema 14]"],
-[2,"Escribe o nome do enzima que fixa o CO₂ no ciclo de Calvin.","rubisco","[Tema 14]"],
-[1,"En que fase da mitose se separan as cromátides irmás?","Na anafase","Na profase","Na metafase","Na telofase","[Tema 11]"],
-[1,"Que orgánulo sintetiza proteínas?","O ribosoma","O lisosoma","O peroxisoma","O Golgi","[Cuestións PAU]"],
-[1,"O lisosoma realiza…","a dixestión intracelular","a fotosíntese","a replicación","a síntese de ATP","[Cuestións PAU]"],
-[1,"Escribe o orgánulo con ADN propio que produce ATP.","mitocondria|mitocondrias","[Cuestións PAU]"],
-[2,"O aparato de Golgi…","modifica, clasifica e envía proteínas","fai a fotosíntese","sintetiza ADN","contén clorofila","[Cuestións PAU]"],
-[4,"Que teñen en común mitocondrias e cloroplastos?","Dobre membrana, ADN e ribosomas propios","Clorofila","Un só lisosoma","Fuso acromático","[Cuestións PAU]"],
-[1,"A meiose dá lugar a…","catro células haploides distintas","dúas células idénticas","dúas haploides","catro idénticas","[Tema 11]"],
-[3,"En que fase se separan os cromosomas homólogos?","Anafase I","Anafase II","Metafase II","Telofase II","[Tema 11]"],
-[4,"A meiose II separa…","as cromátides irmás","os homólogos","o ADN","os centriolos","[Tema 11]"],
-[4,"O punto R do ciclo celular está…","ao final de G1","na fase S","na anafase","en G2","[Tema 11]"]
-]);
-add(2,[
-[2,"Que enzima sintetiza o cebador na replicación?","A primase (ARN polimerase)","A ADN ligase","A helicase","A topoisomerase","[CiUG 2022]"],
-[2,"En eucariotas, o ARNm primario perde na maduración…","os intróns","os exóns","o promotor","o codón de inicio","[CiUG 2023]"],
-[3,"A telomerase é necesaria nos procariotas?","Non, porque o cromosoma é circular e non ten extremos","Si, sempre","Só nas Gram +","Só nos plásmidos","[CiUG 2026]"],
-[1,"A replicación do ADN é…","semiconservativa","conservativa","dispersiva","exclusiva do ARN","[CiUG 2021]"],
-[3,"A perda dun par de bases causada por un colorante é unha mutación…","xénica con cambio de marco de lectura","cromosómica","xenómica","silenciosa","[CiUG 2026]"],
-[2,"Escribe o nome da mutación que cambia o número de cromosomas.","xenomica|mutacion xenomica","[CiUG 2026]"],
-[4,"Unha secuencia codificante sen intróns ten 1122 nucleótidos, incluído o codón de parada. Cantos aminoácidos ten a proteína?","373","374","1122","366","1122/3 = 374 codóns, un deles de parada. [CiUG 2026]"],
-[4,"A inserción dun nucleótido nun xene…","altera o marco de lectura desde ese punto","cambia só un aminoácido","é sempre silenciosa","elimina o xene","[CiUG 2026]"],
-[4,"A ADN polimerase necesita un cebador porque…","só alonga extremos 3′ libres","só le ARN","corta o ADN","non ten sitio activo","[CiUG 2022]"],
-[4,"Unha mutación en células somáticas…","non se transmite á descendencia","pasa sempre aos fillos","só ocorre en plantas","só vale se é dominante","[CiUG 2026]"],
-[1,"Escribe o nome do enzima que une os fragmentos de Okazaki.","adn ligase|ligase","[Tema 9]"],
-[2,"Que función ten a topoisomerase na replicación?","Elimina as tensións ao separar as cadeas","Rompe as pontes de H entre bases","Sintetiza o cebador","Une os fragmentos de Okazaki","[Tema 9]"],
-[2,"Que función ten a helicase?","Separa as cadeas rompendo pontes de H","Elimina tensións","Une fragmentos","Repara erros","[Tema 9]"],
-[2,"En procariotas, que ADN polimerase engade os nucleótidos?","A III","A I","A II","A ARN polimerase","[Tema 9]"],
-[3,"Que fai a ADN polimerase I?","Retira o cebador de ARN e pono por ADN","Une os fragmentos de Okazaki","Abre a dobre hélice","Fabrica ARNm","[Tema 9]"],
-[3,"Que se engade ao ARNm de eucariotas?","Caperuza no 5′ e cola poli-A no 3′","Intróns","Un promotor","Un anticodón","[Tema 9]"],
-[3,"Cantos tripletes codifican aminoácidos?","61, para 20 aminoácidos","64, para 20 aminoácidos","20","3 (codóns de parada)","[Tema 9]"],
-[4,"Que fai a aminoacil-ARNt sintetase?","Une cada aminoácido co seu ARNt","Le o ARNm","Forma o enlace peptídico","Elimina intróns","[Tema 9]"],
-[3,"Que ARN polimerase sintetiza o ARNm en eucariotas?","A ARN pol II","A ARN pol I","A ARN pol III","A ADN pol III","[Tema 9]"],
-[2,"Unha transversión é o cambio dunha…","purina por unha pirimidina","purina por outra purina","base por unha deleción","base por tres","[Mutacións]"],
-[3,"A colchicina permite obter plantas tetraploides porque…","impide que se separen os cromosomas na división","corta o ADN","fabrica ARN","fixa N₂","[Mutacións]"],
-[3,"Por que se usa ADN complementario (ADNc) ao clonar xenes eucariotas en bacterias?","As bacterias non eliminan os intróns","Ten máis xenes","É máis curto sempre","Resiste antibióticos","[Mutacións]"],
-[1,"Cal é a función do ARNt?","Transportar aminoácidos ao ribosoma","Levar o ADN ao núcleo","Formar o nucleolo","Copiar o ADN","[Tema 5]"],
-[1,"Que molécula leva a información do ADN aos ribosomas?","O ARNm","O ARNt","O ARNr","O ADN","[Tema 5]"],
-[1,"Onde se realiza a tradución?","Nos ribosomas","No nucleolo","Na membrana nuclear","Nos centriolos","[Tema 9]"],
-[4,"Que fai o espliceosoma?","Elimina intróns e une exóns","Une aminoácidos","Sintetiza o cebador","Corta o ADN","[Tema 9]"]
-]);
-add(3,[
-[1,"Lactobacillus e Saccharomyces son…","unha bacteria e un fungo (lévedo)","dous virus","dúas algas","dous protozoos","[CiUG 2023]"],
-[1,"Que fermentación realiza Saccharomyces?","Alcohólica","Láctica","Acética","Butírica","[CiUG 2024]"],
-[2,"Como se produce insulina humana en bacterias?","Cun plásmido recombinante co xene humano","Con virus de ARN","Cunha vacina","Por mitose","[CiUG 2023]"],
-[2,"Na natureza, o sistema CRISPR/Cas9 é…","unha defensa das bacterias fronte a virus","unha hormona","un antibiótico","unha vitamina","[CiUG 2024]"],
-[3,"Os priones son…","proteínas con pregamento anormal","virus de ARN","bacterias","fungos","[CiUG 2023]"],
-[3,"Na PCR, os cebadores serven para…","delimitar o fragmento e iniciar a síntese","cortar o ADN","unir fragmentos","aportar nucleótidos","[CiUG 2026]"],
-[2,"Escribe como se chaman os virus de ARN con transcritase inversa.","retrovirus","O VIH é un exemplo. [CiUG 2023]"],
-[4,"Un plásmido leva o xene da insulina e un xene de resistencia a antibiótico. Para que serve este?","Seleccionar as bacterias transformadas","Cortar o ADN","Producir insulina","Unir fragmentos","[CiUG 2023]"],
-[4,"Implican todas as aplicacións biotecnolóxicas a enxeñaría xenética?","Non: p. ex. a fermentación do iogur ou da cervexa","Si, sempre","Só en agricultura","Só en saúde","[CiUG 2026]"],
-[4,"O SARS-CoV-2 segue un ciclo lítico porque…","o seu ácido nucleico non se integra no cromosoma hóspede","entra como profago","non entra na célula","ten ADN","[CiUG 2023]"],
-[4,"Combinar AAV con CRISPR-Cas9 permite…","inserir xenes terapéuticos en lugares concretos do xenoma","matar bacterias","producir vacinas inertes","evitar a transcrición","[CiUG 2026]"],
-[1,"Que é a pasteurización?","Elimina a maioría dos microorganismos sen alterar o sabor","Elimina todos os microorganismos","Conxela o alimento","Engade antibióticos","[Tema 15]"],
-[2,"Que mosquito transmite o protozoo da malaria?","Anopheles","Aedes","Tse-tse","Culex","[Tema 15]"],
-[3,"Orde das fases da curva de crecemento bacteriano:","latencia, exponencial, estacionaria e morte","exponencial, latencia, morte e estacionaria","estacionaria, latencia, exponencial e morte","morte, latencia, exponencial e estacionaria","[Tema 15]"],
-[3,"Que bacteria converte o viño en vinagre?","Acetobacter","Lactobacillus","Saccharomyces","Clostridium","[Tema 15]"],
-[4,"Diferenza entre desinfectante e antiséptico:","O desinfectante úsase en obxectos non vivos e o antiséptico en feridas","Son sinónimos","O antiséptico mata esporas","O desinfectante é antibiótico","[Tema 15]"],
-[1,"Que medio sólido se usa nas placas Petri?","Un xel de agar-agar","Un caldo líquido","Auga destilada","Aceite","[Tema 15]"],
-[2,"A esterilización clásica en autoclave faise a…","120 ºC durante 30 minutos","71 ºC durante 15 minutos","140 ºC durante 3 segundos","0 ºC durante unha hora","[Tema 15]"],
-[3,"A esterilización UHT do leite faise a…","140 ºC durante 3 segundos","120 ºC durante 30 minutos","71 ºC durante 15 minutos","50 ºC","[Tema 15]"],
-[4,"Que fase da curva bacteriana ten nacementos e mortes equilibrados?","A estacionaria","A de latencia","A exponencial","A de morte","[Tema 15]"]
-]);
-add(4,[
-[1,"Que células fagocitan e presentan antíxenos?","Macrófagos","Células plasmáticas","Eritrocitos","Plaquetas","[CiUG 2023]"],
-[2,"Os anticorpos que pasan da nai ao feto pola placenta dan inmunidade…","pasiva natural","activa natural","pasiva artificial","activa artificial","[CiUG 2026]"],
-[2,"A artrite reumatoide é unha enfermidade…","autoinmune","de hipersensibilidade","de inmunodeficiencia conxénita","infecciosa","[CiUG 2026]"],
-[3,"O interferón é…","unha proteína antiviral","un antibiótico","un anticorpo","unha hormona sexual","[CiUG 2018]"],
-[1,"A pel é unha defensa…","inespecífica (barreira física)","específica","humoral","con memoria","[CiUG 2022]"],
-[3,"Onde maduran os linfocitos T?","No timo","Na medula ósea","No bazo","Nos ganglios","[CiUG 2018]"],
-[4,"Por que é maior e máis rápida a segunda resposta a un antíxeno?","Hai células de memoria","Hai menos linfocitos T","Aumenta a pel","O antíxeno muda","[CiUG 2026]"],
-[4,"Por que hai máis cancros de orixe vírica en persoas con SIDA?","Faltan linfocitos T que destrúen células infectadas e tumorais","Teñen máis linfocitos B","Os virus non mutan","Perden plaquetas","[CiUG 2025]"],
-[4,"Como cambia a gráfica de anticorpos nun individuo vacinado antes do primeiro contacto?","Mostra unha resposta secundaria rápida e intensa","Mostra unha resposta primaria lenta","Non hai resposta","Só aparece IgE","[CiUG 2026]"],
-[4,"Que detecta a PCR dun patóxeno?","O seu ácido nucleico, ao amplificalo","Os seus anticorpos","A súa temperatura","O seu pH","[CiUG 2025]"],
-[1,"Onde maduran os linfocitos B?","Na medula ósea","No timo","No bazo","Na pel","[Tema 13]"],
-[2,"Que inmunoglobulina atravesa a placenta?","IgG","IgM","IgA","IgE","[Tema 13]"],
-[2,"Que inmunoglobulina provoca as alerxias?","IgE","IgG","IgM","IgD","[Tema 13]"],
-[3,"Que inmunoglobulina é a primeira ante un antíxeno novo?","IgM","IgG","IgE","IgA","[Tema 13]"],
-[3,"A opsonización…","facilita a fagocitose polos macrófagos","destrúe o complemento","produce histamina","activa os T supresores","[Tema 13]"],
-[4,"Que son as células NK?","Eliminan células propias infectadas ou cancerosas","Producen anticorpos","Maduran no timo como T4","Son plaquetas","[Tema 13]"],
-[2,"A IgA abunda en…","secrecións e leite materno","sangue arterial","ósos","neuronas","[Tema 13]"],
-[1,"Que é un antíxeno?","Unha substancia que o sistema inmune recoñece como estraña","Un anticorpo","Unha célula T","Unha hormona","[Tema 13]"],
-[2,"Que fan os linfocitos T citotóxicos?","Destrúen células infectadas con citotoxinas","Producen anticorpos","Fabrican histamina","Fagocitan bacterias","[Tema 13]"],
-[4,"Por que a soroterapia actúa rápido pero dura pouco?","Dá anticorpos feitos, pero non memoria","Activa os T supresores","Xera células de memoria","Usa antíxenos atenuados","[Tema 13]"]
-]);
-
-// Preguntas xeradas dinámicamente
-const R=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const opts=(l,q,ok,w,e)=>{ok=String(ok);let u=[...new Set(w.map(String))].filter(x=>x!==ok);const fb=["Ningunha das anteriores","Non se pode saber","Outra secuencia","Todas son válidas"];while(u.length<3)u.push(fb.find(x=>!u.includes(x)&&x!==ok));return[l,q,ok,...u.slice(0,3),e]};
-const CT=(()=>{const a="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",n={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"},o={};let i=0;for(const x of "UCAG")for(const y of "UCAG")for(const z of "UCAG"){const c=a[i++];if(c!=="*")o[x+y+z]=n[c]}return o})();
-const GEN=[
-{b:2,l:[1,2,3,4],f:l=>{let s;do{s=Array.from({length:3+l*2},()=>R("ACGT")).join("")}while(new Set(s).size<3);const m=[...s].map(x=>({A:"U",T:"A",G:"C",C:"G"}[x])).join(""),d=[...s].map(x=>({A:"T",T:"A",G:"C",C:"G"}[x])).join("");return opts(l,"A febra molde de ADN é 3′-"+s+"-5′. Cal é o ARNm que se transcribe (5′→3′)?","5′-"+m+"-3′",["5′-"+d+"-3′","5′-"+[...m].reverse().join("")+"-3′","5′-"+s.replace(/T/g,"U")+"-3′"],"O ARNm é complementario á molde e leva U no lugar de T.")}},
-{b:1,l:[2,3,4],f:l=>{const n=2*ri(2,7),s=R([["G1",n],["G2",2*n],["metafase mitótica",2*n],["un gameto",n/2]]);return opts(l,"Unha especie con 2n = "+n+": cantas moléculas de ADN ten unha célula en "+s[0]+"?",s[1],[s[1]*2,n*3,s[1]+1],"G1: unha molécula por cromosoma; despois da fase S, o dobre; o gameto é haploide.")}},
-{b:0,l:[2,3,4],f:l=>{const A=R([18,20,22,24,26,28,30,32]);return opts(l,"Nun ADN bicatenario o "+A+" % das bases é adenina. Que % é guanina?",50-A,[A,100-2*A,100-A],"A = T e G = C, polo que G = (100 − 2A)/2.")}},
-{b:0,l:[1,2],f:l=>{const n=ri(5,40);return opts(l,"Cantos enlaces peptídicos ten un péptido lineal de "+n+" aminoácidos?",n-1,[n,n+1,n-2],"Hai un enlace menos que aminoácidos.")}},
-{b:2,l:[2,3,4],f:l=>{const n=ri(40,300);return opts(l,"Un xene sen intróns codifica unha proteína de "+n+" aminoácidos. Cantos nucleótidos ten a secuencia codificante, sen contar o codón de parada?",3*n,[n,2*n,3*n+3],"Cada aminoácido corresponde a un triplete.")}},
-{b:2,l:[1,2,3],f:l=>{const k=Object.keys(CT).filter(x=>x!=="AUG"),c=[R(k),R(k),R(k)],m=R(["GC","CGC","UC","CCGU","GGC"])+"AUG"+c.join(""),f=R([0,1]);return opts(l,"No ARNm 5′-"+m+"-3′, cal é "+(f?"o primeiro":"o segundo")+" aminoácido da proteína?",f?"Met":CT[c[0]],c.map(x=>CT[x]).concat(["Met","Gly","Ala","Ser"]),"A tradución empeza no primeiro AUG (Met).")}}
-];
-
-// ================= ESTADO E PERSISTENCIA =================
-const $=id=>document.getElementById(id);
-const K="xogopau_v2";
-const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false}}catch{return{xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false}}};
-const save=s=>localStorage.setItem(K,JSON.stringify(s));
-let ST=load();
-
-function getRankInfo(){
-  let cur=RANKS[0],next=RANKS[1];
-  for(let i=0;i<RANKS.length;i++){
-    if(RANKS[i].needFinalIsland && !ST.finalBeat) break;
-    if(ST.xp>=RANKS[i].xp){cur=RANKS[i];next=RANKS[i+1]||null;}
-  }
-  return {cur,next};
-}
-
-function updateHUD(){
-  const {cur,next}=getRankInfo();
-  $("hud-icon").textContent=cur.e;
-  $("hud-rank").textContent=`Insignia: ${cur.n}`;
-  $("hud-sub").textContent=`Illa ${ST.unlockedIsland} de ${ISLANDS.length} desbloqueada`;
-  $("hud-xp").textContent=`${ST.xp} XP`;
-  if(next){
-    let reqNote = next.needFinalIsland && !ST.finalBeat ? " + Illa 11" : "";
-    $("hud-next").textContent=`Seguinte (${next.n}): ${next.xp} XP${reqNote}`;
-    let prevXp=cur.xp,pct=Math.min(100,Math.max(5,((ST.xp-prevXp)/(next.xp-prevXp))*100));
-    $("hud-bar").style.width=pct+"%";
-  }else{
-    $("hud-next").textContent="Insignia Máxima Alcanzada!";
-    $("hud-bar").style.width="100%";
-  }
-}
-
-// ================= NAVEGACIÓN & PORTADA =================
-function showView(id){
-  ["home","campaign-map","menu","quiz","end"].forEach(v=>$(v).hidden=(v!==id));
-}
-
-function renderHome(){
-  const hm=$("hm");hm.innerHTML="";
-  [
-    ["🗺️","Modo Campaña (11 Islas)","Supera cada escala desde o ADN ata o Universo",()=>openCampaignMap()],
-    ["⚡","Proba Rápida Aleatoria","15 preguntas variadas para sumar XP",()=>openDiffMenu(99,"Proba Rápida")],
-    ["📚","Repaso por Bloques","Escolle un tema específico",()=>{
-      hm.innerHTML=`<div class="chips" id="bks"></div><button class="chip" id="bback">← Volver</button>`;
-      $("bback").onclick=renderHome;
-      const bks=$("bks");
-      BK.forEach((n,i)=>{
-        const b=document.createElement("button");b.className="chip";b.textContent=n;
-        b.onclick=()=>openDiffMenu(i,n);bks.appendChild(b);
-      });
-    }]
-  ].forEach(x=>{
-    const b=document.createElement("button");b.className="tile";
-    b.innerHTML=`<i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div>`;
-    b.onclick=x[3];hm.appendChild(b);
-  });
-}
-
-// ================= MAPA DE ISLAS (CAMPAÑA) =================
-let curMode=-1; // -1 = campaña, 99 = rápida, 0..4 = bloque
-let curIslandIdx=0;
-let curDiffIdx=0;
-
-function openCampaignMap(){
-  curMode=-1;
-  const listEl=$("islands-list");listEl.innerHTML="";
-  ISLANDS.forEach((isl,idx)=>{
-    const unlocked = isl.id <= ST.unlockedIsland;
-    const isCurrent = isl.id === ST.unlockedIsland;
-    const stars = ST.islandStars[isl.id] || 0;
-    
-    if(idx>0){
-      const line=document.createElement("div");
-      line.className="mario-path-line"+(unlocked?" active":"");
-      listEl.appendChild(line);
-    }
-
-    const btn=document.createElement("button");
-    btn.className="island-node "+(unlocked?"unlocked":"locked")+(isCurrent?" current":"");
-    btn.disabled=!unlocked;
-    const starsTxt = stars>0 ? "⭐".repeat(stars) + ` (${stars}/3 corazóns)` : (unlocked ? "▶ Toca para xogar" : "🔒 Supera a illa anterior");
-    btn.innerHTML=`
-      <div class="island-art">${unlocked ? isl.svg : '<span style="font-size:1.6rem">🔒</span>'}</div>
-      <div class="island-info">
-        <div class="island-tag">${isl.scale}</div>
-        <b>${isl.name}</b>
-        <span>${isl.desc}</span>
-        <div class="island-stars">${starsTxt}</div>
-      </div>`;
-    btn.onclick=()=>startIsland(idx);
-    listEl.appendChild(btn);
-  });
-  $("camp-stats").textContent=`Progreso: ${ST.unlockedIsland}/${ISLANDS.length} illas · ${ST.xp} XP`;
-  showView("campaign-map");
-}
-
-$("back-home").onclick=()=>showView("home");
-$("rst").onclick=()=>{
-  if(confirm("Seguro que queres reiniciar todo o progreso das illas e a XP?")){
-    ST={xp:0,unlockedIsland:1,islandStars:{},best:{},finalBeat:false};
-    save(ST);updateHUD();openCampaignMap();
-  }
-};
-
-function openDiffMenu(mode,title){
-  curMode=mode;
-  $("mtitle").textContent=title;
-  const lvs=$("lvs");lvs.innerHTML="";
-  DIFF_LV.forEach((v,idx)=>{
-    const b=document.createElement("button");b.className="tile";
-    const bestScore = ST.best[`${mode}_${idx}`];
-    const badge = bestScore!==undefined ? `⭐ Mellor: ${bestScore}/15` : "Xogar";
-    b.innerHTML=`<i>${v.e}</i><div style="flex:1"><b>${v.n}</b><span>${v.d}</span></div><span style="font-size:.82rem;font-weight:700;color:var(--ac)">${badge}</span>`;
-    b.onclick=()=>startFreeQuiz(idx);
-    lvs.appendChild(b);
-  });
-  showView("menu");
-}
-$("back").onclick=()=>showView("home");
-
-// ================= LÓXICA DO XOGO =================
-let list=[],qi=0,hearts=3,streak=0,maxStreak=0,sessionXP=0,correctCount=0,log=[],ti=null,answered=false,timeLimit=30,activeDiff=1,quizTitle="";
-const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-
-function buildPool(diff,blockFilter){
-  let pool=Q.filter(q=>q[0]===diff && (blockFilter<0 || blockFilter===99 || q.b===blockFilter));
-  if(pool.length<15) pool=pool.concat(Q.filter(q=>Math.abs(q[0]-diff)<=1 && (blockFilter<0 || blockFilter===99 || q.b===blockFilter)));
-  let genPool=GEN.filter(g=>g.l.includes(diff) && (blockFilter<0 || blockFilter===99 || g.b===blockFilter)).map(g=>g.f(diff));
-  let all=[...pool,...genPool].sort(()=>Math.random()-.5);
-  return all.slice(0,15);
-}
-
-function startIsland(idx){
-  curMode=-1;
-  curIslandIdx=idx;
-  const isl=ISLANDS[idx];
-  activeDiff=isl.diff;
-  timeLimit=isl.t;
-  quizTitle=isl.name;
-  list=buildPool(activeDiff,-1);
-  initQuizState();
-}
-
-function startFreeQuiz(diffIdx){
-  curDiffIdx=diffIdx;
-  activeDiff=diffIdx+1;
-  timeLimit=DIFF_LV[diffIdx].t;
-  quizTitle=DIFF_LV[diffIdx].n;
-  list=buildPool(activeDiff,curMode);
-  initQuizState();
-}
-
-function initQuizState(){
-  qi=0;hearts=3;streak=0;maxStreak=0;sessionXP=0;correctCount=0;log=[];
-  updateHeartsUI();updateStreakUI();
-  showView("quiz");
-  renderQuestion();
-}
-
-function updateHeartsUI(){
-  let h="";
-  for(let i=0;i<3;i++) h+= i<hearts ? "❤️" : `<span class="heart-lost">🖤</span>`;
-  $("hearts").innerHTML=h;
-}
-
-function updateStreakUI(){
-  const sb=$("streak");
-  sb.className="streak-badge";
-  if(streak>=10){sb.textContent=`🔥🔥 Racha: ${streak} (x2 XP)`;sb.classList.add("streak-fire2");}
-  else if(streak>=5){sb.textContent=`🔥 Racha: ${streak} (+50% XP)`;sb.classList.add("streak-fire1");}
-  else{sb.textContent=`Racha: ${streak}`;}
-}
-
-function renderQuestion(){
-  clearInterval(ti);answered=false;
-  $("dudu-box").hidden=true;$("next-wrap").hidden=true;
-  const q=list[qi];
-  $("lab").textContent=`${quizTitle} · ${qi+1}/15`;
-  $("q").textContent=q[1];
-  
-  const o=$("opts");o.innerHTML="";
-  if(q.length===4){
-    const inp=document.createElement("input");inp.placeholder="Escribe a resposta aquí...";
-    const btn=document.createElement("button");btn.className="go";btn.textContent="Comprobar";
-    const check=()=>answerText(inp.value,inp,btn);
-    inp.onkeydown=e=>{if(e.key==="Enter")check()};
-    btn.onclick=check;
-    o.append(inp,btn);setTimeout(()=>inp.focus(),50);
-  }else{
-    const correctAns=q[2];
-    const choices=[q[2],q[3],q[4],q[5]].sort(()=>Math.random()-.5);
-    choices.forEach(txt=>{
-      const b=document.createElement("button");b.className="opt";b.textContent=txt;
-      b.onclick=()=>answerChoice(txt===correctAns,b,correctAns);
-      o.appendChild(b);
-    });
-  }
-  
-  let left=timeLimit*10;
-  $("tm").style.width="100%";
-  ti=setInterval(()=>{
-    left--;$("tm").style.width=(left/(timeLimit*10)*100)+"%";
-    if(left<=0){clearInterval(ti);handleTimeout();}
-  },100);
-}
-
-function handleTimeout(){
-  if(answered)return;
-  const q=list[qi];
-  const right = q.length===4 ? q[2].split("|")[0] : q[2];
-  [...$("opts").querySelectorAll("button,input")].forEach(el=>el.disabled=true);
-  processResult(false,"Tempo esgotado!",right);
-}
-
-function answerChoice(isOk,btn,right){
-  if(answered)return;clearInterval(ti);
-  [...$("opts").querySelectorAll(".opt")].forEach(b=>{
-    b.disabled=true;
-    if(b.textContent===right)b.classList.add("ok");
-  });
-  if(!isOk)btn.classList.add("ko");
-  processResult(isOk,btn.textContent,right);
-}
-
-function answerText(val,inp,btn){
-  if(answered||!val.trim())return;clearInterval(ti);
-  inp.disabled=true;btn.disabled=true;
-  const q=list[qi];
-  const validList=q[2].split("|").map(norm);
-  const isOk=validList.includes(norm(val));
-  inp.style.borderColor=isOk?"var(--ok)":"var(--ko)";
-  processResult(isOk,val,q[2].split("|")[0]);
-}
-
-function processResult(isOk,userAns,rightAns){
-  answered=true;
-  const q=list[qi];
-  const exp=q[q.length-1];
-  let gainedXP=0;
-
-  if(isOk){
-    correctCount++;
-    streak++;
-    if(streak>maxStreak)maxStreak=streak;
-    let base=20+(activeDiff*5);
-    let mult = streak>=10 ? 2 : (streak>=5 ? 1.5 : 1);
-    gainedXP=Math.round(base*mult);
-    sessionXP+=gainedXP;
-    ST.xp+=gainedXP;
-    save(ST);updateHUD();
-    if(window.duduSpeak && streak%3===0) window.duduSpeak("¡Así se fai! Racha de "+streak+"!");
-  }else{
-    streak=0;
-    hearts--;
-    if("vibrate" in navigator)navigator.vibrate([140,60,140]);
-    $("quiz").classList.remove("shake");
-    void $("quiz").offsetWidth;
-    $("quiz").classList.add("shake");
-  }
-
-  updateHeartsUI();
-  updateStreakUI();
-  log.push({q:q[1],ok:isOk,you:userAns,right:rightAns,exp});
-
-  const db=$("dudu-box");
-  db.hidden=false;
-  db.className="dudu-box "+(isOk?"ok":"ko");
-  $("dudu-svg").innerHTML=getDuduSVG(isOk?"happy":"sad",true);
-  const bonusTxt = isOk ? ` (+${gainedXP} XP${streak>=10?" 🔥🔥 x2":streak>=5?" 🔥 +50%":""})` : " (-1 ❤️)";
-  $("dudu-title").textContent = isOk ? `Dudu celebra${bonusTxt}` : `Dudu lamenta${bonusTxt}`;
-  $("dudu-msg").textContent = isOk ? R(HUMOR_OK) : R(HUMOR_KO);
-  $("dudu-exp").innerHTML = `${isOk?"":"<b>Resposta correcta:</b> "+rightAns+" · "}<i>${exp}</i>`;
-
-  $("next-wrap").hidden=false;
-  if(hearts<=0){
-    $("next-btn").textContent="Ver resultado (0 corazóns) →";
-  }else if(qi===14){
-    $("next-btn").textContent="Finalizar nivel 🎉";
-  }else{
-    $("next-btn").textContent="Seguinte pregunta →";
-  }
-}
-
-$("next-btn").onclick=()=>{
-  if(hearts<=0 || qi>=14){
-    finishQuiz();
-  }else{
-    qi++;
-    renderQuestion();
-  }
-};
-
-function finishQuiz(){
-  clearInterval(ti);
-  const passed = (hearts>0 && qi===14);
-  let levelBonusXP=0;
-  let unlockedMsg="";
-
-  if(passed){
-    levelBonusXP = sessionXP * 2; // x3 total por completar las 15 preguntas
-    ST.xp += levelBonusXP;
-    fireConfetti();
-
-    if(curMode===-1){
-      const isl=ISLANDS[curIslandIdx];
-      const prevStars = ST.islandStars[isl.id] || 0;
-      if(hearts > prevStars) ST.islandStars[isl.id] = hearts;
-      if(isl.id >= ST.unlockedIsland && ST.unlockedIsland < ISLANDS.length){
-        ST.unlockedIsland = isl.id + 1;
-        unlockedMsg = `🔓 Desbloqueaches a ${ISLANDS[curIslandIdx+1].name}!`;
-      }
-      if(isl.id === ISLANDS.length){
-        ST.finalBeat = true;
-      }
-    }else{
-      const prevBest=ST.best[`${curMode}_${curDiffIdx}`]||0;
-      if(correctCount>prevBest) ST.best[`${curMode}_${curDiffIdx}`]=correctCount;
-    }
-  }
-
-  save(ST);updateHUD();
-
-  showView("end");
-  $("end-dudu").innerHTML=`<div style="width:74px;height:90px">${getDuduSVG(passed?"happy":"sad",true)}</div>
-    <div><strong style="font-size:1.1rem">${passed?"Nivel Superado!":"Quedaches sen corazóns!"}</strong>
-    <div style="font-size:.88rem;color:var(--mu)">${passed?"Dudu salta de alegría pola túa vitoria!":"Dudu recoméndache volver tentalo nesta mesma illa."}</div></div>`;
-
-  $("sc").textContent=`${correctCount} / 15 acertos`;
-  $("msg").textContent = passed 
-    ? `Superaches ${quizTitle} conservando ${hearts} ❤️! ${unlockedMsg}`
-    : `Perdiches os 3 corazóns na pregunta ${qi+1}. Volve intentalo!`;
-
-  $("xp-summary").innerHTML=`
-    <div>⚡ <b>XP base + rachas:</b> +${sessionXP} XP (Racha máxima: ${maxStreak})</div>
-    ${passed ? `<div style="color:var(--ok);font-weight:700;margin-top:4px">🏆 Bonificación x3 por completar as 15 preguntas: +${levelBonusXP} XP!</div>` : ""}
-    <div style="margin-top:4px">✨ <b>Total acumulado:</b> ${ST.xp} XP</div>
-  `;
-
-  const rv=$("rev");rv.innerHTML="<strong>Resumo da partida:</strong>";
-  log.forEach((x,i)=>{
-    const d=document.createElement("div");d.className="rev";
-    d.innerHTML=`<b>${i+1}. ${x.q}</b><br><span style="color:${x.ok?"var(--ok)":"var(--ko)"}">${x.ok?"✓":"✗"} ${x.you}</span>${x.ok?"":" → <b>"+x.right+"</b>"}`;
-    rv.appendChild(d);
-  });
-}
-
-$("rs").onclick=()=> curMode===-1 ? startIsland(curIslandIdx) : startFreeQuiz(curDiffIdx);
-$("mn").onclick=()=>{clearInterval(ti); curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent)};
-$("again").onclick=()=> curMode===-1 ? openCampaignMap() : openDiffMenu(curMode,$("mtitle").textContent);
-
-// Inicializar
-updateHUD();
-renderHome();
-</script>
-</body>
-</html>
+        if(d<115){ctx.strokeStyle
