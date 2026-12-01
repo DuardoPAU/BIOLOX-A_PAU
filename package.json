@@ -1,0 +1,14 @@
+{
+  "name": "xogo-pau",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "XOGO PAU · Arquipélago de Mundos Biolóxicos (xogo 2D + mapa 3D con Three.js)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

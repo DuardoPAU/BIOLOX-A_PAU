@@ -1,0 +1,254 @@
+/* ============================================================
+   XOGO PAU · MAPA 3D (Fase 1)
+   Estilos engadidos por riba do xogo 2D. Non modifica nada do CSS
+   orixinal: só engade as clases novas (.map3d-*, .lbl3d, .view-switch).
+   ============================================================ */
+
+/* ---------- Selector MAPA 2D / MAPA 3D ---------- */
+.view-switch{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:3px;
+  border-radius:999px;
+  background:rgba(2,12,22,.72);
+  border:1px solid rgba(125,211,252,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.vs-btn{
+  appearance:none;
+  border:0;
+  cursor:pointer;
+  font:inherit;
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:.2px;
+  color:#9fc6dd;
+  background:transparent;
+  padding:7px 13px;
+  border-radius:999px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+  white-space:nowrap;
+}
+.vs-btn:hover{color:#e6f7ff;background:rgba(56,189,248,.12);}
+.vs-btn.is-active{
+  color:#04131f;
+  background:linear-gradient(135deg,#7dd3fc,#22d3ee 55%,#34d399);
+  box-shadow:0 2px 10px rgba(34,211,238,.35);
+}
+.vs-btn:disabled{opacity:.42;cursor:not-allowed;}
+.vs-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px;}
+
+/* ---------- Contedor do mapa 3D ---------- */
+.map3d-shell{
+  position:relative;
+  width:100%;
+  height:clamp(340px,62vh,660px);
+  margin:0 0 14px;
+  border-radius:20px;
+  overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 8%,#1b4a6b 0%,#0a2436 55%,#04121d 100%);
+  border:1px solid rgba(125,211,252,.22);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04);
+  isolation:isolate;
+}
+.map3d-shell[hidden]{display:none !important;}
+
+.map3d-canvas{
+  position:absolute;
+  inset:0;
+  touch-action:none;
+  cursor:grab;
+}
+.map3d-canvas.is-dragging{cursor:grabbing;}
+.map3d-canvas canvas{
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  touch-action:none;
+}
+
+/* viñeta cinematográfica */
+.map3d-shell::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:3;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 42%,rgba(2,10,18,.5) 100%),
+    linear-gradient(180deg,rgba(4,18,29,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 74%,rgba(2,10,18,.5) 100%);
+}
+
+/* ---------- Etiquetas flotantes das illas ---------- */
+.map3d-labels{
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  overflow:hidden;
+}
+.lbl3d{
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,-118%);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  max-width:min(46vw,260px);
+  padding:5px 10px 5px 8px;
+  border-radius:999px;
+  border:1px solid rgba(125,211,252,.32);
+  background:rgba(3,16,26,.72);
+  color:#e8f6ff;
+  font:inherit;
+  font-size:.72rem;
+  font-weight:800;
+  line-height:1.15;
+  white-space:nowrap;
+  cursor:pointer;
+  pointer-events:auto;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(0,0,0,.38);
+  transition:opacity .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+  will-change:left,top,opacity;
+}
+.lbl3d .lbl3d-ico{font-size:.92rem;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+.lbl3d .lbl3d-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:150px;
+}
+.lbl3d .lbl3d-meta{
+  font-size:.62rem;
+  font-weight:800;
+  color:#9fe3c4;
+  letter-spacing:.2px;
+}
+.lbl3d:hover{
+  border-color:rgba(103,232,249,.85);
+  background:rgba(8,30,45,.92);
+  box-shadow:0 8px 22px rgba(34,211,238,.28);
+}
+.lbl3d.is-selected{
+  border-color:#fbbf24;
+  background:rgba(48,32,6,.92);
+  color:#fff7e0;
+  box-shadow:0 0 0 1px rgba(251,191,36,.45),0 10px 26px rgba(251,191,36,.32);
+}
+.lbl3d.is-selected .lbl3d-meta{color:#fcd34d;}
+.lbl3d.is-locked{
+  border-color:rgba(148,163,184,.34);
+  border-style:dashed;
+  background:rgba(10,18,26,.7);
+  color:#b6c7d6;
+}
+.lbl3d.is-locked .lbl3d-meta{color:#94a3b8;}
+.lbl3d.is-done .lbl3d-meta{color:#fcd34d;}
+.lbl3d.is-hidden{opacity:0;pointer-events:none;}
+
+/* ---------- Barra de ferramentas e axudas ---------- */
+.map3d-toolbar{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:5;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.map3d-toolbar .chip{
+  font-size:.72rem;
+  padding:6px 11px;
+  background:rgba(3,16,26,.78);
+  border:1px solid rgba(125,211,252,.32);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.map3d-toolbar .chip:hover{border-color:#67e8f9;color:#fff;}
+
+.map3d-hint{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  z-index:5;
+  padding:6px 11px;
+  border-radius:999px;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.2px;
+  color:#bfe6f7;
+  background:rgba(3,16,26,.68);
+  border:1px solid rgba(125,211,252,.2);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+.map3d-hint.is-faded{opacity:.35;}
+
+/* ---------- Carga e aviso sen WebGL ---------- */
+.map3d-loading{
+  position:absolute;
+  inset:0;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:.4px;
+  color:#d7f2ff;
+  background:linear-gradient(180deg,rgba(4,18,29,.86),rgba(3,12,20,.94));
+  transition:opacity .35s ease;
+}
+.map3d-loading[hidden]{display:none !important;}
+.map3d-loading span{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  border:2px solid rgba(125,211,252,.25);
+  border-top-color:#67e8f9;
+  animation:xogo3dSpin .8s linear infinite;
+}
+@keyframes xogo3dSpin{to{transform:rotate(360deg);}}
+
+.map3d-nogl{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:6;
+  max-width:min(90%,420px);
+  padding:14px 18px;
+  border-radius:14px;
+  text-align:center;
+  font-size:.84rem;
+  font-weight:700;
+  color:#ffe9b8;
+  background:rgba(28,18,4,.92);
+  border:1px solid rgba(251,191,36,.5);
+}
+.map3d-nogl[hidden]{display:none !important;}
+
+/* O mapa 2D agochado cando está activo o 3D (non se elimina) */
+body.xogo3d-on #map-viewport{display:none !important;}
+
+@media (max-width:640px){
+  .map3d-shell{height:clamp(300px,54vh,480px);border-radius:16px;}
+  .vs-btn{padding:6px 10px;font-size:.7rem;}
+  .lbl3d{font-size:.66rem;padding:4px 8px;gap:4px;}
+  .lbl3d .lbl3d-name{max-width:96px;}
+  .lbl3d .lbl3d-meta{font-size:.56rem;}
+  .map3d-hint{font-size:.6rem;padding:5px 9px;max-width:62%;}
+  .map3d-toolbar{top:8px;right:8px;}
+  .map3d-toolbar .chip{font-size:.66rem;padding:5px 9px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .map3d-loading span{animation-duration:2s;}
+  .lbl3d{transition:none;}
+}
