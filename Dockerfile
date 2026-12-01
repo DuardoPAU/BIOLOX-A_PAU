@@ -1,0 +1,19 @@
+FROM node:26-alpine
+
+WORKDIR /app
+
+# Refresco de paquetes do sistema (a data mantena o builder actualizada)
+RUN echo "os-refresh 2026-12-01" && apk upgrade --no-cache
+
+COPY --chown=node:node package.json ./
+COPY --chown=node:node index.html mundo3d.css mundo3d.js server.js ./
+COPY --chown=node:node vendor ./vendor
+
+ENV PORT=3000 \
+    NODE_ENV=production
+
+EXPOSE 3000
+
+USER node
+
+CMD ["node", "server.js"]
