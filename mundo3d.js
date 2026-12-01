@@ -95,7 +95,7 @@ import * as THREE from './vendor/three.module.js';
   var state = {
     mode: '2d',
     ready: false,
-    inView: false,
+    inView: true,
     webgl: null,
     errors: [],
     building: false,
@@ -1376,6 +1376,7 @@ import * as THREE from './vendor/three.module.js';
   function frame() {
     rafId = requestAnimationFrame(frame);
     if (!state.ready || !renderer) { return; }
+    if (!state.inView) { return; }
     var dt = Math.min(0.05, clock.getDelta());
     timeU.value += dt;
 
@@ -1452,6 +1453,11 @@ import * as THREE from './vendor/three.module.js';
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   }
 
+  function mapVisible() {
+    var m = document.getElementById('campaign-map');
+    return !!(m && !m.hidden);
+  }
+
   function setMode(mode, persist) {
     mode = (mode === '3d') ? '3d' : '2d';
     if (mode === '3d' && !state.webgl) {
@@ -1472,7 +1478,7 @@ import * as THREE from './vendor/three.module.js';
       dom.btn3d.classList.toggle('is-active', mode === '3d');
       dom.btn3d.setAttribute('aria-pressed', String(mode === '3d'));
     }
-    if (mode === '3d') { start3D(); } else { stop3D(); }
+    if (mode === '3d') { if (mapVisible()) { start3D(); } } else { stop3D(); }
   }
 
   function savedMode() {
@@ -1611,10 +1617,7 @@ import * as THREE from './vendor/three.module.js';
     setMode(initial, false);
 
     // se o mapa xa está aberto (recarga estando dentro), constrúeo xa
-    var B = window.XOGO;
-    if (state.mode === '3d' && B && B.getMode && document.body.classList.contains('campaign-open')) {
-      start3D();
-    }
+    if (state.mode === '3d' && mapVisible()) { start3D(); }
   }
 
   if (document.readyState === 'loading') {

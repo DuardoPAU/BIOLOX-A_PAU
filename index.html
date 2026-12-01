@@ -579,6 +579,7 @@ main{max-width:1320px;padding:14px 20px 56px}
 }
 
 </style>
+<link rel="stylesheet" href="mundo3d.css">
 </head>
 <body>
 <canvas id="mol-canvas"></canvas>
@@ -679,6 +680,10 @@ main{max-width:1320px;padding:14px 20px 56px}
           <span><i class="dot-done"></i> Completado + Reliquia</span>
           <span><i class="dot-fog"></i> Néboa</span>
         </div>
+        <div class="view-switch" id="view-switch" role="group" aria-label="Escoller entre mapa 2D e mapa 3D">
+          <button type="button" class="vs-btn is-active" id="vs-2d" aria-pressed="true" title="Mapa 2D de sempre">🗺️ Mapa 2D</button>
+          <button type="button" class="vs-btn" id="vs-3d" aria-pressed="false" title="Arquipélago 3D explorable">🌍 Mapa 3D</button>
+        </div>
         <button class="chip" id="back-home">← Portada</button>
       </div>
     </div>
@@ -689,6 +694,18 @@ main{max-width:1320px;padding:14px 20px 56px}
         <div id="map-nodes-layer"></div>
         <div id="map-dudu-walker"></div>
       </div>
+    </div>
+
+    <!-- MAPA 3D (Fase 1): capa Three.js sobre o mesmo estado e as mesmas illas -->
+    <div class="map3d-shell" id="map3d-shell" hidden>
+      <div class="map3d-canvas" id="map3d-canvas-host"></div>
+      <div class="map3d-labels" id="map3d-labels"></div>
+      <div class="map3d-toolbar">
+        <button type="button" class="chip" id="map3d-reset" title="Recuperar a vista inicial do arquipélago">⟲ Vista inicial</button>
+      </div>
+      <div class="map3d-hint" id="map3d-hint">Arrastra para xirar · Roda ou pellizca para achegar</div>
+      <div class="map3d-loading" id="map3d-loading"><span></span> Construíndo o arquipélago…</div>
+      <div class="map3d-nogl" id="map3d-nogl" hidden>O teu dispositivo non pode amosar o mapa 3D. Segues a xogar no mapa 2D sen perder nada.</div>
     </div>
 
     <div class="mission-dock">
@@ -1343,6 +1360,7 @@ function selectIslandOnMap(idx,walkFromIdx){
   $("enter-island-btn").disabled=!unlocked;
   $("enter-island-btn").textContent=unlocked ? "Cruzar porta da illa ▶" : "🔒 Bloqueada pola néboa";
   placeDuduOnIsland(idx,walkFromIdx);
+  try{window.dispatchEvent(new CustomEvent("xogo:island-selected",{detail:{idx:idx,id:isl.id}}));}catch(e){}
 }
 
 function openCampaignMap(mode,walkFromIdx){
@@ -1399,6 +1417,7 @@ function openCampaignMap(mode,walkFromIdx){
   showView("campaign-map");
   var targetIdx=Math.min(mState.unlockedIsland-1, islands.length-1);
   selectIslandOnMap(targetIdx, walkFromIdx);
+  try{window.dispatchEvent(new CustomEvent("xogo:map-opened",{detail:{mode:curMode,count:islands.length}}));}catch(e){}
 }
 
 function enterIslandWithPortal(idx){
@@ -1856,6 +1875,25 @@ $("again").onclick=function(){
 
 updateHUD();
 renderHome();
+
+// ================= PONTE CO MAPA 3D (Fase 1) =================
+// Expón só lecturas e as dúas accións xa existentes. Non duplica puntuacións,
+// vidas, estrelas nin desbloqueos: o mapa 3D le e escribe sempre aquí.
+window.XOGO={
+  version:1,
+  islandsForMode:function(mode){ return getIslandsForMode(mode); },
+  mapState:function(mode){
+    var m=getMapState(mode);
+    return m || {unlockedIsland:1,islandStars:{},islandRelics:{},finalBeat:false};
+  },
+  getMode:function(){ return curMode; },
+  getIslands:function(){ return islands; },
+  getSelectedIndex:function(){ return selectedIslandIdx; },
+  selectIsland:function(idx){ if(idx>=0 && idx<islands.length) selectIslandOnMap(idx); },
+  enterIsland:function(idx){ if(idx>=0 && idx<islands.length) enterIslandWithPortal(idx); },
+  progress:function(){ return ST; }
+};
 </script>
+<script type="module" src="mundo3d.js"></script>
 </body>
 </html>
