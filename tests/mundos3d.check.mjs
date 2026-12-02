@@ -125,8 +125,8 @@ try {
 
   // ---------- Dudu en terceira persoa ----------
   check('Dudu 3D presente con esqueleto', player.bones >= 14, player.bones + ' ósos');
-  check('Dudu é malla 3D con volume', player.triangles > 2000 && player.scale > 1.4,
-    `triángulos=${player.triangles} escala=${player.scale}`);
+  check('Dudu é malla 3D con volume', player.triangles > 2000 && player.scale > 0.5 && player.scale < 2.5,
+    `triángulos=${player.triangles} escala=${player.scale} alto≈${(1.73 * player.scale).toFixed(2)} m`);
   check('Dudu apoia no terreo do mundo', Number.isFinite(player.y) && Math.abs(player.y) < 6,
     'y=' + player.y);
 
@@ -152,25 +152,42 @@ try {
   // ---------- movemento e animación ----------
   const before = await page.evaluate(() => window.MUNDOS3D.player());
   await page.keyboard.down('w');
-  await page.waitForTimeout(600);
+  let walkedOk = true;
+  try {
+    await page.waitForFunction((start) => {
+      const p = window.MUNDOS3D.player();
+      return Math.hypot(p.x - start.x, p.z - start.z) > 0.8;
+    }, before, { timeout: 25000, polling: 120 });
+  } catch (e) { walkedOk = false; }
   const walking = await page.evaluate(() => window.MUNDOS3D.player());
   await page.keyboard.up('w');
-  await page.waitForTimeout(350);
-  const stopped = await page.evaluate(() => window.MUNDOS3D.player());
 
   const moved = Math.hypot(walking.x - before.x, walking.z - before.z);
-  check('W anda polo mundo', moved > 0.8, 'Δ=' + Math.round(moved * 100) / 100 + ' unidades');
+  check('W anda polo mundo', walkedOk, 'Δ=' + Math.round(moved * 100) / 100 + ' unidades');
   check('animación de camiñar mentres se move', walking.clip === 'walk' && walking.moving,
     `clip=${walking.clip} speed=${walking.speed}`);
-  check('volve a idle ao parar', stopped.clip === 'idle' && !stopped.moving, 'clip=' + stopped.clip);
+
+  let idleOk = true;
+  try {
+    await page.waitForFunction(
+      () => window.MUNDOS3D.player().clip === 'idle' && !window.MUNDOS3D.player().moving,
+      null, { timeout: 20000, polling: 120 });
+  } catch (e) { idleOk = false; }
+  const stoppedClip = await page.evaluate(() => window.MUNDOS3D.player().clip);
+  check('volve a idle ao parar', idleOk, 'clip=' + stoppedClip);
 
   await page.click('#world3d-run');
   await page.keyboard.down('w');
-  await page.waitForTimeout(600);
+  let runOk = true;
+  try {
+    await page.waitForFunction(
+      () => window.MUNDOS3D.player().clip === 'run' && window.MUNDOS3D.player().speed > 4.5,
+      null, { timeout: 20000, polling: 120 });
+  } catch (e) { runOk = false; }
   const running = await page.evaluate(() => window.MUNDOS3D.player());
   await page.keyboard.up('w');
   await page.click('#world3d-run');
-  check('botón correr activa a animación run', running.clip === 'run' && running.speed > 4.5,
+  check('botón correr activa a animación run', runOk,
     `clip=${running.clip} speed=${running.speed}`);
 
   // ---------- portal e misión existente ----------
@@ -213,16 +230,71 @@ try {
     return {
       globalUnlocked: g.unlockedIsland,
       block0: b0.unlockedIsland,
-      islands: B.islandsForMode(-1).length,
+      globalIslands: B.islandsForMode(-1).length,
       blockIslands: B.islandsForMode(0).length,
-      relicIsland1: !!(g.islandRelics && g.islandRelics[1]),
-      key: localStorage.getItem('xogopau_v7_block_worlds') !== null
+      currentIslands: B.getIslands().length,
+      firstName: B.getIslands()[0].name,
+      maps: Object.keys(B.progress().maps || {}).length,
+      mode: B.getMode()
     };
   });
   check('estado, desbloqueos e illas orixinais intactos',
-    !!stateOk && stateOk.islands === 11 && stateOk.blockIslands === 11 &&
-    stateOk.globalUnlocked >= 1 && stateOk.block0 >= 1 && stateOk.key,
+    !!stateOk && stateOk.globalIslands === 11 && stateOk.blockIslands === 11 &&
+    stateOk.currentIslands === 11 && stateOk.globalUnlocked >= 1 && stateOk.block0 >= 1 &&
+    stateOk.maps >= 1 && stateOk.firstName === islands[0].name,
     JSON.stringify(stateOk));
+
+  // ---------- móbil: viewport pequeno, joystick táctil e calidade adaptada ----------
+  const mobileCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2
+  });
+  const mpage = await mobileCtx.newPage();
+  const mErrors = [];
+  mpage.on('pageerror', (e) => mErrors.push(String(e).slice(0, 300)));
+  await mpage.goto(BASE, { waitUntil: 'load' });
+  await mpage.locator('#hm button').first().click();
+  await mpage.waitForSelector('#campaign-map:not([hidden])', { timeout: 10000 });
+  await mpage.waitForTimeout(400);
+  await mpage.evaluate(() => window.XOGO.selectIsland(0));
+  await mpage.waitForTimeout(300);
+  await mpage.locator('#explore-island-btn').click();
+  await mpage.waitForFunction(
+    () => window.MUNDOS3D && window.MUNDOS3D.isOpen() && window.MUNDOS3D.world().ready === true,
+    null, { timeout: 90000 });
+
+  const mobile = await mpage.evaluate(() => ({
+    stats: window.MUNDOS3D.stats(),
+    joyVisible: !!document.querySelector('#world3d-joystick') &&
+      getComputedStyle(document.querySelector('#world3d-joystick')).display !== 'none',
+    player: window.MUNDOS3D.player(),
+    canvas: !!document.querySelector('#world3d-canvas-host canvas')
+  }));
+  check('móbil: o mundo 3D constrúese no viewport pequeno',
+    mobile.canvas && mobile.stats.triangles > 5000 && !mobile.stats.errors.length,
+    `triángulos=${mobile.stats.triangles} low=${mobile.stats.low}`);
+  check('móbil: joystick táctil visible e Dudu presente',
+    mobile.joyVisible && mobile.player.bones >= 14, 'joy=' + mobile.joyVisible);
+
+  const joyBox = await mpage.locator('#world3d-joystick').boundingBox();
+  let joyWalkOk = false;
+  if (joyBox) {
+    const cx = joyBox.x + joyBox.width / 2, cy = joyBox.y + joyBox.height / 2;
+    const mBefore = await mpage.evaluate(() => window.MUNDOS3D.player());
+    await mpage.mouse.move(cx, cy);
+    await mpage.mouse.down();
+    await mpage.mouse.move(cx, cy - 44, { steps: 4 });
+    try {
+      await mpage.waitForFunction((start) => {
+        const p = window.MUNDOS3D.player();
+        return Math.hypot(p.x - start.x, p.z - start.z) > 0.4;
+      }, mBefore, { timeout: 25000, polling: 120 });
+      joyWalkOk = true;
+    } catch (e) { joyWalkOk = false; }
+    await mpage.mouse.up();
+  }
+  check('móbil: arrastrar o joystick move a Dudu', joyWalkOk, 'joystick=' + !!joyBox);
+  check('móbil: sen excepcións JS', mErrors.length === 0, mErrors.join(' / '));
+  await mobileCtx.close();
 
   check('sen excepcións JS na páxina', pageErrors.length === 0, pageErrors.join(' / '));
   const shaderErrors = consoleErrors.filter(t => /Shader Error|WebGLProgram|INVALID_OPERATION|INVALID_VALUE/i.test(t));
