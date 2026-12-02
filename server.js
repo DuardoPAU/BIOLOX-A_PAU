@@ -42,8 +42,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.url === '/healthz') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+  const pathOnly = (String(req.url || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/');
+  if (pathOnly === '/healthz' || pathOnly === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true, service: 'xogo-pau', ts: Date.now() }));
     return;
   }
