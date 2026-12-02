@@ -103,7 +103,7 @@ try {
   check('aviso sen WebGL oculto', await page.locator('#map3d-nogl').isHidden());
 
   // 3) Selección sincronizada co xogo existente
-  const targetLabel = page.locator('.lbl3d:not(.is-hidden)').first();
+  const targetLabel = page.locator('.lbl3d:not(.is-selected):not(.is-hidden)').first();
   const clickedName = await targetLabel.locator('.lbl3d-name').innerText();
   await targetLabel.click();
   await page.waitForTimeout(400);
@@ -111,8 +111,11 @@ try {
   const dockDesc = await page.locator('#selected-island-desc').innerText();
   check('selección no 3D actualiza o panel do xogo', dockTitle.includes(clickedName), clickedName + ' → ' + dockTitle);
   check('descrición e vidas do sistema orixinal', /15 preguntas/.test(dockDesc), dockDesc.slice(0, 60));
-  check('illa desbloqueada permite entrar', await page.locator('#enter-island-btn').isEnabled());
+  check('illa bloqueada recoñécese e non deixa entrar',
+    !(await page.locator('#enter-island-btn').isEnabled()) && /Bloqueada/i.test(await page.locator('#enter-island-btn').innerText()),
+    await page.locator('#enter-island-btn').innerText());
   check('marcado visual da illa seleccionada', await page.locator('.lbl3d.is-selected').count() === 1);
+  check('a illa seleccionada segue no mapa (non entra soa)', await page.locator('#map3d-shell').isVisible());
 
   // 4) Cámara: xiro, zoom e vista inicial
   const p0 = await page.locator('.lbl3d').nth(2).boundingBox();
@@ -136,7 +139,16 @@ try {
   const probeReset = await page.evaluate(() => window.__XOGO3D__.probe());
   check('botón vista inicial restaura sen erros', probeReset.ok && probeReset.glError === 0);
 
-  // 5) Entrar na illa usa o sistema de misións actual
+  // 5) Illa desbloqueada + entrar na misión co sistema actual
+  const unlockedLabel = page.locator('.lbl3d[data-idx="0"]');
+  check('etiqueta da illa desbloqueada visible', await unlockedLabel.isVisible());
+  await unlockedLabel.click();
+  await page.waitForTimeout(400);
+  check('illa desbloqueada permite entrar', await page.locator('#enter-island-btn').isEnabled(),
+    await page.locator('#enter-island-btn').innerText());
+  check('panel sincronizado coa illa desbloqueada',
+    (await page.locator('#selected-island-title').innerText()).includes(islands[0].name),
+    await page.locator('#selected-island-title').innerText());
   await page.click('#enter-island-btn');
   await page.waitForSelector('#quiz:not([hidden])', { timeout: 10000 });
   const quizText = (await page.locator('#quiz').innerText()).replace(/\s+/g, ' ');
