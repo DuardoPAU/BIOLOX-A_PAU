@@ -1119,9 +1119,14 @@ import * as THREE from './vendor/three.module.js';
   }
 
   var _v = new THREE.Vector3();
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw + 5 && ax + aw + 5 > bx && ay < by + bh + 3 && ay + ah + 3 > by;
+  }
+
   function updateLabels() {
     if (!world || !camera) { return; }
     var w = dom.host.clientWidth || 1, h = dom.host.clientHeight || 1;
+    var order = [];
     for (var i = 0; i < world.islands.length; i++) {
       var isl = world.islands[i], el = labelEls[i];
       if (!el) { continue; }
@@ -1131,14 +1136,42 @@ import * as THREE from './vendor/three.module.js';
       var sx = (_v.x * 0.5 + 0.5) * w;
       var sy = (-_v.y * 0.5 + 0.5) * h;
       var off = sx < -80 || sx > w + 80 || sy < -60 || sy > h + 60;
-      if (behind || off) {
-        el.classList.add('is-hidden');
-      } else {
-        el.classList.remove('is-hidden');
-        el.style.left = sx.toFixed(1) + 'px';
-        el.style.top = sy.toFixed(1) + 'px';
-      }
+      order.push({
+        el: el, sx: sx, sy: sy, depth: _v.z, show: !behind && !off,
+        wpx: el.offsetWidth || 120, hpx: el.offsetHeight || 24
+      });
     }
+    // As illas máis próximas teñen prioridade para conservar a súa etiqueta.
+    order.sort(function (a, b) { return a.depth - b.depth; });
+    var placed = [];
+    for (var k = 0; k < order.length; k++) {
+      var it = order[k];
+      if (!it.show) { it.el.classList.add('is-hidden'); continue; }
+      var ty = it.sy, tries = 0;
+      while (tries < 7 && hitsPlaced(placed, it.sx, ty, it.wpx, it.hpx)) {
+        ty -= it.hpx + 4;
+        tries++;
+      }
+      if (hitsPlaced(placed, it.sx, ty, it.wpx, it.hpx)) {
+        // segue tapada: agáchase para non bloquear clics doutra illa
+        it.el.classList.add('is-hidden');
+        continue;
+      }
+      placed.push({ x: it.sx - it.wpx / 2, y: ty - it.hpx * 1.2, w: it.wpx, h: it.hpx });
+      it.el.classList.remove('is-hidden');
+      it.el.style.left = it.sx.toFixed(1) + 'px';
+      it.el.style.top = ty.toFixed(1) + 'px';
+      it.el.style.zIndex = String(120 - Math.round(Math.min(1, Math.max(0, it.depth)) * 100));
+    }
+  }
+
+  function hitsPlaced(placed, sx, ty, wpx, hpx) {
+    var ax = sx - wpx / 2, ay = ty - hpx * 1.2;
+    for (var i = 0; i < placed.length; i++) {
+      var p = placed[i];
+      if (rectsOverlap(ax, ay, wpx, hpx, p.x, p.y, p.w, p.h)) { return true; }
+    }
+    return false;
   }
 
   /* ============================================================
