@@ -133,7 +133,7 @@ try {
   const gameState = await page.evaluate(() => {
     const list = window.XOGO.getIslands();
     const isl = list[0];
-    const ms = window.XOGO.getMapState ? window.XOGO.getMapState() : null;
+    const ms = window.XOGO.mapState(window.XOGO.getMode());
     return {
       name: isl.name, id: isl.id, count: list.length,
       hasStarsMap: !!(ms && ms.islandStars), unlocked: ms ? ms.unlockedIsland : null
