@@ -1770,6 +1770,22 @@ import { createDudu, pickDuduLine } from './dudu3d.js';
         mood: dudu.mood(),
         clips: dudu.clips.slice(),
         bones: Object.keys(dudu.bones).length,
+        triangles: (function () {
+          var t = 0;
+          dudu.root.traverse(function (o) {
+            if (o.isMesh && o.geometry) {
+              var g = o.geometry;
+              t += (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3;
+            }
+          });
+          return Math.round(t);
+        })(),
+        size: (function () {
+          var b = new THREEE.Box3().setFromObject(dudu.root);
+          var s = new THREEE.Vector3();
+          b.getSize(s);
+          return { x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2) };
+        })(),
         visible: dudu.root.visible,
         island: duduIsland,
         scale: Math.round(dudu.root.scale.x * 100) / 100,
