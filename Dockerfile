@@ -3,7 +3,7 @@ FROM node:26-alpine
 WORKDIR /app
 
 # Refresco de paquetes do sistema (a data mantena o builder actualizada)
-RUN echo "os-refresh 2026-12-01" && apk upgrade --no-cache
+RUN echo "os-refresh 2026-12-02" && apk upgrade --no-cache
 
 COPY --chown=node:node package.json ./
 COPY --chown=node:node index.html mundo3d.css mundo3d.js server.js ./
