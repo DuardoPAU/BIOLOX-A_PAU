@@ -103,12 +103,13 @@ try {
   check('aviso sen WebGL oculto', await page.locator('#map3d-nogl').isHidden());
 
   // 3) Selección sincronizada co xogo existente
-  const firstName = islands[0].name;
-  await page.locator('.lbl3d').first().click();
+  const targetLabel = page.locator('.lbl3d:not(.is-hidden)').first();
+  const clickedName = await targetLabel.locator('.lbl3d-name').innerText();
+  await targetLabel.click();
   await page.waitForTimeout(400);
   const dockTitle = await page.locator('#selected-island-title').innerText();
   const dockDesc = await page.locator('#selected-island-desc').innerText();
-  check('selección no 3D actualiza o panel do xogo', dockTitle.includes(firstName), dockTitle);
+  check('selección no 3D actualiza o panel do xogo', dockTitle.includes(clickedName), clickedName + ' → ' + dockTitle);
   check('descrición e vidas do sistema orixinal', /15 preguntas/.test(dockDesc), dockDesc.slice(0, 60));
   check('illa desbloqueada permite entrar', await page.locator('#enter-island-btn').isEnabled());
   check('marcado visual da illa seleccionada', await page.locator('.lbl3d.is-selected').count() === 1);

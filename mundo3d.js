@@ -981,7 +981,7 @@ import * as THREE from './vendor/three.module.js';
     for (var i = 0; i < list.length; i++) {
       var spec = list[i] || {};
       var seed = 1000 + i * 37 + (mode === 'global' ? 0 : mode * 11);
-      var R = clamp((spec.rx || 68) * SCALE, 6.4, 13.6);
+      var R = clamp((spec.rx || 68) * SCALE * (0.78 + 0.42 * hash2(seed, 7.3, 0)), 5.8, 15.6);
       var baseY = 9 + 3.3 * Math.sin(i * 1.9) + (i % 3) * 2.1;
       if (i === list.length - 1) { baseY += 3.5; }
       var peak = 5.4 + R * 0.66 + (i % 4) * 1.5;
