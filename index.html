@@ -593,6 +593,8 @@ main{max-width:1320px;padding:14px 20px 56px}
 .lab-hot.locked .lab-glow{opacity:.25}
 .lab-mini{margin-top:2px;display:inline-block;background:rgba(7,21,34,.92);color:#f1f5f9;border:1px solid rgba(148,163,184,.55);border-radius:999px;padding:3px 8px;font-size:.62rem;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.55)}
 .lab-hot.next .lab-mini{background:#fde047;color:#422006;border-color:#fde047}
+.lab-hot.below .lab-mini{margin-top:26px}
+.lab-hot.below .lab-arrow{margin-bottom:-4px}
 .lab-hot.done .lab-mini{border-color:#34d399}
 .lab-arrow{font-size:.9rem;line-height:1;display:block;color:#fde047;text-shadow:0 0 8px rgba(253,224,71,.9)}
 .lab-next-tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fde047;color:#422006;font-weight:900;font-size:.78rem;padding:6px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:7;white-space:nowrap}
@@ -1889,8 +1891,8 @@ renderHome();
   var origOpen = window.openCampaignMap;
   var LAB = {
     1:{left:'50%', top:'45%', label:'Nivel 1 · ADN'},
-    2:{left:'21%', top:'62%', label:'Nivel 2 · Mitocondria', arrow:true},
-    3:{left:'25%', top:'84%', label:'Nivel 3 · Neurona'},
+    2:{left:'21%', top:'62%', label:'Nivel 2 · Mitocondria', arrow:true, below:true},
+    3:{left:'25%', top:'84%', label:'Nivel 3 · Neurona', below:true},
     4:{left:'81%', top:'80%', label:'Nivel 4 · Cerebro'},
     5:{left:'87%', top:'60%', label:'Nivel 5 · Científico'}
   };
@@ -1913,7 +1915,7 @@ renderHome();
       var isNext = (isl.id===mState.unlockedIsland && !done);
       var stars = (mState.islandStars && mState.islandStars[isl.id])||0;
       var b=document.createElement('button');
-      b.className='lab-hot '+(done?'done':(isNext?'next':(unlocked?'':'locked')));
+      b.className='lab-hot '+(done?'done':(isNext?'next':(unlocked?'':'locked')))+(cfg.below?' below':'');
       b.style.left=cfg.left; b.style.top=cfg.top;
       b.disabled=!unlocked;
       b.title=isl.name+' — '+isl.desc;
