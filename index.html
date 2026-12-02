@@ -725,6 +725,7 @@ main{max-width:1320px;padding:14px 20px 56px}
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="chip" id="rst" title="Reiniciar progresión deste mapa">↻ Reiniciar mapa</button>
+        <button class="chip" id="explore-island-btn" title="Explorar o mundo interior en 3D">🌍 Explorar en 3D</button>
         <button class="go" id="enter-island-btn">Cruzar porta da illa ▶</button>
       </div>
     </div>
@@ -1368,6 +1369,14 @@ function selectIslandOnMap(idx,walkFromIdx){
   $("selected-island-desc").textContent=isl.desc+" · 15 preguntas · ❤️❤️❤️ 3 vidas";
   $("enter-island-btn").disabled=!unlocked;
   $("enter-island-btn").textContent=unlocked ? "Cruzar porta da illa ▶" : "🔒 Bloqueada pola néboa";
+  var eb=$("explore-island-btn");
+  if(eb){
+    var can3d=!!(window.MUNDOS3D && window.MUNDOS3D.supported());
+    eb.disabled=!(unlocked && can3d);
+    eb.dataset.idx=String(idx);
+    eb.textContent=!unlocked ? "🔒 Mundo bloqueado" : (can3d ? "🌍 Explorar en 3D" : "🌍 3D non dispoñible");
+    eb.title=!unlocked ? "Illa bloqueada pola néboa" : "Explorar o mundo interior en 3D";
+  }
   placeDuduOnIsland(idx,walkFromIdx);
   try{window.dispatchEvent(new CustomEvent("xogo:island-selected",{detail:{idx:idx,id:isl.id}}));}catch(e){}
 }
@@ -1900,9 +1909,11 @@ window.XOGO={
   getSelectedIndex:function(){ return selectedIslandIdx; },
   selectIsland:function(idx){ if(idx>=0 && idx<islands.length) selectIslandOnMap(idx); },
   enterIsland:function(idx){ if(idx>=0 && idx<islands.length) enterIslandWithPortal(idx); },
+  backToMap:function(){ clearInterval(ti); openCampaignMap(curMode); },
   progress:function(){ return ST; }
 };
 </script>
 <script type="module" src="mundo3d.js"></script>
+<script type="module" src="mundos3d.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ WORKDIR /app
 RUN echo "os-refresh 2026-12-02" && apk upgrade --no-cache
 
 COPY --chown=node:node package.json ./
-COPY --chown=node:node index.html mundo3d.css mundo3d.js dudu3d.js server.js ./
+COPY --chown=node:node index.html mundo3d.css mundo3d.js mundos3d.js dudu3d.js server.js ./
 COPY --chown=node:node vendor ./vendor
 COPY --chown=node:node assets ./assets
 
