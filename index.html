@@ -579,14 +579,23 @@ main{max-width:1320px;padding:14px 20px 56px}
 }
 
 
-/* ===== MAPA 3D ===== */
-.map-view-toggle{display:flex;gap:6px;align-items:center}
-.map-view-toggle .chip.active{background:linear-gradient(135deg,#06b6d4,#10b981);color:#04131c;border-color:transparent;font-weight:900}
-#map-3d-container{position:relative;width:100%;height:560px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(125,211,252,.25);background:#87c5eb;display:none;touch-action:none;cursor:grab}
-#map-3d-container canvas{display:block;width:100%;height:100%}
-#map-3d-bar{display:none;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
-#map-3d-bar.show{display:flex}
-@media(max-width:760px){#map-3d-container{height:440px}}
+/* ===== LABORATORIO CAMPAÑA XERAL ===== */
+#lab-stage{display:none;position:absolute;inset:0;z-index:20;width:100%;aspect-ratio:16/9;min-height:380px;max-height:72vh;border-radius:18px;overflow:hidden;border:2px solid rgba(56,189,248,.45);box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.5);background:#0a1a28}
+#lab-stage img.lab-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lab-hot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;z-index:5;padding:0;text-align:center;transition:transform .18s}
+.lab-hot:hover{transform:translate(-50%,-54%) scale(1.05)}
+.lab-hot .lab-ring{width:118px;height:118px;border-radius:50%;border:3px dashed rgba(255,255,255,.0);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto}
+.lab-hot.next .lab-ring{border-color:#fde047;box-shadow:0 0 0 6px rgba(253,224,71,.18),0 0 28px 8px rgba(253,224,71,.55);animation:labPulse 1.4s ease-in-out infinite;background:rgba(253,224,71,.12)}
+.lab-hot.done .lab-ring{border-color:#34d399;box-shadow:0 0 18px rgba(52,211,153,.6);background:rgba(52,211,153,.14)}
+.lab-hot.locked .lab-ring{border-color:rgba(148,163,184,.7);background:rgba(15,23,42,.45)}
+.lab-hot.locked{cursor:not-allowed;filter:grayscale(.4) brightness(.85)}
+.lab-label{background:rgba(7,21,34,.94);color:#f1f5f9;border:1.5px solid rgba(148,163,184,.5);border-radius:10px;padding:4px 8px;font-size:.68rem;font-weight:800;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.55);margin-top:4px;display:inline-block}
+.lab-hot.next .lab-label{border-color:#fde047;background:#422006;color:#fef08a}
+.lab-hot.done .lab-label{border-color:#34d399}
+.lab-next-tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fde047;color:#422006;font-weight:900;font-size:.78rem;padding:6px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:6}
+@keyframes labPulse{0%,100%{box-shadow:0 0 0 6px rgba(253,224,71,.18),0 0 22px 6px rgba(253,224,71,.45)}50%{box-shadow:0 0 0 10px rgba(253,224,71,.28),0 0 36px 12px rgba(253,224,71,.75)}}
+.lab-mini{position:absolute;transform:translate(-50%,-50%);z-index:5;background:rgba(7,21,34,.9);border:1.5px solid rgba(125,211,252,.4);border-radius:999px;padding:5px 10px;font-size:.7rem;font-weight:800;cursor:pointer;color:#e0f2fe}
+@media(max-width:760px){.lab-hot .lab-ring{width:78px;height:78px}.lab-label{font-size:.58rem}}
 </style>
 </head>
 <body>
@@ -692,21 +701,17 @@ main{max-width:1320px;padding:14px 20px 56px}
       </div>
     </div>
 
-    
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
-        <div class="map-view-toggle" role="group" aria-label="Vista do mapa">
-          <button class="chip active" id="btn-map-2d" type="button">🗺️ MAPA 2D</button>
-          <button class="chip" id="btn-map-3d" type="button">🌋 MAPA 3D</button>
-        </div>
-        <span id="map3d-hint" style="font-size:.78rem;color:var(--mu)">Arrastra para girar · Rueda / pellizcar para zoom · Toca unha illa para seleccionala · Toca de novo para entrar</span>
-      </div>
-      <div id="map-3d-container" aria-label="Mapa 3D do arquipélago"></div>
-      <div id="map-3d-bar"><span style="font-size:.78rem;color:var(--mu)">Vista 3D · WebGL · Three.js</span><button class="chip" id="btn-map-3d-reset" type="button">⟲ Recuperar vista inicial</button></div>
-<div class="overworld-fullscreen-box" id="map-viewport">
+    <div class="overworld-fullscreen-box" id="map-viewport">
       <div class="overworld-stage" id="map-stage">
         <svg id="overworld-svg" viewBox="0 0 1120 560" preserveAspectRatio="none"></svg>
         <div id="map-nodes-layer"></div>
         <div id="map-dudu-walker"></div>
+      <div id="lab-stage">
+        <img class="lab-bg" src="lab-dudu.jpg" alt="Laboratorio de Dudu">
+        <div class="lab-next-tag" id="lab-next-tag">✨ Toca o obxecto brillante para a túa seguinte misión</div>
+        <div id="lab-hotspots"></div>
+      </div>
+
       </div>
     </div>
 
@@ -1877,11 +1882,87 @@ updateHUD();
 renderHome();
 </script>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="mundo3d.js"></script>
 <script>
-(function(){function syncBar(){var b=document.getElementById('map-3d-bar');var c=document.getElementById('map-3d-container');if(!b||!c)return;var is3d=document.getElementById('btn-map-3d')&&document.getElementById('btn-map-3d').classList.contains('active');b.classList.toggle('show',!!is3d);c.style.display=is3d?'block':'none';}
-document.addEventListener('click',function(e){if(e.target&&e.target.id&&e.target.id.indexOf('btn-map-')===0) setTimeout(syncBar,30);});})();
+// ===== LABORATORIO - CAMPAÑA XERAL (solo cambia la vista, no la lógica) =====
+(function(){
+  var origOpen = window.openCampaignMap;
+  // Posiciones % sobre la foto (medidas sobre la imagen 1536x864 aprox): ADN centro, microscopio izq, cerebro der, Dudu der
+  var LAB_POS = {
+    1:{left:'50%',top:'44%',emoji:'🧬',hint:'ADN'},
+    2:{left:'21%',top:'58%',emoji:'🔬',hint:'Célula · Microscopio'},
+    3:{left:'36%',top:'32%',emoji:'⚡',hint:'Neurona · Sinapse'},
+    4:{left:'82%',top:'58%',emoji:'🧠',hint:'Cerebro'},
+    5:{left:'67%',top:'62%',emoji:'🧪',hint:'Dudu · Laboratorio'}
+  };
+  function renderLab(){
+    var stage=document.getElementById('lab-stage');
+    var svgStage=document.getElementById('map-stage');
+    var box=document.getElementById('lab-hotspots');
+    if(!stage||!box) return;
+    // Mostrar lab solo en Campaña Xeral (-1). En bloques, seguir con islas 2D.
+    var isLab = (window.curMode===-1 || window.curMode===undefined);
+    stage.style.display = isLab ? 'block' : 'none';
+    if(svgStage) svgStage.style.display = isLab ? 'none' : '';
+    if(!isLab) return;
+    var mState = window.getMapState(window.curMode);
+    box.innerHTML='';
+    window.islands.forEach(function(isl, idx){
+      if(isl.id>5) return; // En este escenario solo los 5 primeros: los del laboratorio. Del 6 en adelante van en el 2º escenario (O Grove → Universo)
+      var pos = LAB_POS[isl.id]; if(!pos) return;
+      var unlocked = isl.id <= mState.unlockedIsland;
+      var done = !!(mState.islandRelics && mState.islandRelics[isl.id]);
+      var isNext = (isl.id===mState.unlockedIsland && !done);
+      var stars = (mState.islandStars && mState.islandStars[isl.id])||0;
+      var b=document.createElement('button');
+      b.className='lab-hot '+(done?'done':(isNext?'next':(unlocked?'':'locked')));
+      b.style.left=pos.left; b.style.top=pos.top;
+      b.disabled=!unlocked;
+      b.title=isl.name+' — '+isl.desc;
+      b.innerHTML='<div class="lab-ring">'+pos.emoji+'</div><span class="lab-label">'+(isNext?'⭐ SIGUIENTE · ':'')+isl.id+'. '+isl.name.replace(/^Illa\s+/i,'')+'<br><span style="font-weight:600;color:#fbbf24">'+('⭐'.repeat(stars)+'☆'.repeat(3-stars))+'</span> '+(done?'🏅':'')+(unlocked?'':' 🔒')+'</span>';
+      b.onclick=function(){
+        if(window.selectedIslandIdx===idx){ window.enterIslandWithPortal(idx); }
+        else { var prev=window.selectedIslandIdx; window.selectIslandOnMap(idx, prev); }
+      };
+      box.appendChild(b);
+    });
+    // Mini accesos 6-11: siguen jugables, pero avisan que son del 2º escenario
+    var strip=document.getElementById('lab-more');
+    if(!strip){
+      strip=document.createElement('div');
+      strip.id='lab-more';
+      strip.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px';
+      var mapCard=document.getElementById('campaign-map');
+      mapCard.insertBefore(strip, document.querySelector('.mission-dock'));
+    }
+    strip.innerHTML='<span style="font-size:.78rem;color:#94b4cc;align-self:center">🌍 Próximo escenario (en construcción): O Grove → España → Terra → Universo · Pero xa podes xogar os niveis 6-11 aquí:</span>';
+    window.islands.forEach(function(isl, idx){
+      if(isl.id<6) return;
+      var unlocked = isl.id <= mState.unlockedIsland;
+      var done = !!(mState.islandRelics && mState.islandRelics[isl.id]);
+      var c=document.createElement('button');
+      c.className='chip'; c.textContent=isl.icon+' '+isl.id+'. '+isl.name.replace(/^Illa\s+/i,'')+(done?' 🏅':'')+(unlocked?'':' 🔒');
+      c.disabled=!unlocked;
+      c.onclick=function(){ if(window.selectedIslandIdx===idx){ window.enterIslandWithPortal(idx);} else { window.selectIslandOnMap(idx, window.selectedIslandIdx);} };
+      strip.appendChild(c);
+    });
+    var tag=document.getElementById('lab-next-tag');
+    if(tag){
+      var nextIsl = window.islands[Math.min(mState.unlockedIsland-1, 4)];
+      tag.textContent = nextIsl ? ('✨ Seguinte misión: '+nextIsl.icon+' '+nextIsl.name+' — toca o obxecto brillante') : '✨ Laboratorio de Dudu';
+    }
+  }
+  window.openCampaignMap = function(mode, walk){
+    var r = origOpen.apply(this, arguments);
+    // Después de que el juego original construya el mapa, pintamos el laboratorio encima solo si es Campaña Xeral
+    setTimeout(renderLab, 30);
+    return r;
+  };
+  // Al seleccionar una isla, resaltar de nuevo (el brillo se mueve)
+  var origSel = window.selectIslandOnMap;
+  if(origSel){ window.selectIslandOnMap=function(idx, prev){ var r=origSel.apply(this, arguments); setTimeout(renderLab, 30); return r; }; }
+  // Al volver al mapa desde una misión, el laboratorio se repinta
+  document.addEventListener('click', function(e){ if(e.target && (e.target.id==='mn' || e.target.id==='again')) setTimeout(renderLab, 120); });
+})();
 </script>
 </body>
 </html>
