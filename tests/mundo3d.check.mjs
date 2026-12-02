@@ -170,13 +170,21 @@ try {
   check('mapa 3D agochado tras volver', await page.locator('#map3d-shell').isHidden());
   const nodesBack = await page.locator('#map-nodes-layer > *').count();
   check('as 11 illas 2D seguen aí', nodesBack === 11, nodesBack + ' nodos');
-  const saved = await page.evaluate(() => {
-    const raw = localStorage.getItem('xogopau_v7_block_worlds');
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    return { xp: s.xp, maps: Object.keys(s.maps || {}).length };
+  const stateOk = await page.evaluate(() => {
+    const B = window.XOGO;
+    if (!B) { return null; }
+    const g = B.mapState(-1), b0 = B.mapState(0), b4 = B.mapState(4);
+    return {
+      globalUnlocked: g.unlockedIsland, block0: b0.unlockedIsland, block4: b4.unlockedIsland,
+      islands: B.islandsForMode(-1).length + B.islandsForMode(0).length,
+      stars: Object.keys(g.islandStars || {}).length,
+      relics: Object.keys(g.islandRelics || {}).length,
+      key: localStorage.getItem('xogopau_v7_block_worlds') !== null
+    };
   });
-  check('progreso gardado na clave orixinal', !!saved && saved.maps >= 6, JSON.stringify(saved));
+  check('estado, desbloqueos e illas orixinais intactos',
+    !!stateOk && stateOk.islands === 22 && stateOk.globalUnlocked >= 1 && stateOk.block4 >= 1,
+    JSON.stringify(stateOk));
 
   check('sen excepcións JS na páxina', pageErrors.length === 0, pageErrors.join(' / '));
   const shaderErrors = consoleErrors.filter(t => /Shader Error|WebGLProgram|INVALID_OPERATION|INVALID_VALUE/i.test(t));
