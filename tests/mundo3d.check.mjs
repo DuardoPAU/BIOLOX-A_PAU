@@ -152,12 +152,14 @@ try {
   await page.click('#enter-island-btn');
   await page.waitForSelector('#quiz:not([hidden])', { timeout: 10000 });
   const quizText = (await page.locator('#quiz').innerText()).replace(/\s+/g, ' ');
-  check('entrar na illa abre o cuestionario orixinal', /vidas|Pregunta|pregunta/i.test(quizText),
-    quizText.slice(0, 70));
+  const questionText = await page.locator('#q').innerText();
+  check('entrar na illa abre o cuestionario orixinal',
+    /Obxectivo\s*1\/15/.test(quizText) && questionText.trim().length > 10,
+    quizText.slice(0, 55) + ' | ' + questionText.slice(0, 45));
 
-  // 6) Volta ao mapa 2D sen perder nada
-  await page.locator('#back-home').click();
-  await page.waitForTimeout(400);
+  // 6) Volta ao mapa (botón do propio cuestionario) e despois ao mapa 2D
+  await page.locator('#mn').click();
+  await page.waitForTimeout(700);
   if (!(await page.locator('#campaign-map').isVisible())) {
     await page.locator('#hm button').first().click();
     await page.waitForSelector('#campaign-map:not([hidden])');
