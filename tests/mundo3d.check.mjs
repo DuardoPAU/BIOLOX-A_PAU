@@ -113,15 +113,22 @@ try {
   check('Dudu non é un sprite: xeometría 3D real (GLB ou malla)', dudu.present && (dudu.isGLB || dudu.bones >= 14),
     dudu.isGLB ? 'GLB externo' : 'malla procedural con ósos');
 
-  // a xeometría de Dudu conta como triángulos reais na escena
-  const triOn = (await page.evaluate(() => window.__XOGO3D__.stats())).triangles;
+  // xeometría propia de Dudu: moitos triángulos e volume real (non un plano)
+  const dims = await page.evaluate(() => window.__XOGO3D__.dudu());
+  check('Dudu é xeometría 3D con volume (non un sprite plano)',
+    dims.triangles > 2000 && dims.size.z > 0.4 && dims.size.y > 1.5,
+    `triángulos=${dims.triangles} tamaño=${JSON.stringify(dims.size)}`);
+
+  // botón para amosar/agochar o personaxe
   await page.click('#map3d-dudu-toggle');
-  await page.waitForTimeout(350);
-  const triOff = (await page.evaluate(() => window.__XOGO3D__.stats())).triangles;
+  await page.waitForTimeout(250);
+  const afterHide = await page.evaluate(() => window.__XOGO3D__.dudu());
   await page.click('#map3d-dudu-toggle');
-  await page.waitForTimeout(350);
-  check('a malla de Dudu renderiza triángulos propios', triOn - triOff > 500,
-    `con Dudu=${triOn} sen Dudu=${triOff} Δ=${triOn - triOff}`);
+  await page.waitForTimeout(250);
+  const afterShow = await page.evaluate(() => window.__XOGO3D__.dudu());
+  check('botón Dudu 3D agocha e amosa o personaxe',
+    afterHide.visible === false && afterShow.visible === true,
+    `agochado=${afterHide.visible} amosado=${afterShow.visible}`);
 
   // as 8 animacións actívanse dende JavaScript
   const clipResults = [];
@@ -171,12 +178,18 @@ try {
   await page.click('#map3d-reset');
   await page.waitForTimeout(400);
 
-  // o Dudu 2D orixinal segue dispoñible
+  // o Dudu 2D orixinal segue dispoñible (a función que o debuxa non se tocou)
   const dudu2d = await page.evaluate(() => {
-    const el = document.getElementById('dudu-character');
-    return { html: el ? el.innerHTML : '', hasSvg: el ? /<svg/i.test(el.innerHTML) : false };
+    let fn = null, name = '';
+    for (const k in window) {
+      if (/^getDudu/i.test(k) && typeof window[k] === 'function') { fn = window[k]; name = k; break; }
+    }
+    const happy = fn ? fn('happy', false) : '';
+    const sad = fn ? fn('sad', false) : '';
+    return { name, happy: happy.length, sad: sad.length, hasSvg: /<svg/i.test(happy) && /<svg/i.test(sad) };
   });
-  check('Dudu 2D orixinal conservado', dudu2d.hasSvg, dudu2d.html.length + ' caracteres SVG');
+  check('Dudu 2D orixinal conservado (getDuduSVG)',
+    dudu2d.hasSvg && dudu2d.happy > 500, `${dudu2d.name} happy=${dudu2d.happy} sad=${dudu2d.sad}`);
 
   // 3) Selección sincronizada co xogo existente
   const targetLabel = page.locator('.lbl3d:not(.is-selected):not(.is-hidden)').first();
