@@ -1781,8 +1781,8 @@ import { createDudu, pickDuduLine } from './dudu3d.js';
           return Math.round(t);
         })(),
         size: (function () {
-          var b = new THREEE.Box3().setFromObject(dudu.root);
-          var s = new THREEE.Vector3();
+          var b = new THREE.Box3().setFromObject(dudu.root);
+          var s = new THREE.Vector3();
           b.getSize(s);
           return { x: +s.x.toFixed(2), y: +s.y.toFixed(2), z: +s.z.toFixed(2) };
         })(),
