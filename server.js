@@ -27,6 +27,99 @@ const TYPES = {
 
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt']);
 
+/* ------------------------------------------------------------------
+   Entrega: ZIP co xogo completo, xerado no servidor (sen dependencias).
+   Usa o método "store" de ZIP: rápido, compatible con calquera sistema.
+   ------------------------------------------------------------------ */
+const BUNDLE_ROUTE = '/descargar/xogo-pau.zip';
+const BUNDLE_ALIAS = '/download/xogo-pau.zip';
+const BUNDLE_FILES = [
+  'index.html', 'mundo3d.css', 'mundo3d.js', 'mundos3d.js', 'dudu3d.js',
+  'audio3d.js', 'server.js', 'package.json', 'Dockerfile', 'README.md'
+];
+const BUNDLE_DIRS = ['vendor', 'assets', 'tests', 'respaldo'];
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buf) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) crc = CRC_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function zipStore(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name, 'utf8');
+    const data = entry.data;
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x0800, 8);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(offset, 42);
+    locals.push(local, name, data);
+    centrals.push(central, name);
+    offset += local.length + name.length + data.length;
+  }
+  const centralBuf = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralBuf.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([Buffer.concat(locals), centralBuf, end]);
+}
+
+async function walkFiles(absDir, relDir, out) {
+  let entries;
+  try { entries = await fsp.readdir(absDir, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    const abs = path.join(absDir, entry.name);
+    const rel = relDir + '/' + entry.name;
+    if (entry.isDirectory()) { await walkFiles(abs, rel, out); }
+    else if (entry.isFile()) {
+      try { out.push({ name: rel, data: await fsp.readFile(abs) }); } catch { /* ignorado */ }
+    }
+  }
+}
+
+let bundleCache = null;
+async function buildBundle() {
+  if (bundleCache) return bundleCache;
+  const files = [];
+  for (const rel of BUNDLE_FILES) {
+    try { files.push({ name: rel, data: await fsp.readFile(path.join(ROOT, rel)) }); } catch { /* opcional */ }
+  }
+  for (const dir of BUNDLE_DIRS) { await walkFiles(path.join(ROOT, dir), dir, files); }
+  bundleCache = zipStore(files);
+  return bundleCache;
+}
+
 function resolveTarget(urlPath) {
   let clean = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
   if (clean.endsWith('/')) clean += 'index.html';
@@ -46,6 +139,25 @@ const server = http.createServer(async (req, res) => {
   if (pathOnly === '/healthz' || pathOnly === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true, service: 'xogo-pau', ts: Date.now() }));
+    return;
+  }
+
+  if (pathOnly === BUNDLE_ROUTE || pathOnly === BUNDLE_ALIAS) {
+    try {
+      const zip = await buildBundle();
+      res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Length': zip.length,
+        'Content-Disposition': 'attachment; filename="xogo-pau.zip"',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      if (req.method === 'HEAD') { res.end(); return; }
+      res.end(zip);
+    } catch {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Non se puido preparar o paquete do xogo');
+    }
     return;
   }
 
