@@ -280,9 +280,13 @@ try {
   if (joyBox) {
     const cx = joyBox.x + joyBox.width / 2, cy = joyBox.y + joyBox.height / 2;
     const mBefore = await mpage.evaluate(() => window.MUNDOS3D.player());
-    await mpage.mouse.move(cx, cy);
-    await mpage.mouse.down();
-    await mpage.mouse.move(cx, cy - 44, { steps: 4 });
+    const cdp = await mobileCtx.newCDPSession(mpage);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1, radiusX: 8, radiusY: 8, force: 1 }]
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove', touchPoints: [{ x: cx, y: cy - 44, id: 1, radiusX: 8, radiusY: 8, force: 1 }]
+    });
     try {
       await mpage.waitForFunction((start) => {
         const p = window.MUNDOS3D.player();
@@ -290,7 +294,12 @@ try {
       }, mBefore, { timeout: 25000, polling: 120 });
       joyWalkOk = true;
     } catch (e) { joyWalkOk = false; }
-    await mpage.mouse.up();
+    const knobMoved = await mpage.evaluate(() => {
+      const t = document.querySelector('#world3d-joystick i').style.transform;
+      return t && t !== 'translate(0px,0px)' && t !== 'translate(0, 0)';
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    check('móbil: o joystick móvese ao arrastrar', !!knobMoved, 'transform=' + knobMoved);
   }
   check('móbil: arrastrar o joystick move a Dudu', joyWalkOk, 'joystick=' + !!joyBox);
   check('móbil: sen excepcións JS', mErrors.length === 0, mErrors.join(' / '));

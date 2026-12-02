@@ -779,7 +779,8 @@ import { createDudu } from './dudu3d.js';
   }
 
   function wireJoystick() {
-    if (!el.joy) { return; }
+    if (!el.joy || el.joyWired) { return; }
+    el.joyWired = true;
     var base = el.joy, knob = el.joyKnob, id = null, cx = 0, cy = 0, R = 46;
     function set(px, py) {
       var dx = px - cx, dy = py - cy;
@@ -929,6 +930,7 @@ import { createDudu } from './dudu3d.js';
     if (state.open) { close(false); }
 
     ensureShell();
+    wireJoystick();
     shell.hidden = false;
     el.nogl.hidden = true;
     el.loading.hidden = false;
