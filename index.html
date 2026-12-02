@@ -665,6 +665,10 @@ main{max-width:1320px;padding:14px 20px 56px}
     </section>
     <div class="home-section-heading"><span>ESCOLLE A TÚA RUTA</span><i></i><small>Prepara a expedición</small></div>
     <div id="hm"></div>
+    <div class="download-row">
+      <a class="chip download-chip" id="download-game" href="/descargar/xogo-pau.zip" download>⬇️ Descargar o xogo completo (.zip)</a>
+      <span class="download-note">Inclúe tódolos ficheiros, o servidor local e as instrucións (README).</span>
+    </div>
   </div>
 
   <!-- MAPA DE CAMPAÑA CON 11 MUNDOS TEMÁTICOS POR BLOQUE / MODO -->
@@ -1802,6 +1806,7 @@ function answerText(val,inp,btn){
 
 function processResult(isOk,userAns,rightAns){
   answered=true;
+  try{ if(window.XOGO_AUDIO) window.XOGO_AUDIO.play(isOk?"correct":"wrong"); }catch(e){}
   var q=list[qi], exp=q[q.length-1], gainedXP=0;
 
   if(isOk){
@@ -1913,6 +1918,7 @@ window.XOGO={
   progress:function(){ return ST; }
 };
 </script>
+<script src="audio3d.js"></script>
 <script type="module" src="mundo3d.js"></script>
 <script type="module" src="mundos3d.js"></script>
 </body>

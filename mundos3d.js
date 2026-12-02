@@ -124,6 +124,17 @@ import { createDudu } from './dudu3d.js';
   var el = {};
   var lastTime = 0;
 
+  /* ---------------- obxectivos (Fase 4) e calidade (Fase 6) ---------------- */
+  var objectives = {
+    samples: 0, total: 0, nodes: [], powered: false,
+    emote: null, emoteT: 0, stepT: 0,
+    quality: LOW ? 'low' : 'high'
+  };
+  try {
+    var savedQuality = localStorage.getItem('xogopau_world_quality');
+    if (savedQuality === 'low' || savedQuality === 'high') { objectives.quality = savedQuality; }
+  } catch (e) { /* almacenamento bloqueado */ }
+
   /* ---------------- DOM ---------------- */
   function ensureShell() {
     if (shell) { return shell; }
@@ -135,6 +146,8 @@ import { createDudu } from './dudu3d.js';
       '<div id="world3d-top">' +
         '<div class="w3d-tag"><b id="world3d-title">Mundo</b><span id="world3d-sub"></span></div>' +
         '<div class="w3d-stars" id="world3d-stars" aria-label="Estrelas da illa"></div>' +
+        '<b class="w3d-samples" id="world3d-samples" aria-live="polite">🔬 0/3</b>' +
+        '<button type="button" class="w3d-btn" id="world3d-quality">✨ Calidade: Alta</button>' +
         '<button type="button" class="w3d-btn" id="world3d-exit">← Volver ao arquipélago</button>' +
       '</div>' +
       '<div id="world3d-bubble"><b>Dudu</b><span id="world3d-bubble-msg"></span></div>' +
@@ -152,6 +165,8 @@ import { createDudu } from './dudu3d.js';
     el.title = document.getElementById('world3d-title');
     el.sub = document.getElementById('world3d-sub');
     el.stars = document.getElementById('world3d-stars');
+    el.samples = document.getElementById('world3d-samples');
+    el.quality = document.getElementById('world3d-quality');
     el.exit = document.getElementById('world3d-exit');
     el.enter = document.getElementById('world3d-enter');
     el.run = document.getElementById('world3d-run');
@@ -170,6 +185,11 @@ import { createDudu } from './dudu3d.js';
       input.run = !input.run;
       el.run.setAttribute('aria-pressed', input.run ? 'true' : 'false');
       el.run.classList.toggle('is-on', input.run);
+    };
+    el.quality.textContent = '✨ Calidade: ' + qualityLabel();
+    el.quality.onclick = function () {
+      setQuality(objectives.quality === 'low' ? 'high' : 'low');
+      playSfx('click');
     };
     if (!isTouch) { el.joy.style.display = 'none'; }
     return shell;
@@ -340,6 +360,9 @@ import { createDudu } from './dudu3d.js';
 
     /* pedestais de estrelas (só lectura do estado) */
     buildPedestals(style);
+
+    /* mostras biolóxicas recollibles (Fase 4) */
+    buildSamples(style);
 
     /* Dudu en terceira persoa */
     duduApi = createDudu({ low: LOW, shadows: !LOW });
@@ -715,6 +738,117 @@ import { createDudu } from './dudu3d.js';
     worldGroup.userData.relic = relic;
   }
 
+  /* ---------------- mostras biolóxicas (Fase 4) ---------------- */
+  var SAMPLE_LABELS = ['Mostra molecular', 'Mostra celular', 'Mostra de ecosistema'];
+
+  function buildSamples(style) {
+    objectives.nodes = [];
+    objectives.samples = 0;
+    objectives.total = SAMPLE_LABELS.length;
+    objectives.powered = false;
+    objectives.emote = null;
+    objectives.emoteT = 0;
+    var rnd = mulberry32(state.seed + 91);
+    var coreMat = new THREE.MeshStandardMaterial({
+      color: 0xd9f99d, emissive: 0x65a30d, emissiveIntensity: 1.6, roughness: 0.32, metalness: 0.25
+    });
+    var ringMat = new THREE.MeshStandardMaterial({
+      color: 0xecfccb, emissive: 0x84cc16, emissiveIntensity: 0.9, roughness: 0.45, metalness: 0.2, transparent: true, opacity: 0.8
+    });
+    for (var i = 0; i < SAMPLE_LABELS.length; i++) {
+      var a = (Math.PI * 2 / SAMPLE_LABELS.length) * i + rnd() * 0.8 + 0.55;
+      var r = 8.4 + rnd() * 2.8;
+      var x = Math.cos(a) * r, z = Math.sin(a) * r;
+      var y = terrainHeight(x, z);
+      var g = new THREE.Group();
+      g.position.set(x, y + 1.15, z);
+      g.userData.spin = 1.05;
+      var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 0), coreMat);
+      g.add(core);
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 26), ringMat);
+      ring.rotation.x = Math.PI / 2.6;
+      g.add(ring);
+      if (!LOW) {
+        var halo = new THREE.PointLight(0xa3e635, 0.85, 5.5);
+        g.add(halo);
+      }
+      worldGroup.add(g);
+      objectives.nodes.push({ group: g, x: x, z: z, y: y, taken: false, label: SAMPLE_LABELS[i] });
+    }
+  }
+
+  function setBubble(msg) {
+    if (el.bubbleMsg) { el.bubbleMsg.textContent = msg; }
+  }
+
+  function playSfx(name) {
+    try {
+      if (window.XOGO_AUDIO && window.XOGO_AUDIO.play) { window.XOGO_AUDIO.play(name); }
+    } catch (e) { /* sen audio */ }
+  }
+
+  function emote(name, dur) {
+    if (!duduApi) { return; }
+    objectives.emote = name;
+    objectives.emoteT = dur || 1.2;
+    player.clip = name;
+    duduApi.play(name, { restart: true });
+  }
+
+  function powerPortal() {
+    if (portalRing && portalRing.material) {
+      portalRing.material.emissiveIntensity = 3.4;
+      portalRing.material.color.set(0xffffff);
+      portalRing.material.emissive.set(0xffffff);
+    }
+    if (portalCore && portalCore.material) { portalCore.material.opacity = 0.58; }
+    if (portalGroup) { portalGroup.scale.setScalar(1.09); }
+    try {
+      window.dispatchEvent(new CustomEvent('xogo:portal-powered', { detail: { idx: state.idx } }));
+    } catch (e) { /* sen efecto */ }
+  }
+
+  function collectSample(node) {
+    if (!node || node.taken) { return; }
+    node.taken = true;
+    objectives.samples++;
+    if (node.group) { node.group.visible = false; }
+    playSfx('pickup');
+    if (objectives.samples >= objectives.total) {
+      objectives.powered = true;
+      powerPortal();
+      emote('celebrate', 1.5);
+      setBubble('Atopei as tres mostras! O portal está potenciado: cruza a porta.');
+    } else {
+      setBubble('Mostra rexistrada: ' + node.label + ' (' + objectives.samples + '/' + objectives.total + ').');
+    }
+    refreshHud();
+    try {
+      window.dispatchEvent(new CustomEvent('xogo:sample-collected', {
+        detail: { collected: objectives.samples, total: objectives.total, label: node.label, powered: objectives.powered }
+      }));
+    } catch (e) { /* sen efecto */ }
+  }
+
+  /* ---------------- calidade (Fase 6) ---------------- */
+  function qualityLabel() { return objectives.quality === 'low' ? 'Rápida' : 'Alta'; }
+
+  function applyQuality() {
+    if (!renderer || !host) { return; }
+    var low = objectives.quality === 'low';
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1 : 2));
+    if (renderer.shadowMap) { renderer.shadowMap.enabled = !low; }
+    renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight, false);
+  }
+
+  function setQuality(q) {
+    objectives.quality = q === 'low' ? 'low' : 'high';
+    try { localStorage.setItem('xogopau_world_quality', objectives.quality); } catch (e) { /* almacenamento bloqueado */ }
+    applyQuality();
+    if (el.quality) { el.quality.textContent = '✨ Calidade: ' + qualityLabel(); }
+    return objectives.quality;
+  }
+
   /* ---------------- controis ---------------- */
   function onKeyDown(e) {
     if (!state.open) { return; }
@@ -856,9 +990,25 @@ import { createDudu } from './dudu3d.js';
     dudu.position.set(player.x, player.y, player.z);
     dudu.rotation.y = player.yaw;
 
-    var want = speed > 4.6 ? 'run' : (speed > 0.2 ? 'walk' : 'idle');
-    if (want !== player.clip) { player.clip = want; duduApi.play(want, { restart: false }); }
+    if (objectives.emoteT > 0) {
+      objectives.emoteT -= dt;
+      if (objectives.emoteT <= 0) { objectives.emote = null; player.clip = ''; }
+    } else {
+      var want = speed > 4.6 ? 'run' : (speed > 0.2 ? 'walk' : 'idle');
+      if (want !== player.clip) { player.clip = want; duduApi.play(want, { restart: false }); }
+    }
     duduApi.update(dt);
+
+    /* pasos con son (Fase 5) */
+    if (speed > 0.4) {
+      objectives.stepT -= dt;
+      if (objectives.stepT <= 0) {
+        objectives.stepT = speed > 4.6 ? 0.3 : 0.48;
+        playSfx('step');
+      }
+    } else {
+      objectives.stepT = 0;
+    }
 
     /* cámara de seguimento */
     var tx = player.x, ty = player.y + 1.15, tz = player.z;
@@ -886,6 +1036,13 @@ import { createDudu } from './dudu3d.js';
     if (skyMat) { skyMat.uniforms.uTime.value += dt; }
     if (starPts) { starPts.rotation.y += dt * 0.006; }
 
+    /* recollida de mostras (Fase 4) */
+    for (var si = 0; si < objectives.nodes.length; si++) {
+      var node = objectives.nodes[si];
+      if (node.taken) { continue; }
+      if (Math.hypot(player.x - node.x, player.z - node.z) < 1.85) { collectSample(node); }
+    }
+
     var near = Math.hypot(player.x - PORTAL.x, player.z - PORTAL.z) < 3.6;
     if (near !== state.nearPortal) {
       state.nearPortal = near;
@@ -910,9 +1067,14 @@ import { createDudu } from './dudu3d.js';
     var s = '';
     for (var i = 0; i < 3; i++) { s += '<i class="' + (i < state.stars ? 'on' : '') + '">★</i>'; }
     el.stars.innerHTML = s;
+    if (el.samples) {
+      el.samples.textContent = '🔬 ' + objectives.samples + '/' + objectives.total;
+      el.samples.classList.toggle('is-done', objectives.total > 0 && objectives.samples >= objectives.total);
+    }
+    if (objectives.emoteT > 0) { return; }
     el.bubbleMsg.textContent = state.hasRelic
       ? 'Xa tes a reliquia «' + state.relic + '». Podo acompañarte outra vez.'
-      : 'Busca o portal e cruza a porta para gañar «' + state.relic + '».';
+      : 'Recolle as 3 mostras e cruza o portal para gañar «' + state.relic + '».';
   }
 
   /* ---------------- API pública ---------------- */
@@ -945,6 +1107,8 @@ import { createDudu } from './dudu3d.js';
     state.ready = false;
 
     player.x = SPAWN.x; player.z = SPAWN.z; player.y = 0; player.yaw = Math.PI; player.clip = 'idle';
+    objectives.samples = 0; objectives.total = 0; objectives.nodes = [];
+    objectives.powered = false; objectives.emote = null; objectives.emoteT = 0; objectives.stepT = 0;
     cam.yaw = 0; cam.pitch = 0.34; cam.dist = LOW ? 13 : 11;
     cam.tx = player.x; cam.ty = 1.1; cam.tz = player.z;
     input.x = 0; input.y = 0; input.run = false;
@@ -985,6 +1149,11 @@ import { createDudu } from './dudu3d.js';
 
   function disposeWorld() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    objectives.nodes = [];
+    objectives.powered = false;
+    objectives.emote = null;
+    objectives.emoteT = 0;
+    portalGroup = null; portalRing = null; portalCore = null;
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('resize', resize);
@@ -1047,6 +1216,10 @@ import { createDudu } from './dudu3d.js';
     if (!state.open || state.entering) { return false; }
     var idx = state.idx;
     state.entering = true;
+    playSfx('portal');
+    try {
+      window.dispatchEvent(new CustomEvent('xogo:enter-mission', { detail: { idx: idx } }));
+    } catch (e) { /* sen efecto */ }
     var B = window.XOGO;
     close(false);
     state.entering = false;
@@ -1065,7 +1238,12 @@ import { createDudu } from './dudu3d.js';
       shadows: renderer ? renderer.shadowMap.enabled : false,
       low: LOW,
       errors: state.errors.slice(-4),
-      water: !!waterMat
+      water: !!waterMat,
+      samples: objectives.samples,
+      sampleTotal: objectives.total,
+      portalPowered: objectives.powered,
+      quality: objectives.quality,
+      pixelRatio: renderer ? renderer.getPixelRatio() : 0
     };
   }
 
@@ -1122,7 +1300,16 @@ import { createDudu } from './dudu3d.js';
         relic: state.relic, stars: state.stars, hasRelic: state.hasRelic,
         ready: state.ready, seed: state.seed,
         portal: { x: PORTAL.x, z: PORTAL.z, y: terrainHeight(PORTAL.x, PORTAL.z) + 2 },
-        spawn: { x: SPAWN.x, z: SPAWN.z }
+        spawn: { x: SPAWN.x, z: SPAWN.z },
+        samples: {
+          collected: objectives.samples,
+          total: objectives.total,
+          powered: objectives.powered,
+          nodes: objectives.nodes.map(function (n) {
+            return { x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, taken: n.taken, label: n.label };
+          })
+        },
+        quality: objectives.quality
       };
     },
     player: function () {
@@ -1151,6 +1338,7 @@ import { createDudu } from './dudu3d.js';
     },
     camera: function () { return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; },
     nearPortal: function () { return state.nearPortal; },
+    setQuality: setQuality,
     stats: stats,
     probe: probe
   };
