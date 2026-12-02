@@ -50,9 +50,15 @@ editor (Blender: *Action* → nome) para que coincidan.
 ## 3. Colocar o ficheiro
 
 1. Garda o ficheiro como `assets/dudu/dudu.glb` dentro do proxecto.
-2. Publica de novo a app (deploy).
-3. O xogo detecta o ficheiro automaticamente e úsao; se non existe, segue co
-   Dudu 3D propio. Non hai que tocar código.
+2. Actívao cun só atributo no `index.html`: busca `<div class="map3d-shell" id="map3d-shell"`
+   e engade `data-dudu-glb="assets/dudu/dudu.glb"`. Así queda:
+
+   ```html
+   <div class="map3d-shell" id="map3d-shell" data-dudu-glb="assets/dudu/dudu.glb" hidden>
+   ```
+
+   (Se non engades ese atributo, o xogo usa o Dudu 3D propio, sen ningún erro.)
+3. Publica de novo a app (deploy).
 
 ## 4. Comprobar
 

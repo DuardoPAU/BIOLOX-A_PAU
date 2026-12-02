@@ -507,13 +507,15 @@ export function createDudu(opts) {
   if (opts.glbUrl) {
     tryLoadGLB(opts.glbUrl);
   } else if (opts.autoGLB) {
-    var url = opts.glbUrl || 'assets/dudu/dudu.glb';
-    if (typeof fetch === 'function') {
-      fetch(url, { method: 'HEAD' }).then(function (r) {
-        if (r && r.ok) { return tryLoadGLB(url); }
-        return false;
-      }).catch(function () { return false; });
+    // Só se carga un GLB externo se o xogo o declara (evita un 404 en cada visita):
+    //   window.XOGO_DUDU_GLB = 'assets/dudu/dudu.glb'  ou
+    //   <div id="map3d-shell" data-dudu-glb="assets/dudu/dudu.glb">
+    var declared = (typeof window !== 'undefined' && window.XOGO_DUDU_GLB) || '';
+    if (!declared && typeof document !== 'undefined') {
+      var host = document.getElementById('map3d-shell');
+      declared = (host && host.getAttribute('data-dudu-glb')) || '';
     }
+    if (declared) { tryLoadGLB(declared); }
   }
 
   /* -------- API -------- */
