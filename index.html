@@ -702,6 +702,11 @@ main{max-width:1320px;padding:14px 20px 56px}
       <div class="map3d-labels" id="map3d-labels"></div>
       <div class="map3d-toolbar">
         <button type="button" class="chip" id="map3d-reset" title="Recuperar a vista inicial do arquipélago">⟲ Vista inicial</button>
+        <button type="button" class="chip" id="map3d-dudu-toggle" aria-pressed="true" title="Amosar ou agochar o Dudu 3D">👤 Dudu 3D</button>
+      </div>
+      <div class="map3d-dudu-bubble" id="map3d-dudu-bubble" aria-live="polite">
+        <b class="dudu3d-b-title">Dudu</b>
+        <span class="dudu3d-b-msg"></span>
       </div>
       <div class="map3d-hint" id="map3d-hint">Arrastra para xirar · Roda ou pellizca para achegar</div>
       <div class="map3d-loading" id="map3d-loading"><span></span> Construíndo o arquipélago…</div>
@@ -926,6 +931,10 @@ function showDuduReaction(isOk,titleText,msgText,expHtml){
   wrap.classList.remove("show","hop");
   void wrap.offsetWidth;
   wrap.classList.add("show","hop");
+  // o Dudu 3D do arquipélago reacciona co mesmo resultado (non cambia nada do xogo)
+  try {
+    window.dispatchEvent(new CustomEvent('xogo:dudu-reaction', { detail: { ok: !!isOk, msg: msgText } }));
+  } catch (e) {}
 }
 function hideDuduReaction(){ $("dudu-peek-wrap").classList.remove("show"); }
 $("dudu-peek-wrap").onclick=function(){

@@ -10,6 +10,7 @@
    ============================================================ */
 
 import * as THREE from './vendor/three.module.js';
+import { createDudu, pickDuduLine } from './dudu3d.js';
 
 (function () {
   'use strict';
@@ -87,7 +88,9 @@ import * as THREE from './vendor/three.module.js';
     nogl: $('map3d-nogl'),
     btn2d: $('vs-2d'),
     btn3d: $('vs-3d'),
-    viewport2d: $('map-viewport')
+    viewport2d: $('map-viewport'),
+    duduBubble: $('map3d-dudu-bubble'),
+    duduToggle: $('map3d-dudu-toggle')
   };
   if (!dom.shell || !dom.host) { return; }
 
@@ -114,6 +117,9 @@ import * as THREE from './vendor/three.module.js';
   var hoverIdx = -1, selIdx = 0;
   var cloudGroup = null;
   var sunDir = new THREE.Vector3(0.55, 0.62, -0.56).normalize();
+
+  /* Dudu 3D (Fase 2) */
+  var dudu = null, duduIsland = -1, duduWalk = null, duduTimers = [], duduBubbleT = 0;
 
   /* ---------------- paleta por tema ---------------- */
   var THEME_HUE = {
@@ -943,9 +949,165 @@ import * as THREE from './vendor/three.module.js';
   }
 
   /* ============================================================
+     2b. DUDU 3D — personaxe animado (Fase 2)
+     ============================================================ */
+  function ensureDudu() {
+    if (dudu) { return dudu; }
+    dudu = createDudu({ low: LOW, shadows: !LOW, autoGLB: true });
+    return dudu;
+  }
+
+  function islandSpot(isl, angle, rf) {
+    var rr = isl.R * (rf == null ? 0.32 : rf);
+    var lx = Math.cos(angle) * rr;
+    var lz = Math.sin(angle) * rr;
+    return { lx: lx, lz: lz, x: isl.x + lx, z: isl.z + lz, y: isl.baseY + isl.heightAt(lx, lz) };
+  }
+
+  function bubbleLineForIsland(isl) {
+    if (!isl) { return ''; }
+    return 'Illa ' + isl.id + ' · ' + isl.name + (isl.completed ? ' · reliquia conseguida' : (isl.unlocked ? ' · lista para explorar' : ' · bloqueada'));
+  }
+
+  function placeDuduOnIsland(i, opts) {
+    opts = opts || {};
+    if (!world || !world.islands[i]) { return; }
+    var isl = world.islands[i];
+    var d = ensureDudu();
+    if (d.root.parent !== world.group) { world.group.add(d.root); }
+    var spot = islandSpot(isl, 2.2 + i * 0.65, 0.3);
+    duduIsland = i;
+    d.root.position.set(spot.x, spot.y, spot.z);
+    d.root.rotation.y = Math.atan2(spot.x - isl.x, spot.z - isl.z);
+    d.root.scale.setScalar(clamp(isl.R * 0.19, 1.05, 2.4));
+    d.root.visible = true;
+    if (dom.duduToggle) {
+      dom.duduToggle.classList.remove('is-off');
+      dom.duduToggle.setAttribute('aria-pressed', 'true');
+    }
+    if (opts.instant) {
+      d.play('idle', { restart: true, fade: 0 });
+    } else {
+      d.play('teleport', { restart: true, fade: 0.1 });
+      scheduleDuduWalk(1180);
+    }
+    setDuduBubble('Dudu', bubbleLineForIsland(isl), 2800);
+  }
+
+  function clearDuduTimers() {
+    duduTimers.forEach(function (t) { clearTimeout(t); });
+    duduTimers = [];
+  }
+
+  function scheduleDuduWalk(delay) {
+    clearDuduTimers();
+    duduTimers.push(setTimeout(function () {
+      if (!dudu || !world || !world.islands[duduIsland]) { return; }
+      dudu.play('walk', { restart: true, fade: 0.12 });
+      duduWalk = { t: 0, dur: 1.5 };
+    }, delay));
+  }
+
+  function scheduleDuduIdle(delay) {
+    clearDuduTimers();
+    duduTimers.push(setTimeout(function () {
+      if (dudu) { dudu.play('idle', { restart: true, fade: 0.25 }); }
+    }, delay));
+  }
+
+  function setDuduBubble(title, msg, ms) {
+    if (!dom.duduBubble) { return; }
+    var t = dom.duduBubble.querySelector('.dudu3d-b-title');
+    var m = dom.duduBubble.querySelector('.dudu3d-b-msg');
+    if (t) { t.textContent = title || 'Dudu'; }
+    if (m) { m.textContent = msg || ''; }
+    dom.duduBubble.classList.add('is-on');
+    duduBubbleT = (ms || 3000) / 1000;
+  }
+
+  function hideDuduBubble() {
+    if (dom.duduBubble) { dom.duduBubble.classList.remove('is-on'); }
+    duduBubbleT = 0;
+  }
+
+  function talkToDudu() {
+    if (!dudu) { return; }
+    dudu.setMood('happy');
+    dudu.play('talk', { restart: true });
+    setDuduBubble('Dudu', pickDuduLine(true) || '¡Cucu!', 3400);
+    scheduleDuduIdle(1900);
+  }
+
+  function duduHit(cx, cy) {
+    if (!dudu || !dudu.root.visible || !camera) { return false; }
+    var r = dom.host.getBoundingClientRect();
+    if (!r.width || !r.height) { return false; }
+    ndc.x = ((cx - r.left) / r.width) * 2 - 1;
+    ndc.y = -((cy - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.intersectObject(dudu.root, true).length > 0;
+  }
+
+  function updateDuduBubblePos() {
+    if (!dom.duduBubble || !dudu || !camera) { return; }
+    if (!dudu.root.visible) {
+      dom.duduBubble.style.display = 'none';
+      return;
+    }
+    dom.duduBubble.style.display = '';
+    var v = new THREE.Vector3();
+    dudu.root.getWorldPosition(v);
+    v.y += dudu.root.scale.y * 2.05;
+    v.project(camera);
+    var r = dom.host.getBoundingClientRect();
+    var x = (v.x * 0.5 + 0.5) * r.width;
+    var y = (-v.y * 0.5 + 0.5) * r.height;
+    var hidden = v.z > 1 || x < -90 || y < -90 || x > r.width + 90 || y > r.height + 90;
+    dom.duduBubble.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
+    var on = dom.duduBubble.classList.contains('is-on');
+    dom.duduBubble.style.opacity = (hidden || !on) ? '0' : '1';
+  }
+
+  function updateDudu(dt) {
+    if (!dudu) { return; }
+    dudu.update(dt);
+
+    if (duduWalk && world && world.islands[duduIsland]) {
+      var isl = world.islands[duduIsland];
+      duduWalk.t += dt;
+      var dirX = Math.sin(dudu.root.rotation.y);
+      var dirZ = Math.cos(dudu.root.rotation.y);
+      var speed = 0.62 * dudu.root.scale.x;
+      var nx = dudu.root.position.x + dirX * speed * dt;
+      var nz = dudu.root.position.z + dirZ * speed * dt;
+      var lx = nx - isl.x, lz = nz - isl.z;
+      if (Math.sqrt(lx * lx + lz * lz) < isl.R * 0.62) {
+        dudu.root.position.x = nx;
+        dudu.root.position.z = nz;
+        dudu.root.position.y = isl.baseY + isl.heightAt(lx, lz);
+      } else {
+        duduWalk.t = duduWalk.dur;
+      }
+      if (duduWalk.t >= duduWalk.dur) {
+        duduWalk = null;
+        dudu.play('idle', { restart: true, fade: 0.2 });
+      }
+    }
+
+    if (duduBubbleT > 0) {
+      duduBubbleT -= dt;
+      if (duduBubbleT <= 0) { hideDuduBubble(); }
+    }
+    updateDuduBubblePos();
+  }
+
+  /* ============================================================
      3. CONSTRUCIÓN DO ARQUIPÉLAGO
      ============================================================ */
   function clearWorld() {
+    if (dudu && dudu.root.parent) { dudu.root.parent.remove(dudu.root); }
+    duduWalk = null;
+    hideDuduBubble();
     labelEls.forEach(function (el) { if (el.parentNode) { el.parentNode.removeChild(el); } });
     labelEls = [];
     pickables = [];
@@ -1049,6 +1211,7 @@ import * as THREE from './vendor/three.module.js';
 
     var firstUnlocked = clamp(unlockedMax - 1, 0, islands.length - 1);
     selectIndex(firstUnlocked, false, true);
+    placeDuduOnIsland(firstUnlocked, { instant: true });
     return true;
   }
 
@@ -1273,6 +1436,7 @@ import * as THREE from './vendor/three.module.js';
         dom.host.classList.remove('is-dragging');
       }
       if (wasDragging && dist < 9 && quick && moved < 14) {
+        if (duduHit(e.clientX, e.clientY)) { talkToDudu(); return; }
         var idx = pick(e.clientX, e.clientY);
         if (idx >= 0) { selectIndex(idx, true, false); }
       }
@@ -1377,6 +1541,8 @@ import * as THREE from './vendor/three.module.js';
     }
     for (var k = 0; k < world.islands.length; k++) { refreshLabel(k); }
 
+    if (changed) { placeDuduOnIsland(i, { instant: !!silent }); }
+
     // delega no sistema de selección do xogo 2D (mesmo estado, mesmos datos)
     var B = window.XOGO;
     if (B && typeof B.selectIsland === 'function' && (changed || !silent)) {
@@ -1442,6 +1608,7 @@ import * as THREE from './vendor/three.module.js';
       }
     }
 
+    updateDudu(dt);
     updateLabels();
     renderer.render(scene, camera);
   }
@@ -1592,7 +1759,31 @@ import * as THREE from './vendor/three.module.js';
         theta: cam.theta, phi: cam.phi, radius: cam.radius,
         target: { x: cam.target.x, y: cam.target.y, z: cam.target.z }
       };
-    }
+    },
+    dudu: function () {
+      if (!dudu) { return { present: false, clips: [] }; }
+      return {
+        present: true,
+        isGLB: dudu.isGLB(),
+        glbError: dudu.glbError(),
+        clip: dudu.current(),
+        mood: dudu.mood(),
+        clips: dudu.clips.slice(),
+        bones: Object.keys(dudu.bones).length,
+        visible: dudu.root.visible,
+        island: duduIsland,
+        scale: Math.round(dudu.root.scale.x * 100) / 100,
+        position: {
+          x: Math.round(dudu.root.position.x * 100) / 100,
+          y: Math.round(dudu.root.position.y * 100) / 100,
+          z: Math.round(dudu.root.position.z * 100) / 100
+        }
+      };
+    },
+    playDudu: function (name) {
+      return dudu ? dudu.play(name, { restart: true }) : false;
+    },
+    setDuduMood: function (m) { if (dudu) { dudu.setMood(m); } }
   };
 
   /* ============================================================
@@ -1612,6 +1803,17 @@ import * as THREE from './vendor/three.module.js';
       dom.btn3d.addEventListener('click', function (e) { e.preventDefault(); setMode('3d'); });
     }
 
+    if (dom.duduToggle) {
+      dom.duduToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!dudu) { return; }
+        dudu.root.visible = !dudu.root.visible;
+        dom.duduToggle.classList.toggle('is-off', !dudu.root.visible);
+        dom.duduToggle.setAttribute('aria-pressed', dudu.root.visible ? 'true' : 'false');
+        if (!dudu.root.visible) { hideDuduBubble(); }
+      });
+    }
+
     // o xogo abriu un mapa (campaña, bloque, proba rápida ou regreso do quiz)
     window.addEventListener('xogo:map-opened', function () {
       if (state.mode !== '3d') { return; }
@@ -1626,6 +1828,17 @@ import * as THREE from './vendor/three.module.js';
         if (dom.loading) { dom.loading.hidden = true; }
         if (!ok) { setMode('2d'); }
       });
+    });
+
+    // Dudu 3D reacciona aos acertos e fallos do cuestionario (mesmos textos)
+    window.addEventListener('xogo:dudu-reaction', function (ev) {
+      if (!dudu || !world) { return; }
+      var d = ev.detail || {};
+      var ok = !!d.ok;
+      dudu.setMood(ok ? 'happy' : 'sad');
+      dudu.play(ok ? 'celebrate' : 'sad', { restart: true });
+      setDuduBubble('Dudu', d.msg || pickDuduLine(ok), 3800);
+      scheduleDuduIdle(ok ? 1900 : 2500);
     });
 
     // o xogo 2D seleccionou unha illa (dende o panel ou dende o propio mapa 2D)
