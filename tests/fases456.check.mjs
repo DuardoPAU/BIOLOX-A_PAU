@@ -131,11 +131,17 @@ try {
 
   /* ---------- estado do xogo intacto ---------- */
   const gameState = await page.evaluate(() => {
-    const isl = window.XOGO.getIslands()[0];
-    return { name: isl.name, stars: isl.stars, relic: isl.hasRelic, xp: window.XOGO.getXP ? window.XOGO.getXP() : null, total: window.XOGO.getTotalRelics ? window.XOGO.getTotalRelics() : null };
+    const list = window.XOGO.getIslands();
+    const isl = list[0];
+    const ms = window.XOGO.getMapState ? window.XOGO.getMapState() : null;
+    return {
+      name: isl.name, id: isl.id, count: list.length,
+      hasStarsMap: !!(ms && ms.islandStars), unlocked: ms ? ms.unlockedIsland : null
+    };
   });
   check('illa 1 conserva nome', gameState.name === 'Illa do ADN', gameState.name);
-  check('estado de xogo accesible', typeof gameState.stars === 'number');
+  check('estado de xogo accesible', gameState.count === 11 && typeof gameState.id === 'number', gameState.count + ' illas');
+  check('mapa de estrelas intacto', gameState.hasStarsMap && gameState.unlocked >= 1);
 
   /* ---------- portal -> misión orixinal ---------- */
   await page.evaluate(() => {
@@ -148,9 +154,8 @@ try {
   await page.waitForSelector('#quiz:not([hidden])', { timeout: 15000 });
   check('misión orixinal aberta', true);
   const quiz = await page.evaluate(() => ({
-    q: (document.getElementById('qtext') || {}).textContent || '',
-    opts: document.querySelectorAll('#opts .opt, #opts button').length,
-    prog: (document.getElementById('qprog') || {}).textContent || ''
+    q: (document.getElementById('q') || {}).textContent || '',
+    opts: document.querySelectorAll('#opts .opt, #opts button').length
   }));
   check('pregunta visible', quiz.q.trim().length > 10, quiz.q.slice(0, 48) + '…');
   check('opcións de resposta presentes', quiz.opts >= 2, quiz.opts + ' opcións');
@@ -162,7 +167,7 @@ try {
   await page.waitForTimeout(600);
   const map2d = await page.evaluate(() => ({
     visible: !document.getElementById('campaign-map').hidden,
-    islands: document.querySelectorAll('#island-grid .island, #island-grid button').length
+    islands: document.querySelectorAll('#map-nodes-layer .island-node').length
   }));
   check('mapa 2D segue dispoñible', map2d.visible && map2d.islands >= 11, map2d.islands + ' illas');
 
