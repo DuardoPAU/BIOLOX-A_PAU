@@ -4,7 +4,8 @@ import { writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const { chromium } = await import('/opt/appjet/browser/node_modules/playwright/index.js');
+import pw from '/opt/appjet/browser/node_modules/playwright/index.js';
+const { chromium } = pw;
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PORT = 4477;
