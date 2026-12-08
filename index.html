@@ -644,7 +644,7 @@ main{max-width:1320px;padding:14px 20px 56px}
 .vitrina-item.missing{opacity:.45;filter:grayscale(1)}
 .vitrina-item .ico{font-size:1.6rem}
 </style>
-</head>
+<style> /* Leyenda oculta - restaurada sin la píldora */ .map-legend{display:none !important} #back-home,#ranking-back{background:linear-gradient(135deg,#22d3ee,#34d399) !important;color:#04202e !important;border:0 !important;font-weight:800 !important;padding:10px 16px !important;border-radius:999px !important;min-height:38px !important} </style></head>
 <body>
 <canvas id="mol-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
@@ -686,7 +686,7 @@ main{max-width:1320px;padding:14px 20px 56px}
       <div class="xp-bar"><i id="hud-bar" style="width:0%"></i></div>
     </div>
 
-    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/35</div><span id="version-badge" style="font-size:.7rem;color:#94b4cc;font-weight:700;margin-left:8px">V43</span>
+    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/35</div><span id="version-badge" style="font-size:.7rem;color:#94b4cc;font-weight:700;margin-left:8px">V44</span>
   </div>
 
   <div class="hero">
@@ -3441,11 +3441,11 @@ var _si=startIsland;startIsland=function(){custom=null;return _si.apply(this,arg
 // Forzar limpieza de caché vieja una sola vez (V42)
 (function(){
   try{
-    if(!localStorage.getItem("xogo_pau_v43_cleared")){
-      localStorage.setItem("xogo_pau_v43_cleared", "1");
+    if(!localStorage.getItem("xogo_pau_v44_cleared")){
+      localStorage.setItem("xogo_pau_v44_cleared", "1");
       if("caches" in window){
         caches.keys().then(function(keys){
-          return Promise.all(keys.filter(function(k){ return k !== "xogo-pau-v43"; }).map(function(k){ return caches.delete(k); }));
+          return Promise.all(keys.filter(function(k){ return k !== "xogo-pau-v44"; }).map(function(k){ return caches.delete(k); }));
         }).then(function(){
           if("serviceWorker" in navigator){
             navigator.serviceWorker.getRegistrations().then(function(regs){
