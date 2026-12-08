@@ -1060,10 +1060,38 @@ async function pedirPermisoNotificaciones(){
       }
     }catch(e){}
     if(!nome){ alert("Escribe primero tu alcume en el campo de arriba y luego pulsa Activar aviso."); var inp2=document.getElementById("welcome-nome"); if(inp2) inp2.focus(); return; }
-    var perm = await Notification.requestPermission();
-    if(perm!=="granted"){ alert("Notificaciones no activadas. Tienes que aceptar el permiso en el navegador."); return; }
-    var reg = await navigator.serviceWorker.ready;
-    var sub = await reg.pushManager.getSubscription();
+    // FIX PWA: no pedir permiso si ya hay suscripción, y distinguir bloqueado vs no aceptado
+    var reg0 = await navigator.serviceWorker.ready;
+    var sub0 = null;
+    try{ sub0 = await reg0.pushManager.getSubscription(); }catch(e){}
+    var nomeCheck = getRankingNome() || "";
+    try{ var inp0=document.getElementById("welcome-nome"); if(inp0 && inp0.value && inp0.value.trim().length>=2) nomeCheck=inp0.value.trim(); }catch(e){}
+    if(sub0 && nomeCheck){
+      try{
+        var keys0 = sub0.toJSON().keys || {};
+        var body0 = { nome: nomeCheck, endpoint: sub0.endpoint, p256dh: keys0.p256dh || "", auth: keys0.auth || "", last_played: todayStrNotif() };
+        var r0 = await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(body0) });
+        if(r0.ok || r0.status===409){
+          localStorage.setItem("xogo_pau_push", "on");
+          alert("✅ Notificaciones activadas. A las 20:00 Supabase te avisará si no jugaste hoy, aunque la app esté cerrada.");
+          return;
+        }
+      }catch(e){}
+    }
+    if(Notification.permission==="denied"){
+      alert("⚠️ El permiso está bloqueado para este sitio, por eso la app no te puede volver a preguntar.\n\nEn Android (Chrome):\n1. Mantén pulsado el icono de XOGO PAU → Info de la app → Notificaciones → Permitir.\n2. Abre Chrome → ⋮ → Ajustes → Ajustes de sitios → Notificaciones → duardopau.github.io → Permitir.\n3. Vuelve a la app y pulsa Aviso racha.\n\nEn iPhone:\n1. Ajustes → Notificaciones → XOGO PAU → Permitir notificaciones.\n2. Si sigue bloqueado, borra la app y vuelve a instalarla desde Compartir → Añadir a pantalla de inicio, y acepta el permiso la primera vez.");
+      return;
+    }
+    var perm = Notification.permission;
+    if(perm!=="granted"){
+      perm = await Notification.requestPermission();
+    }
+    if(perm!=="granted"){
+      alert("Notificaciones no activadas.\n\nSi no te salió la pregunta de permiso, es que el sitio está bloqueado. En Android: Chrome → ⋮ → Ajustes → Ajustes de sitios → Notificaciones → duardopau.github.io → Permitir. En iPhone: Ajustes → Notificaciones → XOGO PAU → Permitir. Luego vuelve a pulsar Aviso racha.");
+      return;
+    }
+    var reg = reg0;
+    var sub = sub0;
     if(!sub){ sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }); }
     var keys = sub.toJSON().keys || {};
     var body = { nome: nome, endpoint: sub.endpoint, p256dh: keys.p256dh || "", auth: keys.auth || "", last_played: todayStrNotif() };
