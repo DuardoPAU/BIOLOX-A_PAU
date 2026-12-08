@@ -931,32 +931,16 @@ function fireConfetti(){
 // ================= MASCOTA DUDU =================
 function getDuduSVG(mood,forMap){
   mood = mood || "happy";
-  // moods: normal, happy, superhappy, sad, crying
-  var mouth = "";
-  var extra = "";
-  var brows = "";
-  if(mood==="superhappy"){
-    mouth = '<path d="M38 52 Q50 66 62 52 Q50 58 38 52" fill="#3b1d0e"/><path d="M42 54 Q50 62 58 54" stroke="#fff" stroke-width="1.2" fill="none"/>';
-    brows = '<path d="M35 39 Q40 34 45 39 M55 39 Q60 34 65 39" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-    extra = '<text x="50" y="28" font-size="10" text-anchor="middle">⭐</text>';
-  } else if(mood==="happy"){
-    mouth = '<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    brows = '<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-  } else if(mood==="crying"){
-    mouth = '<path d="M43 60 Q50 54 57 60" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    brows = '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>';
-    extra = '<path d="M38 49 Q35 56 38 62 Q41 56 38 49" fill="#38bdf8"/><path d="M62 49 Q65 56 62 62 Q59 56 62 49" fill="#38bdf8"/><text x="50" y="78" font-size="8" text-anchor="middle">💧</text>';
-  } else if(mood==="sad"){
-    mouth = '<path d="M43 59 Q50 52 57 59" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    brows = '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>';
-    extra = '<path d="M68 34 Q71 41 68 44 Q65 41 68 34" fill="#38bdf8"/>';
-  } else {
-    mouth = '<path d="M43 55 L57 55" stroke="#3b1d0e" stroke-width="2.4" stroke-linecap="round"/>';
-    brows = '<path d="M35 41 Q40 38 45 41 M55 41 Q60 38 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-  }
-  var sweat = "";
+  var mouth = mood==="happy"
+    ? '<path d="M42 54 Q50 62 58 54" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    : '<path d="M43 59 Q50 52 57 59" stroke="#3b1d0e" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  var sweat = mood==="sad" ? '<path d="M68 34 Q71 41 68 44 Q65 41 68 34" fill="#38bdf8"/>' : "";
+  var brows = mood==="sad"
+    ? '<path d="M35 40 L45 43 M65 40 L55 43" stroke="#23140c" stroke-width="2.2" stroke-linecap="round"/>'
+    : '<path d="M35 41 Q40 37 45 41 M55 41 Q60 37 65 41" stroke="#23140c" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
   var cls = forMap ? "dudu-sprite-body" : "dudu-wobble";
   var legs = forMap ? '<rect x="34" y="114" width="11" height="10" rx="3" fill="#0f172a"/><rect x="55" y="114" width="11" height="10" rx="3" fill="#0f172a"/>' : '';
+
   return '<svg viewBox="0 0 100 126" width="100%" height="100%">' +
     '<g class="'+cls+'">' +
       legs +
@@ -982,21 +966,11 @@ function getDuduSVG(mood,forMap){
       '<line x1="47" y1="45" x2="53" y2="45" stroke="#1e293b" stroke-width="2.2"/>' +
       '<circle cx="40.5" cy="46" r="2.2" fill="#1e1b18"/>' +
       '<circle cx="59.5" cy="46" r="2.2" fill="#1e1b18"/>' +
-      brows + mouth + sweat + extra +
+      brows + mouth + sweat +
     '</g>' +
   '</svg>';
 }
-function getDuduMoodForResult(isOk){
-  // isOk: true acierto, false fallo. Usa streak y failStreak globales
-  if(isOk){
-    if(typeof streak!=="undefined" && streak>=3) return "superhappy";
-    return "happy";
-  } else {
-    if(typeof failStreak!=="undefined" && failStreak>=3) return "crying";
-    return "sad";
-  }
-}
-var failStreak=0;
+
 
 // ================= AVATARES =================
 var AVATAR_IMGS={"chico-1-claro-corto":"avatar-01.jpg","chico-2-moreno-rizado-gafas":"avatar-02.jpg","chico-3-oscuro-afro-pendiente":"avatar-03.jpg","chico-4-rubio-gorra":"avatar-04.jpg","chico-5-medio-largo-pendiente":"avatar-05.jpg","chico-6-moreno-gafas-gorra":"avatar-06.jpg","chica-1-clara-rubia-pendientes":"avatar-07.jpg","chica-2-morena-rizada-gafas":"avatar-08.jpg","chica-3-oscura-afro-pendientes":"avatar-09.jpg","chica-4-clara-pelirroja-gorra":"avatar-10.jpg","chica-5-media-negra-gafas-pendientes":"avatar-11.jpg","chica-6-morena-ondulada-gorra-pendientes":"avatar-12.jpg"};
@@ -1059,49 +1033,8 @@ function renderVitrina(filter){
     });
   }catch(e){}
 }
-// ===== CAMBIAR AVATAR DESDE HUD + NOTIFICACIONES RACHA =====
-function openAvatarModal(){
-  var m=$("avatar-modal"); if(!m) return;
-  m.hidden=false;
-  var box=$("avatar-picker-modal"); if(box){ box.innerHTML=""; AVATARS.forEach(function(av){
-    var b=document.createElement("button");
-    b.style.cssText="border:"+(selectedAvatarId===av.id?"3px solid #fbbf24":"2px solid rgba(148,163,184,.4)")+";border-radius:50%;padding:2px;background:transparent;cursor:pointer";
-    b.title=av.label; b.innerHTML=avatarSVG(av,56);
-    b.onclick=function(){ selectedAvatarId=av.id; var pp=$("avatar-picked-modal"); if(pp) pp.textContent="Avatar: "+av.label; openAvatarModal(); };
-    box.appendChild(b);
-  }); }
-  var pp=$("avatar-picked-modal"); if(pp) pp.textContent="Avatar: "+getAvatarById(selectedAvatarId||getPlayerAvatar().id).label;
-}
-function wireAvatarButtons(){
-  try{
-    var btn=$("btn-cambiar-avatar-hud"); if(btn) btn.onclick=function(){ selectedAvatarId=getPlayerAvatar().id; openAvatarModal(); };
-    var mc=$("avatar-modal-close"); if(mc) mc.onclick=function(){ $("avatar-modal").hidden=true; };
-    var ms=$("avatar-modal-save"); if(ms) ms.onclick=function(){ if(selectedAvatarId) setPlayerAvatar(selectedAvatarId); $("avatar-modal").hidden=true; try{ updateHUD(); }catch(e){} try{ renderDailyCardV21(); }catch(e){} };
-  }catch(e){}
-}
-function todayStrNotif(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-function checkRachaNotification(){
-  try{
-    // Solo si son las 20:00 o más (4h antes de que acabe el día) y aún no jugó hoy
-    var now=new Date(); if(now.getHours()<20) return;
-    var last = (ST.daily && ST.daily.last) || localStorage.getItem("xogo_pau_last_day") || "";
-    if(last===todayStrNotif()) return; // ya jugó hoy
-    if(!("Notification" in window)) return;
-    if(Notification.permission==="granted"){
-      new Notification("🔥 XOGO PAU: ¡No pierdas tu racha!", {body:"Te quedan 4 horas para jugar el Reto diario y mantener tu racha. ¡Entra ahora!", icon:"avatar-01.jpg"});
-    } else if(Notification.permission!=="denied"){
-      // No pedimos permiso de forma intrusiva aquí, solo mostramos aviso dentro del juego
-      var note=document.createElement("div");
-      note.textContent="🔥 Te quedan 4h para no perder la racha de hoy. ¡Juega el Reto diario!";
-      note.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9998;background:#0e2030;color:#fff;border:1.5px solid #fbbf24;border-radius:14px;padding:10px 16px;font-weight:700;max-width:90%;text-align:center;cursor:pointer";
-      note.onclick=function(){ note.remove(); var hm=document.getElementById("hm"); if(hm) hm.scrollIntoView(); };
-      document.body.appendChild(note);
-      setTimeout(function(){ note.remove(); }, 8000);
-    }
-  }catch(e){}
-}
-// ===== PUSH CON SUPABASE (Opción B) - solo añadido =====
-var VAPID_PUBLIC_KEY = "PEGA_AQUI_TU_VAPID_PUBLIC_KEY"; // <-- Pon aquí tu VAPID pública (ver PASOS-SUPABASE.txt)
+// ===== PUSH CON SUPABASE (Opción B) - solo añadido, key ya enlazada =====
+var VAPID_PUBLIC_KEY = "BPjIMIHmRPMMO-QI_41wBTmRbuikk-IWWsy0HjtmsUyJpykKDnvtLOmcW4347J4ky08gq9IocziwGm-4K1Jiji4";
 function urlBase64ToUint8Array(base64String){
   var padding = '='.repeat((4 - base64String.length % 4) % 4);
   var base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
@@ -1110,30 +1043,21 @@ function urlBase64ToUint8Array(base64String){
   for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
   return outputArray;
 }
+function todayStrNotif(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 async function pedirPermisoNotificaciones(){
   try{
     if(!("Notification" in window)) { alert("Este navegador no admite notificaciones."); return; }
     if(!("serviceWorker" in navigator) || !("PushManager" in window)) { alert("Este navegador no admite push. Usa Chrome en Android o Safari 16+ en iPhone (app instalada)."); return; }
-    if(VAPID_PUBLIC_KEY==="PEGA_AQUI_TU_VAPID_PUBLIC_KEY" || !VAPID_PUBLIC_KEY){
-      alert("Falta poner tu VAPID pública en el código. Mira PASOS-SUPABASE.txt paso 1. Sin eso no se puede suscribir.");
-      return;
-    }
     var perm = await Notification.requestPermission();
-    if(perm!=="granted"){ alert("Notificaciones no activadas. Puedes activarlas luego en los ajustes del navegador."); return; }
+    if(perm!=="granted"){ alert("Notificaciones no activadas."); return; }
     var reg = await navigator.serviceWorker.ready;
     var sub = await reg.pushManager.getSubscription();
-    if(!sub){
-      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
-    }
+    if(!sub){ sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }); }
     var nome = getRankingNome() || "";
     if(!nome){ alert("Primero pon tu alcume en la pantalla de inicio y luego activa las notificaciones."); return; }
     var keys = sub.toJSON().keys || {};
     var body = { nome: nome, endpoint: sub.endpoint, p256dh: keys.p256dh || "", auth: keys.auth || "", last_played: todayStrNotif() };
-    var res = await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Prefer": "resolution=merge-duplicates" },
-      body: JSON.stringify(body)
-    });
+    var res = await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(body) });
     if(!res.ok && res.status!==409){
       try{ await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(sub.endpoint), { method: "DELETE", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } }); }catch(e){}
       var res2 = await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }, body: JSON.stringify(body) });
@@ -1150,11 +1074,7 @@ async function actualizarLastPlayedSupabase(){
     var reg = await navigator.serviceWorker.ready;
     var sub = await reg.pushManager.getSubscription();
     if(!sub) return;
-    await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(sub.endpoint), {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
-      body: JSON.stringify({ last_played: todayStrNotif(), nome: nome })
-    });
+    await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(sub.endpoint), { method: "PATCH", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }, body: JSON.stringify({ last_played: todayStrNotif(), nome: nome }) });
   }catch(e){}
 }
 function getPlayerAvatar(){ try{ var a=localStorage.getItem("xogo_pau_avatar"); if(a) return getAvatarById(a); }catch(e){} return AVATARS[0]; }
@@ -2240,7 +2160,7 @@ function startIsland(idx){
   initQuizState();
 }
 
-function initQuizState(){   failStreak=0;
+function initQuizState(){
   qi=0;hearts=3;streak=0;maxStreak=0;sessionXP=0;correctCount=0;log=[];
   updateHeartsUI();updateStreakUI();
   showView("quiz");
@@ -3411,24 +3331,11 @@ place();setInterval(place,500);window.addEventListener("resize",place);
   try{ renderHome(); }catch(e){}
 })();
 </script>
-<div id="avatar-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9999" hidden>
-  <div style="background:#0e2030;border-radius:16px;padding:18px;max-width:520px;width:92%;max-height:85vh;overflow:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.1rem">🎭 Cambiar avatar</b><button class="chip" id="avatar-modal-close">✕</button></div>
-    <p style="font-size:.85rem;color:#94b4cc">Escolle o teu avatar. Gárdase no teu móbil e en Clasificación.</p>
-    <div id="avatar-picker-modal" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
-    <p id="avatar-picked-modal" style="font-size:.85rem;color:#94b4cc"></p>
-    <button class="go" id="avatar-modal-save" style="width:100%;padding:12px;margin-top:10px">✅ Gardar avatar</button>
-  </div>
-</div>
+
 <script>
-// Wire botón avatar HUD + check racha a las 20:00 (solo añadido)
+// Wire push: botón aviso racha en welcome (solo añadido)
 (function(){
   function init(){
-    try{ wireAvatarButtons(); }catch(e){}
-    try{ checkRachaNotification(); }catch(e){}   try{ actualizarLastPlayedSupabase(); }catch(e){}
-    // Si la página queda abierta, revisar cada 30 min
-    setInterval(function(){ try{ checkRachaNotification(); }catch(e){} }, 30*60*1000);
-    // Añadir botón de notificaciones en la welcome si existe
     try{
       var wb=document.getElementById("welcome");
       if(wb && !document.getElementById("btn-notif")){
@@ -3436,6 +3343,7 @@ place();setInterval(place,500);window.addEventListener("resize",place);
         b.style.marginTop="8px"; b.onclick=function(){ pedirPermisoNotificaciones(); };
         wb.appendChild(b);
       }
+      try{ actualizarLastPlayedSupabase(); }catch(e){}
     }catch(e){}
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init);
