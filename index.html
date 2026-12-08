@@ -686,7 +686,7 @@ main{max-width:1320px;padding:14px 20px 56px}
       <div class="xp-bar"><i id="hud-bar" style="width:0%"></i></div>
     </div>
 
-    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/35</div><span id="version-badge" style="font-size:.7rem;color:#94b4cc;font-weight:700;margin-left:8px">V42</span>
+    <div class="relic-strip" id="hud-relics">🏅 Reliquias: 0/35</div><span id="version-badge" style="font-size:.7rem;color:#94b4cc;font-weight:700;margin-left:8px">V43</span>
   </div>
 
   <div class="hero">
@@ -1071,7 +1071,7 @@ async function pedirPermisoNotificaciones(){
     if(!res.ok && res.status!==409){
       try{ await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(sub.endpoint), { method: "DELETE", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } }); }catch(e){}
       var res2 = await fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }, body: JSON.stringify(body) });
-      if(!res2.ok) throw new Error("Supabase: " + res2.status);
+      if(!res2.ok){ var txt2=""; try{ txt2=await res2.text(); }catch(e){} throw new Error("Supabase: " + res2.status + " " + txt2.slice(0,200)); }
     }
     localStorage.setItem("xogo_pau_push", "on");
     alert("✅ Notificaciones activadas. A las 20:00 Supabase te avisará si no jugaste hoy, aunque la app esté cerrada.");
@@ -3321,21 +3321,7 @@ var _si=startIsland;startIsland=function(){custom=null;return _si.apply(this,arg
 })();
 </script>
 
-<style>
-/* ===== V21: sen lenda de puntos, Inicio máis visible ===== */
-.map-legend{display:none !important}
-#back-home,#ranking-back{background:linear-gradient(135deg,#22d3ee,#34d399) !important;color:#04202e !important;border:0 !important;font-weight:800 !important;padding:10px 16px !important;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.home-pin{position:absolute;top:10px;left:12px;z-index:21;background:linear-gradient(135deg,#22d3ee,#34d399);color:#04202e;border:0;border-radius:999px;padding:8px 14px;min-height:38px;font-weight:800;font-size:.8rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-</style>
-<script>
-(function(){
-function mk(id){var st=document.getElementById(id);if(!st)return null;var b=document.createElement("button");b.className="home-pin";b.textContent="🏠 Inicio";
- b.onclick=function(){var h=document.getElementById("back-home");if(h)h.click();};st.appendChild(b);return b;}
-var h1=mk("cosmos-stage"),h2=mk("lab-stage");
-function place(){var bl=document.getElementById("back-to-lab");if(h1)h1.style.left=((bl&&bl.offsetWidth)?(12+bl.offsetWidth+8):12)+"px";}
-place();setInterval(place,500);window.addEventListener("resize",place);
-})();
-</script>
+
 
 <script>
 // ===== VITRINA: engadir botón al lado de Clasificación sen tocar renderHome (solo añadido) =====
@@ -3388,6 +3374,24 @@ place();setInterval(place,500);window.addEventListener("resize",place);
           hb.textContent = (localStorage.getItem("xogo_pau_push")==="on" ? "🔔 Aviso ON" : "🔔 Aviso racha");
           hb.onclick=function(){ pedirPermisoNotificaciones(); };
           if(avatarBtn && avatarBtn.parentNode) avatarBtn.parentNode.insertBefore(hb, avatarBtn.nextSibling);
+          // Botón Probar notificación (solo para diagnosticar)
+          if(!document.getElementById("btn-probar-notif")){
+            var pb=document.createElement("button"); pb.id="btn-probar-notif"; pb.title="Probar notificación ahora";
+            pb.style.cssText="margin-left:6px;padding:6px 10px;border-radius:10px;border:1.5px solid rgba(34,211,238,.6);background:rgba(34,211,238,.15);color:#fff;cursor:pointer;font-weight:800;font-size:.8rem";
+            pb.textContent="🔔 Probar";
+            pb.onclick=function(){
+              try{
+                if(!("Notification" in window)){ alert("Este navegador no admite notificaciones."); return; }
+                if(Notification.permission!=="granted"){
+                  Notification.requestPermission().then(function(p){ alert("Permiso: "+p); });
+                  return;
+                }
+                new Notification("🔔 Prueba XOGO PAU", {body:"Si ves esto, las notificaciones funcionan. Ahora pulsa Aviso racha para guardar en Supabase.", icon:"./icon-192.png"});
+                alert("✅ Notificación de prueba enviada. Si no la ves, mira si el móvil la bloquea.");
+              }catch(e){ alert("Error prueba: "+(e.message||e)); }
+            };
+            if(avatarBtn && avatarBtn.parentNode) avatarBtn.parentNode.insertBefore(pb, hb.nextSibling);
+          }
         } else {
           hudBtn.textContent = (localStorage.getItem("xogo_pau_push")==="on" ? "🔔 Aviso ON" : "🔔 Aviso racha");
         }
@@ -3437,11 +3441,11 @@ place();setInterval(place,500);window.addEventListener("resize",place);
 // Forzar limpieza de caché vieja una sola vez (V42)
 (function(){
   try{
-    if(!localStorage.getItem("xogo_pau_v42_cleared")){
-      localStorage.setItem("xogo_pau_v42_cleared", "1");
+    if(!localStorage.getItem("xogo_pau_v43_cleared")){
+      localStorage.setItem("xogo_pau_v43_cleared", "1");
       if("caches" in window){
         caches.keys().then(function(keys){
-          return Promise.all(keys.filter(function(k){ return k !== "xogo-pau-v42"; }).map(function(k){ return caches.delete(k); }));
+          return Promise.all(keys.filter(function(k){ return k !== "xogo-pau-v43"; }).map(function(k){ return caches.delete(k); }));
         }).then(function(){
           if("serviceWorker" in navigator){
             navigator.serviceWorker.getRegistrations().then(function(regs){

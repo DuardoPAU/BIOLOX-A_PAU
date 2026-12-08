@@ -1,7 +1,7 @@
 // XOGO PAU - Service Worker con Push (Opción B Supabase)
 // DEBE llamarse sw.js y estar junto a index.html
 
-const CACHE_NAME = "xogo-pau-v42";
+const CACHE_NAME = "xogo-pau-v43";
 const CORE = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -56,7 +56,7 @@ self.addEventListener("push", (e) => {
     tag: "racha-diaria",
     renotify: true,
     vibrate: [200, 100, 200],
-    data: { url: "./?v=V42" },
+    data: { url: "./?v=V43" },
   };
   e.waitUntil(self.registration.showNotification(data.title, opts));
 });
